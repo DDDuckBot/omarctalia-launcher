@@ -11,6 +11,16 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','CommandPolicy.js','manifest.json']
 
+def replace_once(source, anchor, replacement):
+    assert source.count(anchor) == 1, 'Fixture anchor must match exactly once: ' + repr(anchor)
+    return source.replace(anchor, replacement, 1)
+
+
+def replace_present(source, anchor, replacement):
+    assert anchor in source, 'Fixture anchor did not match: ' + repr(anchor)
+    return source.replace(anchor, replacement)
+
+
 def qml_result(output):
     found = re.findall(r'OMARCTALIA_TEST_RESULT=(\{[^\n]+\})', output)
     if not found:
@@ -21,7 +31,7 @@ def qml_result(output):
     return result
 
 def execute_qml(path, env, expected_failure=False):
-    run = subprocess.run(['quickshell','-p',str(path),'--no-color'],env=env,capture_output=True,text=True,timeout=25)
+    run = subprocess.run(['/usr/bin/quickshell','-p',str(path),'--no-color'],env=env,capture_output=True,text=True,timeout=25)
     output = run.stdout + run.stderr
     if run.returncode: raise AssertionError(output)
     if expected_failure:
@@ -34,12 +44,13 @@ def execute_qml(path, env, expected_failure=False):
 
 
 def main():
-    subprocess.run(['/usr/bin/python3',str(ROOT/'tests/security_test.py')],check=True)
+    subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/security_test.py')],check=True)
+    subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/app_availability_test.py')],check=True)
     subprocess.run(['node',str(ROOT/'tests/model.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/calculator.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/url.test.cjs')],check=True)
-    subprocess.run(['/usr/bin/python3',str(ROOT/'tests/vm_test.py')],check=True)
-    subprocess.run(['python3',str(ROOT/'tests/installer_test.py')],check=True)
+    subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/vm_test.py')],check=True)
+    subprocess.run(['python3','-B',str(ROOT/'tests/installer_test.py')],check=True)
     with tempfile.TemporaryDirectory(prefix='omarctalia-test-') as folder:
         temp=Path(folder)
         for name in RUNTIME: shutil.copy2(ROOT/name,temp/name)
@@ -56,32 +67,72 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
 } }''')
         execute_qml(temp/'Sentinel.qml',env,True)
         for name in ['CatalogChecks.qml','IconChecks.qml']:
-            (temp/name).write_text((ROOT/'tests'/name).read_text().replace('import "../" as Plugin', 'import "." as Plugin'))
+            (temp/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
             execute_qml(temp/name,env)
+        # Exercise both real discovery paths with inert, isolated desktop data.
+        app_data=temp/'app-data'; applications=app_data/'applications'; applications.mkdir(parents=True)
+        for name in ['Available', 'Missing', 'NoRequirement', 'Hidden', 'NoDisplay', '__proto__', 'Watchdog', 'QueryRefusal'] + ['Batch'+str(i) for i in range(129)]:
+            fields='[Desktop Entry]\nType=Application\nName='+name+'\nExec=/does/not/exist\n'
+            if name=='Available': fields+='TryExec=python3\n'
+            if name=='Missing': fields+='TryExec=omarctalia-test-missing-executable\n'
+            if name=='Hidden': fields+='Hidden=true\n'
+            # Fault injection belongs to explicit shared-model requests, not
+            # arbitrary native-catalog batches whose ordering can vary.
+            if name in ('NoDisplay', 'QueryRefusal'): fields+='NoDisplay=true\n'
+            (applications/(name+'.desktop')).write_text(fields)
+        # This valid nested Unicode set would overflow an unbounded 128-ID
+        # ensure_ascii response; the adapter must pack smaller batches.
+        nested=applications
+        for _ in range(3): nested=nested/('Ω'*60)
+        nested.mkdir(parents=True)
+        for index in range(128):
+            (nested/('Unicode'+str(index)+'.desktop')).write_text('[Desktop Entry]\nType=Application\nName=Unicode Fixture\nExec=/does/not/exist\n')
+        (temp/'AppAvailabilityChecks.qml').write_text(replace_once((ROOT/'tests/AppAvailabilityChecks.qml').read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
+        # Check the actual QML Process environment, not just broker child ENV.
+        # The inert assertion runs before the real availability implementation.
+        broker_source=(ROOT/'command-broker.py').read_text()
+        assertion='''def query_app_availability():
+    assert os.environ.get('PATH') == '/usr/bin', 'Query inherited ambient PATH'
+    assert all(os.environ.get(k) == '' for k in ('LD_PRELOAD','LD_LIBRARY_PATH','PYTHONPATH','PYTHONHOME','PYTHONSTARTUP','BASH_ENV','ENV')), 'Query inherited startup hooks'
+'''
+        query_fixture=replace_once(broker_source, 'def query_app_availability():\n', assertion)
+        # Keep one known fixture request in flight to test restart/exit races.
+        query_fixture=replace_once(query_fixture, '        ids = json.loads(raw)\n', "        ids = json.loads(raw)\n        if ids == ['Available']: time.sleep(0.2)\n        if 'QueryRefusal' in ids: raise AppQueryError('Test transport refusal')\n        if ids == ['Watchdog']: time.sleep(2)\n")
+        (temp/'command-broker.py').write_text(query_fixture)
+        poisoned=dict(env,XDG_DATA_HOME=str(app_data),XDG_DATA_DIRS=str(temp/'empty-app-data'),OMARCTALIA_TEST_APPLICATIONS=str(applications),PATH=str(temp/'not-system-path'))
+        for key in ['LD_PRELOAD','LD_LIBRARY_PATH','PYTHONPATH','PYTHONHOME','PYTHONSTARTUP','BASH_ENV','ENV']:
+            poisoned[key]=str(temp/'nonexistent-hook')
+        execute_qml(temp/'AppAvailabilityChecks.qml',poisoned)
+        (temp/'command-broker.py').write_text(broker_source)
         # A filesystem cycle causes a real find failure; the previous cache must survive.
         bad=temp/'bad-data/icons'; bad.mkdir(parents=True)
         for index in range(65546): (bad/str(index)).touch()
         name='IconFailureChecks.qml'
-        (temp/name).write_text((ROOT/'tests'/name).read_text().replace('import "../" as Plugin', 'import "." as Plugin'))
+        (temp/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
         execute_qml(temp/name,dict(env,XDG_DATA_HOME=str(temp/'bad-data')))
         # Keep the production controls and handlers; replace only its Wayland surface
         # and external side effects. Test the real MenuCatalog separately above.
-        vm=(temp/'VirtualMachines.qml').read_text().replace('    function refresh() {','    function refresh() { return // Fixtures supply the VM catalog.')
+        vm=replace_once((temp/'VirtualMachines.qml').read_text(), '    function refresh() {', '    function refresh() { return // Fixtures supply the VM catalog.')
         (temp/'VirtualMachines.qml').write_text(vm)
         source=(ROOT/'Launcher.qml').read_text()
-        source=source.replace('import QtQuick\n','import QtQuick\nimport QtTest\n',1)
+        source=replace_once(source, 'import QtQuick\n', 'import QtQuick\nimport QtTest\n')
         assert source.count('    PanelWindow {') == 1
-        source=source.replace('    PanelWindow {','    Item {\n        width: 1000\n        height: 800',1)
+        source=replace_once(source, '    PanelWindow {', '    Item {\n        width: 1000\n        height: 800')
         start=source.index('        anchors {')
         end=source.index('        Rectangle {',start)
         source=source[:start]+source[end:]
-        source=source.replace('Quickshell.execDetached(', 'root.recordDispatch(')
+        source=replace_present(source, 'Quickshell.execDetached(', 'root.recordDispatch(')
+        assert source.rstrip().endswith('}'), 'Launcher fixture needs its root closing brace'
         source=source.rstrip()[:-1]+(ROOT/'tests/UiChecks.qmlpart').read_text()
         (temp/'UiChecks.qml').write_text(source)
-        catalog=(temp/'MenuCatalog.qml').read_text().replace('  function evaluateGuards() {','  function evaluateGuards() {\n    return // No desktop probes during keyboard tests.')
-        catalog=catalog.replace('    providerProc.running = true','    // Provider rows are supplied by tests.')
+        catalog=replace_once((temp/'MenuCatalog.qml').read_text(), '  function evaluateGuards() {', '  function evaluateGuards() {\n    return // No desktop probes during keyboard tests.')
+        catalog=replace_once(catalog, '    providerProc.running = true', '    // Provider rows are supplied by tests.')
         (temp/'MenuCatalog.qml').write_text(catalog)
-        execute_qml(temp/'UiChecks.qml',env)
+        # Keep UI app selection independent of the host's installed catalog.
+        ui_data=temp/'ui-data'; ui_apps=ui_data/'applications'; ui_apps.mkdir(parents=True)
+        for identifier, name in [('chromium', 'Chromium'), ('revalidation-fixture', 'Availability Revalidation Fixture')]:
+            (ui_apps/(identifier+'.desktop')).write_text('[Desktop Entry]\nType=Application\nName='+name+'\nExec=/does/not/exist\n')
+        execute_qml(temp/'UiChecks.qml',dict(env, XDG_DATA_HOME=str(ui_data), XDG_DATA_DIRS=str(temp/'empty-app-data')))
     print('ALL TESTS PASSED')
 
 if __name__=='__main__': main()

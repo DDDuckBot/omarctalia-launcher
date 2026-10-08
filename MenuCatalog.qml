@@ -88,6 +88,7 @@ Item {
   function prepare() {
     refreshSources()
     evaluateGuards()
+    if (root.providersLoaded["apps"]) root.mergeAppRows()
     loadProviderForMenu("apps")
     loadProviderForMenu(activeMenu)
   }
@@ -137,8 +138,9 @@ Item {
       if (row.policyBlocked) blocked++
     }
     root.setIssue("policy", "")
-    root.items = mergedMenu.items
-    root.itemOrder = mergedMenu.itemOrder
+    var withApps = MenuModel.mergeAppRows(mergedMenu.items, mergedMenu.itemOrder, root.publishedAppSnapshot)
+    root.items = withApps.items
+    root.itemOrder = withApps.itemOrder
     root.rowsLoaded = true
     if (root.opened) root.loadProviderForMenu("apps")
     root.evaluateGuards()
@@ -167,6 +169,138 @@ Item {
   function mergeAppRows() {
     var rows = root.appLibrary && typeof root.appLibrary.sortedEntries === "function" ? root.appLibrary.sortedEntries("") :
       (DesktopEntries.applications.values || []).filter(function(e) { return !e.noDisplay }).map(function(e) { return {entry: e} })
+    root.refreshAppCandidates(rows)
+  }
+
+  // The current generation owns these rows and responses. Search only reads
+  // the published snapshot; it never performs metadata/filesystem queries.
+  property int appsGeneration: 0
+  property var appCandidates: []
+  property var appAvailabilityQueue: []
+  property var appAvailability: ({})
+  property bool appQueryActive: false
+  property bool appsRefreshing: false
+  property var publishedAppSnapshot: []
+  property bool hasPublishedApps: false
+  property string appCandidateSignature: ""
+  readonly property bool appsPending: root.appsRefreshing
+
+  function refreshAppCandidates(rows) {
+    // Quickshell may replace/destroy metadata objects during a refresh. Keep
+    // inert values so this generation and the published snapshot remain stable.
+    rows = rows.filter(function(row) { return row && row.entry }).map(function(row) {
+      var e = row.entry
+      return {entry: {id: String(e.id || ""), name: String(e.name || e.id || ""),
+        genericName: String(e.genericName || ""), keywords: e.keywords ? Array.prototype.slice.call(e.keywords) : [],
+        icon: String(e.icon || ""), comment: String(e.comment || "")}}
+    })
+    // Coalesce duplicate model notifications while the same snapshot is being
+    // checked. A later open still rechecks executable availability.
+    var signature = JSON.stringify(rows.map(function(row) {
+      var e = row.entry
+      return [e.id, e.name, e.genericName, e.keywords, e.icon, e.comment]
+    }))
+    if (root.appsRefreshing && signature === root.appCandidateSignature) return
+    root.appsRefreshing = true // before any queue/candidate notifications
+    root.appCandidateSignature = signature
+    root.appsGeneration += 1
+    root.appCandidates = rows
+    root.appAvailability = ({})
+    root.appAvailabilityQueue = []
+    if (!root.hasPublishedApps) root.publishAppRows(rows)
+    var ids = []
+    var seen = ({})
+    for (var row of rows) {
+      var id = String(row.entry.id || "")
+      if (id && !Object.prototype.hasOwnProperty.call(seen, id)) {
+        Object.defineProperty(seen, id, {value: true, enumerable: true})
+        ids.push(id)
+      }
+    }
+    if (ids.length > 4096) {
+      root.publishAppRows(rows)
+      root.setIssue("apps-availability", "Application catalog exceeds its availability-check limit; showing unchecked apps.")
+      root.appsRefreshing = false
+      return
+    }
+    var queue = []
+    var batch = []
+    var size = 2
+    for (var id of ids) {
+      // Bound both UTF-8 input and ensure_ascii output, including long nested
+      // IDs. Six bytes per JS character plus record overhead is conservative.
+      var estimate = JSON.stringify(id).length * 6 + 64
+      if (batch.length && (batch.length >= 128 || size + estimate > 65536)) {
+        queue.push(batch); batch = []; size = 2
+      }
+      batch.push(id); size += estimate
+    }
+    if (batch.length) queue.push(batch)
+    root.appAvailabilityQueue = queue
+    if (!ids.length) { root.publishAvailableApps(); return }
+    root.startAppAvailability()
+  }
+
+  function startAppAvailability() {
+    if (root.appQueryActive || !root.appAvailabilityQueue.length) return
+    // After a watchdog timeout, wait for the old process to actually exit.
+    // Never overwrite its IDs/generation while a reply can still arrive.
+    if (appAvailabilityProc.running) {
+      root.appQueryActive = true
+      return
+    }
+    root.appQueryActive = true // before removing the final queued batch
+    var queue = root.appAvailabilityQueue.slice()
+    appAvailabilityProc.ids = queue.shift()
+    root.appAvailabilityQueue = queue
+    appAvailabilityProc.generation = root.appsGeneration
+    appAvailabilityProc.collected = ""
+    appAvailabilityProc.failed = false
+    appAvailabilityProc.abandoned = false
+    appAvailabilityProc.stdinEnabled = true
+    root.appQueryActive = true
+    appAvailabilityProc.running = true
+  }
+
+  function acceptAppAvailability(generation, ids, records) {
+    if (generation !== root.appsGeneration) return false
+    if (!Array.isArray(records) || records.length !== ids.length) throw new Error("Incomplete availability reply")
+    var statuses = ["no-requirement", "available", "unavailable", "masked", "missing-definition", "unverifiable"]
+    var next = Object.assign(Object.create(null), root.appAvailability)
+    for (var i = 0; i < ids.length; i++) {
+      var record = records[i]
+      if (!record || record.id !== ids[i] || statuses.indexOf(record.status) < 0 || Object.keys(record).length !== 2)
+        throw new Error("Invalid availability reply")
+      Object.defineProperty(next, record.id, {value: record.status, enumerable: true, configurable: true, writable: true})
+    }
+    root.appAvailability = next
+    return true
+  }
+
+  function failAppBatch(ids) {
+    var next = Object.assign(Object.create(null), root.appAvailability)
+    for (var id of ids) Object.defineProperty(next, id, {value: "unchecked", enumerable: true, configurable: true, writable: true})
+    root.appAvailability = next
+  }
+
+  function publishAvailableApps() {
+    var uncertain = false
+    var unchecked = false
+    var rows = root.appCandidates.filter(function(row) {
+      var status = root.appAvailability[String(row.entry.id || "")]
+      if (status === "unverifiable" || status === "missing-definition") uncertain = true
+      if (!status || status === "unchecked") unchecked = true
+      return !status || status === "unchecked" || status === "no-requirement" || status === "available"
+    })
+    root.publishAppRows(rows)
+    // Ordinary unavailable TryExec targets are quiet. Permanent per-ID
+    // uncertainty is distinct from a failed advisory query's compatibility fallback.
+    root.setIssue("apps-availability", (unchecked ? "Application availability query failed; showing unchecked apps. " : "") +
+        (uncertain ? "Some application definitions are invalid or unverifiable and were omitted." : ""))
+    root.appsRefreshing = false
+  }
+
+  function publishAppRows(rows) {
     var appRows = []
     for (var j = 0; j < rows.length; j++) {
       var entry = rows[j].entry
@@ -197,10 +331,66 @@ Item {
       })
     }
 
+    var unchanged = root.hasPublishedApps && JSON.stringify(root.publishedAppSnapshot) === JSON.stringify(appRows)
+    root.publishedAppSnapshot = appRows
+    root.hasPublishedApps = true
     var merged = MenuModel.mergeAppRows(root.items, root.itemOrder, appRows)
     root.items = merged.items
     root.itemOrder = merged.itemOrder
-    if (root.opened) root.rebuildDisplay()
+    if (root.opened && !unchanged) root.rebuildDisplay()
+  }
+
+  Process {
+    id: appAvailabilityProc
+    command: ["/usr/bin/timeout", "--kill-after=1s", "10s", "/usr/bin/python3", "-I", root.broker, "apps-availability"]
+    environment: ({PATH: "/usr/bin", LD_PRELOAD: "", LD_LIBRARY_PATH: "", PYTHONPATH: "", PYTHONHOME: "", PYTHONSTARTUP: "", BASH_ENV: "", ENV: ""})
+    property int generation: 0
+    property var ids: []
+    property string collected: ""
+    property bool failed: false
+    property bool abandoned: false
+    onStarted: {
+      write(JSON.stringify(ids))
+      stdinEnabled = false
+    }
+    stdout: SplitParser {
+      onRead: function(data) {
+        if (appAvailabilityProc.collected.length + data.length > 65536) {
+          appAvailabilityProc.failed = true
+          appAvailabilityProc.signal(15)
+        } else appAvailabilityProc.collected += data + "\n"
+      }
+    }
+    onExited: function(code, status) {
+      if (!abandoned && generation === root.appsGeneration) {
+        try {
+          if (code !== 0 || status !== 0 || failed) throw new Error("Availability query failed")
+          root.acceptAppAvailability(generation, ids, JSON.parse(collected))
+        } catch (error) {
+          root.failAppBatch(ids)
+        }
+        if (!root.appAvailabilityQueue.length) root.publishAvailableApps()
+      }
+      root.appQueryActive = false
+      Qt.callLater(function() { root.startAppAvailability() })
+    }
+  }
+  Timer {
+    objectName: "applicationAvailabilityWatchdog"
+    interval: 12000
+    running: root.appQueryActive
+    onTriggered: {
+      // Failed start/delayed exit: preserve completed batches, use the original
+      // candidate visibility for unanswered IDs, and disregard late replies.
+      appAvailabilityProc.abandoned = true
+      if (appAvailabilityProc.generation === root.appsGeneration) root.failAppBatch(appAvailabilityProc.ids)
+      for (var ids of root.appAvailabilityQueue) root.failAppBatch(ids)
+      root.appAvailabilityQueue = []
+      root.publishAvailableApps()
+      root.appQueryActive = false
+      appAvailabilityProc.running = false
+      if (appAvailabilityProc.running) appAvailabilityProc.signal(9)
+    }
   }
 
   function startProviderForMenu(id) {
@@ -387,7 +577,7 @@ Item {
 
   Connections {
     target: DesktopEntries.applications
-    function onValuesChanged() { if (root.providersLoaded["apps"]) root.mergeAppRows() }
+    function onValuesChanged() { if (!root.appLibrary && root.providersLoaded["apps"]) root.mergeAppRows() }
   }
   Connections {
     target: root.appLibrary

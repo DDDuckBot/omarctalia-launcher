@@ -1,4 +1,74 @@
-# Version 1.1.0 validation
+# Product validation
+
+## Revised unreleased TryExec candidate — 2026-10-08
+
+Prepared against `15853b0e8a0aa953face324e69b3b822cb91a398` (v1.4.1),
+revised after an independent CHANGES_REQUIRED review. Proposed release is **v1.5.0**;
+manifest/version remains unchanged pending separate release preparation.
+
+`/usr/bin/python3 -B tests/run.py` passes the complete product suite:
+
+- 52 focused Python availability tests cover exact absolute/system-name lookup,
+  literal spaces/escaping, no execution or expansion, symlinks/Stow, precedence and
+  masking, per-ID special-file/replacement/growth rejection, deadlines and limits.
+- Healthy bystanders survive invalid IDs/filenames, unreadable relevant subtrees,
+  stray cycles, deep nesting, oversized unrelated trees/sources, excess roots and
+  odd application roots. Empty, relative and trailing-colon XDG elements are ignored.
+- A Gio differential fixture covers empty TryExec, unrelated invalid UTF-8,
+  boolean variants, duplicate keys, repeated groups and a 300 KB desktop file.
+  PyGObject/Gio is test-only; this differential case explicitly skips if unavailable.
+- Fifteen QML availability cases (sixteen reported phases) run the actual broker
+  in disposable fixtures: both discovery paths, real add/remove events, metadata,
+  batching/Unicode, stale responses, duplicate coalescing, snapshot retention,
+  pending/queue ordering, whole-query refusal fallback and preservation of earlier
+  successful filters. A real shortened watchdog terminates a delayed fixture
+  process and tests the next refresh. Poisoned environment assertions execute in
+  the real QML child; all source-injection anchors are checked before replacement.
+- Second-review regressions verify root integrity/I/O errors never expose lower
+  definitions; unreadable/broken/self-loop prefix siblings preserve valid same-root
+  apps and override masking. Ten near-1 MiB entries followed by a small app remain
+  healthy past the old aggregate cap. Total reads remain bounded by the maximum
+  128 requests and independent 1 MiB limits (plus one growth-detection byte each).
+- Previously unavailable apps become unchecked after total-query failure, matching
+  the accepted advisory fallback. UI app fixtures are isolated from installed apps;
+  Enter-during-pending does not depend on Chromium. Missing PyGObject yields an
+  explicit differential skip reason.
+- A pre-existing intermittent fixture failure was traced to the deliberate
+  QueryRefusal marker entering native-discovery batches. That marker is now
+  NoDisplay in the isolated catalog while remaining explicit in shared-model
+  fault tests. Five consecutive focused QML runs pass; failure-only diagnostics
+  identify the case if any future assertion fails.
+- Existing security/dispatch/policy, six Node model cases, calculator, URL, VM,
+  installer/rollback, catalog (five phases), icons (two), icon failure (two) and
+  UI/key-event tests (eleven phases) pass. Enter during revalidation still dispatches
+  the selected app. The deliberately failing QtTest runner sentinel is rejected.
+
+Read-only real-catalog differential:
+`/usr/bin/python3 -B tests/app_availability_test.py --real-catalog`
+examined 105 desktop IDs, compared 102 Gio definitions and found **zero relevant-
+field mismatches**. Gio rejected three definitions; none were advertised as available
+or without a requirement by the helper. This comparison covers relevant fields,
+not every Gio visibility rule or launch behavior. No application is executed.
+
+Python AST/JSON checks, Omarchy manifest validation and whitespace pass. QML lint
+uses `/usr/lib/qt6/bin/qmllint`; Quickshell exit-status/environment type-metadata
+warnings are interpreted alongside real QML execution. Gitleaks source/history
+scans use redaction. Exact check logs and protected-tree snapshots are kept outside
+this product repository in local review evidence.
+
+CommandPolicy, application dispatch, manifest and HEAD remain unchanged. Installed
+Omarctalia and dotfiles content/link snapshots are unchanged. All fixture writes,
+installer operations and model edits use temporary test directories. No deployment,
+production app interaction, commit, tag, push, release or marketplace submission
+occurs. Visual validation of an installed release remains a separate supervised step.
+
+The earlier candidate's whole-batch refusal, strict unrelated-field parsing and
+empty pending list were rejected and replaced. Availability is advisory: initial
+candidates and failed query batches retain pre-feature visibility with diagnostics.
+Per-ID uncertainty omits only the affected ID. State may change after observations;
+there is no batch-wide atomic snapshot. Bounds, same-root ambiguity and inaccessible
+relevant metadata can still omit an individual app. Linux O_PATH and /proc are
+required; kernel uninterruptible I/O cannot be eliminated by userspace deadlines.
 
 ## 1.4.1 checks
 

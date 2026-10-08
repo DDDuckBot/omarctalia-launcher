@@ -6,7 +6,12 @@
     TestCase {
         name: "LauncherIntegration"
         when: root.opened
-        function init() { root.viModeEnabled = true; root.open("{}"); wait(50) }
+        function openReady() {
+            root.open("{}")
+            tryVerify(function() { return catalog.rowsLoaded && catalog.providersLoaded.apps && !catalog.appsPending }, 6000)
+            wait(50)
+        }
+        function init() { root.viModeEnabled = true; openReady() }
         function test_untrusted_text_is_literal() {
             var markup = '<b>Example</b><img src="http://127.0.0.1:9/audit-marker">'
             root.results = [{id:"audit",kind:"app",name:markup,comment:markup,glyph:"X",icon:""}]
@@ -34,6 +39,19 @@
             compare(results[0].appId, "chromium")
             compare(appList.currentIndex, 0)
         }
+        function test_enter_during_app_revalidation() {
+            searchField.text = "Availability Revalidation Fixture"
+            tryVerify(function() { return results.length && results[0].kind === "app" }, 4000)
+            var expected = results[0].appId
+            appList.currentIndex = 0
+            catalog.mergeAppRows()
+            verify(catalog.appsPending)
+            compare(results[0].appId, expected)
+            keyClick(Qt.Key_Return)
+            compare(lastDispatch[3], "app")
+            compare(lastDispatch[4], expected)
+            verify(!root.opened)
+        }
         function test_calculator() {
             searchField.text = "(12 + 8) / 5"
             compare(results[0].kind, "calculator")
@@ -46,7 +64,7 @@
             calculatorClipboard.text = ""
             calculatorClipboard.paste()
             compare(calculatorClipboard.text, "4")
-            root.open("{}")
+            openReady()
             searchField.text = "1 / 0"
             compare(results[0].kind, "calculator-error")
             root.launch(0)
@@ -67,10 +85,10 @@
                 compare(lastDispatch[6], "vm-open")
                 compare(lastDispatch[7], "qemu:///system")
                 compare(lastDispatch[8], id)
-                root.open("{}")
+                openReady()
                 searchField.text = "vm test"
                 compare(results[0].kind, "vm")
-                root.open("{}")
+                openReady()
                 root.enterMenu("learn")
                 searchField.text = "test guest"
                 verify(!results.some(function(e) { return e.kind === "vm" }))
@@ -83,7 +101,7 @@
             compare(root.opened, false)
             compare(lastDispatch[3], "url")
             compare(lastDispatch[4], "https://example.com/path?a=1&b=2#part")
-            root.open("{}")
+            openReady()
             searchField.text = "www.example.com"
             compare(results[0].url, "https://www.example.com")
             searchField.text = "file:///etc/passwd"
@@ -91,7 +109,7 @@
         }
         function test_menu() {
 
-            root.open("{}")
+            openReady()
             check(find("Apps") >= 0 && find("Learn") >= 0 && find("Trigger") >= 0 && find("Style") >= 0 && find("Setup") >= 0, "Root categories")
             console.log("TEST root categories:", results.map(function(e) { return e.name }).join(", "))
             root.launch(find("Apps"))
@@ -108,13 +126,13 @@
             check(results.some(function(e) { return e.appId === app.appId && e.comment.indexOf("Apps") >= 0 }), "Global app search and breadcrumb")
             root.launch(results.findIndex(function(e) { return e.appId === app.appId }))
             check(!root.opened && lastDispatch[0] === "/usr/bin/python3" && lastDispatch[3] === "app" && lastDispatch[4] === app.appId, "App launch dispatch")
-            root.open("{}")
+            openReady()
             searchField.text = "screenshot"
             var screenshot = results.findIndex(function(e) { return e.id === "trigger.capture.screenshot" })
             check(screenshot >= 0 && results[screenshot].comment.indexOf("Trigger › Capture") >= 0, "Nested action search")
             root.launch(screenshot)
             check(!root.opened && lastDispatch[3] === "action" && lastDispatch[4] === results[screenshot].id, "Action dispatch mocked")
-            root.open("{}")
+            openReady()
             root.launch(find("Learn"))
             searchField.text = "screenshot"
             check(results.length === 0 && appList.currentIndex === -1, "Submenu search scope")
@@ -132,7 +150,7 @@
             catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code\nFira-Code\tFira-Code\tFira Code", "style.font", "fonts")
             check(catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "style.font" }).length === 2, "Provider collision preserves both fonts")
             root.close()
-            root.open("{}")
+            openReady()
             check(root.activeMenu === "root" && searchField.text === "", "Reopen reset")
             console.log("PASS category navigation, app/action search, scoped search, breadcrumbs, history, guard filtering, provider merge, safe dispatch and reset")
             var covered = 0
@@ -147,7 +165,7 @@
             check(MenuDescriptions.describe({id: "apps.example", kind: "app", description: "Original app description"}) === "Original app description", "App description preserved")
             searchField.text = "community help"
             check(results.some(function(e) { return e.id === "learn" }), "Search description words")
-            root.open("{}")
+            openReady()
             check(results.find(function(e) { return e.id === "style" }).comment === MenuDescriptions.describe(catalog.item("style")), "Category subtitle shown")
             console.log("PASS descriptions for", covered, "menu/provider entries, source precedence and description search")
         }
@@ -204,7 +222,7 @@
             compare(root.insertMode, false)
             keyClick(Qt.Key_Q)
             compare(root.opened, false)
-            root.open("{}")
+            openReady()
             wait(50)
             compare(root.insertMode, false)
             compare(searchField.text, "")
@@ -218,7 +236,7 @@
         }
         function test_toggle_and_theme() {
             root.viModeEnabled = false
-            root.open("{}")
+            openReady()
             wait(50)
             compare(searchField.readOnly, false)
             for (var key of [Qt.Key_I, Qt.Key_H, Qt.Key_J, Qt.Key_K, Qt.Key_L, Qt.Key_Q]) keyClick(key)
@@ -226,7 +244,7 @@
             verify(root.opened)
             keyClick(Qt.Key_Escape)
             compare(root.opened, false)
-            root.open("{}")
+            openReady()
             wait(50)
             keyClick(Qt.Key_Return)
             compare(root.activeMenu, "apps")

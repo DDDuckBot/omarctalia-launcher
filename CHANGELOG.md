@@ -1,3 +1,13 @@
+# 1.5.0 — Desktop-entry availability (2026-10-08)
+
+- Filter Apps/search using the effective desktop definition's generic TryExec requirement.
+- Preserve XDG override/masking semantics and nested desktop IDs; support bounded Stow-style links.
+- Resolve executable names only in the constrained application PATH; never execute metadata.
+- Add bounded per-ID metadata lookup and generation-safe asynchronous refresh.
+- Preserve app snapshots during refresh and healthy results beside anomalous metadata; failed queries retain unchecked candidates with a diagnostic.
+- Match GLib empty/duplicate-key behavior without over-validating unrelated fields.
+- Cover availability, provenance, resource/security limits, shared/fallback discovery and unchanged dispatch.
+
 # 1.4.1 — Security and preference fixes
 
 - Render menu and application text as plain text so markup cannot trigger resource loads.

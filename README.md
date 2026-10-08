@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.4.1**. Tested on this machine with the Omarchy **4.0.3-1** package, Quickshell **0.3.1**, and Qt **6.11.2**. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.5.0**. Tested on this machine with the Omarchy **4.0.3-1** package, Quickshell **0.3.1**, and Qt **6.11.2**. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -31,6 +31,42 @@ Home presents Omarchy's categories. Typing searches descendants of the current c
 | `q` | Close | Type text |
 
 Clicking an item opens it. Clicking outside closes the launcher. Opening a category returns to normal mode when vi controls are enabled.
+
+### Application availability
+
+Apps/search retains Quickshell's application names, IDs, keywords and ordering.
+A bounded read-only helper checks the effective desktop definition's `TryExec`.
+Absent or empty `TryExec` leaves existing visibility unchanged; `Exec` is never
+tested as a substitute. Duplicate keys/repeated groups follow GLib's last-value
+behavior; unrelated localized strings do not need to pass extra validation.
+
+`TryExec` is one literal executable filename, not a command. An absolute filename
+must resolve to an executable regular file accessible to the current user. A name
+without `/` is looked up only in `/usr/bin`, matching the launch environment.
+Spaces and desktop-entry string escaping are supported; there is no argument
+splitting, shell interpretation, variable expansion or field-code expansion.
+Relative paths containing `/` are deliberately unsupported. Missing/non-executable
+targets are omitted quietly. Invalid or unverifiable definitions affect only their
+own IDs and produce a diagnostic, not an instruction to retry permanent errors.
+
+Definitions follow XDG application-directory precedence, including user overrides,
+hidden masking and nested desktop IDs. An unavailable override never selects a
+lower definition. Invalid XDG path elements and unusable application roots are
+skipped only for absence, non-directory or inaccessible roots; root identity/race
+errors stop the ID lookup instead of falling through. Non-contributing prefix
+siblings cannot poison a valid same-root definition; unrelated trees are not scanned. Bounded symlinks support Stow-managed
+registrations. See [SECURITY.md](SECURITY.md#desktop-application-availability) for limits.
+
+Checks refresh on opening and desktop-model changes through both discovery paths.
+The last published snapshot stays usable while revalidating; on first discovery,
+existing unfiltered candidates are shown until the check completes. Duplicate
+in-flight refreshes are coalesced and stale replies discarded. Search does not
+query the filesystem per keystroke. If a query fails, its unchecked candidates keep
+their pre-feature visibility with a diagnostic; completed batches retain their
+results. This is an advisory availability hint, not an execution security boundary.
+There is no polling or PATH watcher: reopening checks executable changes even when
+the desktop model is unchanged. Selection still dispatches through
+`uwsm-app -- gtk-launch <desktop-id>`; checks do not guarantee launch success.
 
 To disable vi controls, set this near the top of the **installed** `Launcher.qml`:
 

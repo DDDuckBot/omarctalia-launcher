@@ -23,6 +23,79 @@ Unsupported guards also hide touchpad haptics, Wi-Fi QR, plugin removal, Btrfs r
 
 Future command/guard changes require an explicit reviewed policy update. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
 
+## Desktop application availability
+
+`apps-availability` is a read-only metadata operation with a JSON list of desktop
+IDs on stdin. It accepts no filename, command, source-directory or executable-path
+argument. Only IDs and fixed availability statuses are returned: `no-requirement`,
+`available`, `unavailable`, `masked`, `missing-definition`, or `unverifiable`.
+Desktop contents and their `Exec`/`TryExec` text never cross into QML.
+
+The helper resolves the effective definition under `$XDG_DATA_HOME/applications`
+(default `~/.local/share/applications`), followed by `$XDG_DATA_DIRS/applications`
+(default `/usr/local/share:/usr/share`). Empty/relative/invalid elements are skipped;
+a relative data home uses the default. Missing, non-directory or inaccessible roots
+are skipped; identity/race and other root failures make the ID unverifiable without
+falling through to lower precedence. Nested paths map
+to IDs by replacing `/` with `-`, preserving case. A selected hidden, broken, unsafe
+or unavailable definition never falls back to a lower root. Relevant unreadable
+subtrees with no verified definition, and same-root flattened-ID ambiguity, make
+only that ID unverifiable. Non-contributing broken/over-link-limit prefix links
+and unreadable siblings do not invalidate a definition found in that same root.
+Quickshell metadata is not used to infer provenance. Existing discovery owns names,
+keywords, sorting and visibility; the helper additionally respects Hidden/NoDisplay.
+
+Only relevant ASCII keys are parsed. Absent/empty `TryExec` means no requirement.
+Repeated groups and duplicate keys use the last relevant value, like GLib; unrelated
+invalid UTF-8 values are ignored. GLib true boolean spellings (`true`, `1`) mask
+entries; other spellings are false. Localized TryExec keys are not requirements.
+Actual TryExec values require valid UTF-8 and supported string escapes (`\s`, `\n`,
+`\t`, `\r`, `\\`). Unescaped controls and invalid escapes are rejected. Escaped
+controls remain literal filename characters, as do spaces, quotes and shell-looking
+punctuation. Absolute names are paths; other names must contain no `/` and resolve
+only under `/usr/bin`. Relative paths with `/` are a conservative product policy.
+There is no shell, splitting, expansion, execution or Exec fallback. Regular-file
+and current-user execute-access checks use O_PATH descriptors, including for
+executable-only files. Captured text is never returned to QML.
+
+Instead of scanning entire application trees, each ID probes only paths that can
+produce it (hyphens may be either literal characters or directory separators).
+Retained descriptors, explicit link resolution, no-follow inode pinning and binding
+checks around each read detect observed replacement/growth. Symlinks may resolve
+outside XDG roots, including into a Stow checkout, but special files are never
+opened for data I/O. Up to 16 links and 256 components are resolved per path; relative
+links use their physical parent. An unrelated tree mutation does not invalidate a
+healthy app. Observations are per-ID, not an atomic generation-wide filesystem
+snapshot; earlier files and roots may change later. Launch time is independent.
+
+Each call accepts at most 128 unique IDs, 64 KiB input and 64 KiB output. Invalid
+individual IDs are unverifiable; malformed protocol requests are refused. IDs and
+paths are capped at 4,096 bytes; lookup examines at most 32 roots, depth 16 and 2,048
+probes per ID. Exceeding the root tail does not erase identities found earlier, but
+unresolved IDs cannot be verified beyond the bound. Reads allow 1 MiB per file and
+a derived aggregate bound of 128 MiB plus 128 growth-detection bytes per call.
+The aggregate bound cannot starve later IDs within their independent per-file limits. Deadline exceptions propagate through link resolution; an eight-
+second alarm bounds the query. QML adds a ten-second external timeout (one-second
+kill grace) and twelve-second failed-start/exit watchdog. Uninterruptible kernel
+I/O cannot be made interruptible by userspace deadlines.
+
+QML packs bounded batches for up to 4,096 IDs. It keeps the last published snapshot
+while querying; initially it shows the existing unfiltered candidates. Pending
+state is set before queue mutation, duplicate in-flight snapshots are coalesced,
+and obsolete responses are ignored. A successful generation omits unavailable,
+masked or unverifiable IDs. An unexpected failed batch uses the original candidates
+for that batch with a diagnostic, preserving completed results from other batches.
+A model beyond the query limit likewise retains unfiltered visibility with a limit
+diagnostic. This compatibility fallback is intentional: availability is a same-user
+advisory hint, not a security boundary. No per-keystroke lookup, polling or PATH
+watcher is added. Ordinary unavailable targets produce no warning; per-ID invalidity
+and whole-query fallback have distinct diagnostics without exposing source text.
+
+Queries use absolute interpreter/timeout paths, isolated Python and cleared loader,
+Python and shell startup hooks. Ambient PATH and plugin/repository directories do
+not participate in executable-name lookup. No command-policy entry or selected
+application dispatch changes.
+
 ## Filesystem and resource limits (1.1.1)
 
 No menu or desktop-entry path/URL is returned directly to Qt. The broker enumerates only configured icon/pixmap roots, rejects symlinked root components, opens descendants relative to directory descriptors with O_NOFOLLOW, and accepts only regular PNG files. Approved roots must match their realpath; descriptor-relative traversal prevents symlink replacement races. Files are read through the validated descriptor and sent as data:image/png snapshots, so later path changes cannot redirect image loading. SVG/XPM and arbitrary file/image/qrc URLs are not loaded. Missing images use the placeholder.

@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from contextlib import contextmanager
 
 POLICY = json.loads(Path(__file__).with_name('CommandPolicy.json').read_text())
 # Child scripts also inherit only the system executable search path. Never read
@@ -210,6 +211,320 @@ def action(mode, value):
 
 MENU_BYTES = 128 * 1024
 
+# Desktop metadata is data, never a program. This separate reader deliberately
+# permits bounded links (including Stow leaves), unlike the shared-menu reader.
+APP_IDS = 128
+APP_INPUT = 65536
+APP_FILE_BYTES = 1024 * 1024
+APP_READ_BYTES = APP_IDS * (APP_FILE_BYTES + 1)  # per-ID bounds cannot starve later IDs
+APP_VISITS = 2048
+APP_SECONDS = 8
+
+class AppQueryError(ValueError):
+    pass
+
+class AppBudgetError(AppQueryError):
+    pass
+
+class AppLinkLimitError(AppQueryError):
+    pass
+
+def file_identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
+
+@contextmanager
+def app_path(path, flags=os.O_RDONLY):
+    """Walk with retained descriptors; verify every binding before returning.
+
+    Symlinks are resolved as filesystem paths, not text expansion. Relative
+    targets use the physical parent, including .. after a linked directory.
+    O_PATH avoids requiring read permission on an executable-only target.
+    """
+    if not isinstance(path, str) or not path.startswith('/') or len(os.fsencode(path)) > 4096:
+        raise AppQueryError('Invalid application path')
+    pending = path.split('/')[1:]
+    descriptors = [os.open('/', os.O_PATH | os.O_DIRECTORY)]
+    stack = [descriptors[0]]
+    bindings = []
+    links = steps = 0
+    final = None
+    try:
+        while pending:
+            steps += 1
+            if steps > 256: raise AppQueryError('Application path budget exceeded')
+            part = pending.pop(0)
+            if not part or part == '.': continue
+            if part == '..':
+                if len(stack) > 1: stack.pop()
+                continue
+            parent = stack[-1]
+            before = os.stat(part, dir_fd=parent, follow_symlinks=False)
+            bindings.append((parent, part, before))
+            if stat.S_ISLNK(before.st_mode):
+                links += 1
+                if links > 16: raise AppLinkLimitError('Application link budget exceeded')
+                target = os.readlink(part, dir_fd=parent)
+                if file_identity(os.stat(part, dir_fd=parent, follow_symlinks=False)) != file_identity(before):
+                    raise AppQueryError('Application link changed')
+                if len(os.fsencode(target)) > 4096: raise AppQueryError('Application link too long')
+                if target.startswith('/'): stack = [descriptors[0]]
+                pending = target.split('/') + pending
+                continue
+            remaining = any(p not in ('', '.') for p in pending)
+            if remaining:
+                descriptor = os.open(part, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+                descriptors.append(descriptor)
+                stack.append(descriptor)
+            else:
+                # O_PATH never opens a device/FIFO for I/O, even if replaced
+                # after lstat. Reopen only a validated regular/directory inode
+                # through its descriptor, not the mutable candidate pathname.
+                descriptor = os.open(part, os.O_PATH | os.O_NOFOLLOW, dir_fd=parent)
+                descriptors.append(descriptor)
+                pinned = os.fstat(descriptor)
+                if file_identity(pinned) != file_identity(before):
+                    raise AppQueryError('Application path changed')
+                if flags == os.O_RDONLY:
+                    if not stat.S_ISREG(pinned.st_mode) and not stat.S_ISDIR(pinned.st_mode):
+                        raise AppQueryError('Special application file')
+                    descriptor = os.open('/proc/self/fd/' + str(descriptor), os.O_RDONLY | os.O_NONBLOCK)
+                    descriptors.append(descriptor)
+                final = descriptor
+            if file_identity(os.fstat(descriptor)) != file_identity(before):
+                raise AppQueryError('Application path changed')
+        if final is None:
+            final = os.open('.', flags | os.O_NONBLOCK, dir_fd=stack[-1])
+            descriptors.append(final)
+        opened = os.fstat(final)
+        if path.endswith('/') and not stat.S_ISDIR(opened.st_mode):
+            raise AppQueryError('Trailing slash on application file')
+        yield final
+        if file_identity(os.fstat(final)) != file_identity(opened):
+            raise AppQueryError('Application file changed')
+        for parent, name, before in bindings:
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            # Ancestor directory contents may change independently. Their
+            # binding identity must remain; unrelated directory changes do
+            # not invalidate another application's observation.
+            if stat.S_ISDIR(before.st_mode):
+                changed = (after.st_dev, after.st_ino, after.st_mode) != (before.st_dev, before.st_ino, before.st_mode)
+            else:
+                changed = file_identity(after) != file_identity(before)
+            if changed: raise AppQueryError('Application binding changed')
+    finally:
+        for descriptor in reversed(descriptors): os.close(descriptor)
+
+class AppBudget:
+    def __init__(self):
+        self.deadline = time.monotonic() + APP_SECONDS
+        self.visits = self.bytes = 0
+
+    def check(self):
+        if time.monotonic() > self.deadline:
+            raise TimeoutError('Application deadline exceeded')
+
+    def visit(self):
+        self.check()
+        self.visits += 1
+        if self.visits > APP_VISITS:
+            raise AppBudgetError('Application lookup budget exceeded')
+
+    def read(self, size):
+        self.check()
+        self.bytes += size
+        if self.bytes > APP_READ_BYTES:
+            raise AppBudgetError('Application read budget exceeded')
+
+def application_roots():
+    home = os.environ.get('XDG_DATA_HOME') or str(Path.home()) + '/.local/share'
+    if not home.startswith('/'): home = str(Path.home()) + '/.local/share'
+    dirs = (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    # XDG requires absolute paths; invalid elements do not poison other roots.
+    roots = []
+    for root in [home] + dirs:
+        if not root.startswith('/') or '\x00' in root or len(os.fsencode(root)) > 4000: continue
+        path = root.rstrip('/') + '/applications'
+        if path not in roots: roots.append(path)
+    # Keep observed high-priority roots usable even if the tail exceeds bounds.
+    # The sentinel prevents a missing ID from being claimed absent beyond it.
+    return roots[:32] + ([None] if len(roots) > 32 else [])
+
+def validate_app_ids(ids):
+    if not isinstance(ids, list) or len(ids) > APP_IDS:
+        raise AppQueryError('Too many application requests')
+    if any(not isinstance(i, str) for i in ids) or len(set(ids)) != len(ids):
+        raise AppQueryError('Invalid or duplicate application requests')
+
+def app_definition(identifier, roots, budget):
+    """Probe only paths capable of producing this case-sensitive desktop ID.
+
+    Every hyphen can be a filename character or a flattened directory separator.
+    This avoids traversing unrelated trees. Ambiguous/unreadable relevant paths
+    affect this ID only; a selected unsafe leaf still masks all lower roots.
+    """
+    if not identifier or len(identifier.encode('utf-8')) > 4096 or any(c == '/' or ord(c) < 32 or ord(c) == 127 for c in identifier):
+        raise AppQueryError('Invalid desktop ID')
+    def find(path, suffix, depth=0):
+        budget.visit()
+        if depth > 16: raise AppQueryError('Application nesting limit exceeded')
+        found = []
+        unreadable = False
+        with app_path(path, os.O_PATH) as fd:
+            if not stat.S_ISDIR(os.fstat(fd).st_mode): return found
+            leaf = suffix + '.desktop'
+            if len(os.fsencode(leaf)) <= 255:
+                try: info = os.stat(leaf, dir_fd=fd, follow_symlinks=False)
+                except FileNotFoundError: pass
+                else:
+                    if not stat.S_ISDIR(info.st_mode):
+                        found.append((path + '/' + leaf, file_identity(info)))
+            for index, char in enumerate(suffix):
+                if char != '-' or index == 0 or index == len(suffix)-1: continue
+                component = suffix[:index]
+                if len(os.fsencode(component)) > 255: continue
+                budget.visit()
+                try: info = os.stat(component, dir_fd=fd, follow_symlinks=False)
+                except FileNotFoundError: continue
+                if stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
+                    # Broken/non-directory/over-limit links cannot contribute
+                    # nested desktop paths. Identity failures still propagate.
+                    try:
+                        with app_path(path + '/' + component, os.O_PATH) as child:
+                            if not stat.S_ISDIR(os.fstat(child).st_mode): continue
+                            if not os.access('/proc/self/fd/' + str(child), os.R_OK | os.X_OK, effective_ids=True):
+                                unreadable = True
+                                continue
+                        found.extend(find(path + '/' + component, suffix[index+1:], depth+1))
+                    except (FileNotFoundError, NotADirectoryError, AppLinkLimitError): continue
+                    except PermissionError: unreadable = True
+        # An unreadable sibling does not invalidate a definition already found
+        # in this root. Without one, retain uncertainty instead of falling lower.
+        if unreadable and not found: raise AppQueryError('Unverifiable application subtree')
+        return found
+    for root in roots:
+        budget.check()
+        if root is None: raise AppQueryError('XDG root lookup limit exceeded')
+        try:
+            with app_path(root, os.O_PATH) as fd:
+                if not stat.S_ISDIR(os.fstat(fd).st_mode): continue
+                if not os.access('/proc/self/fd/' + str(fd), os.R_OK | os.X_OK, effective_ids=True): continue
+        except TimeoutError: raise
+        except (FileNotFoundError, NotADirectoryError, PermissionError): continue
+        # Other errors, including root identity/race failures, must stop lookup
+        # for this ID rather than expose a lower-priority definition.
+        found = find(root, identifier)
+        if len(found) > 1: raise AppQueryError('Ambiguous desktop ID')
+        if found: return found[0]
+    return None
+
+def desktop_string(value):
+    result = []
+    escapes = {'s':' ', 'n':'\n', 't':'\t', 'r':'\r', '\\':'\\'}
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if ord(char) < 32 or ord(char) == 127:
+            raise AppQueryError('Unescaped desktop string control')
+        if char == '\\':
+            index += 1
+            if index == len(value) or value[index] not in escapes:
+                raise AppQueryError('Invalid desktop string escape')
+            char = escapes[value[index]]
+        result.append(char)
+        index += 1
+    return ''.join(result)
+
+def desktop_requirement(data):
+    # Inspect only the relevant ASCII keys. GLib uses the last duplicate key,
+    # merges repeated groups, and tolerates invalid UTF-8 in unrelated values.
+    # No Exec, Type or localized-name validation belongs in this advisory query.
+    fields = {}
+    group = None
+    seen = False
+    for line in bytes(data).split(b'\n'):
+        line = line.lstrip(b' \t').rstrip(b'\r')
+        if not line or line.startswith(b'#'): continue
+        if line.startswith(b'['):
+            header = line.rstrip(b' \t')
+            group = header[1:-1] if header.endswith(b']') else None
+            seen = seen or group == b'Desktop Entry'
+            continue
+        if group != b'Desktop Entry': continue
+        if b'=' not in line:
+            if line.rstrip(b' \t') == b'TryExec': raise AppQueryError('Malformed TryExec')
+            continue
+        key, value = line.split(b'=', 1)
+        key = key.strip(b' \t')
+        if key in (b'Hidden', b'NoDisplay', b'TryExec'):
+            fields[key] = value.lstrip(b' \t').rstrip(b'\r')
+    if not seen: raise AppQueryError('Missing desktop entry group')
+    if any(fields.get(key, b'').rstrip(b' \t') in (b'true', b'1') for key in (b'Hidden', b'NoDisplay')):
+        return 'masked', None
+    raw = fields.get(b'TryExec', b'')
+    if not raw: return 'no-requirement', None
+    value = desktop_string(raw.decode('utf-8'))
+    if not value.startswith('/') and '/' in value: raise AppQueryError('Relative TryExec path')
+    return 'requirement', value
+
+def app_availability(ids):
+    validate_app_ids(ids)
+    budget = AppBudget()
+    roots = application_roots()
+    results = []
+    for identifier in ids:
+        budget.visits = 0  # each ID gets an independent bounded lookup
+        try:
+            definition = app_definition(identifier, roots, budget)
+            status = 'missing-definition'
+            if definition is not None:
+                path, expected = definition
+                if file_identity(os.lstat(path)) != expected: raise AppQueryError('Desktop definition replaced')
+                with app_path(path) as fd:
+                    info = os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_size > APP_FILE_BYTES:
+                        raise AppQueryError('Invalid desktop file type or size')
+                    data = bytearray()
+                    while True:
+                        chunk = os.read(fd, min(8192, APP_FILE_BYTES + 1 - len(data)))
+                        if not chunk: break
+                        budget.read(len(chunk)); data.extend(chunk)
+                        if len(data) > APP_FILE_BYTES: raise AppQueryError('Desktop read limit exceeded')
+                    status, requirement = desktop_requirement(data)
+                if file_identity(os.lstat(path)) != expected: raise AppQueryError('Desktop definition replaced')
+                if requirement is not None:
+                    target = requirement if requirement.startswith('/') else '/usr/bin/' + requirement
+                    try:
+                        with app_path(target, os.O_PATH) as fd:
+                            info = os.fstat(fd)
+                            status = 'available' if stat.S_ISREG(info.st_mode) and os.access('/proc/self/fd/' + str(fd), os.X_OK, effective_ids=True) else 'unavailable'
+                    except TimeoutError: raise
+                    except FileNotFoundError: status = 'unavailable'
+        except TimeoutError: raise  # never swallow a signal deadline as OSError
+        except (OSError, ValueError, UnicodeError): status = 'unverifiable'
+        results.append({'id':identifier, 'status':status})
+    output = json.dumps(results, ensure_ascii=True)
+    if len(output.encode()) > MAX_OUTPUT: raise AppQueryError('Application output limit exceeded')
+    return results
+
+def app_deadline(signum, frame):
+    raise TimeoutError('Application availability deadline exceeded')
+
+def query_app_availability():
+    if len(sys.argv) != 2: raise AppQueryError('Application query accepts IDs on stdin only')
+    signal.signal(signal.SIGALRM, app_deadline)
+    signal.setitimer(signal.ITIMER_REAL, APP_SECONDS)
+    try:
+        raw = sys.stdin.buffer.read(APP_INPUT + 1)
+        if len(raw) > APP_INPUT: raise AppQueryError('Application input limit exceeded')
+        ids = json.loads(raw)
+        print(json.dumps(app_availability(ids), ensure_ascii=True))
+    except TimeoutError: raise
+    except OSError:
+        # Never send filesystem names or candidate content as diagnostics.
+        raise AppQueryError('Application metadata query could not be verified') from None
+    finally: signal.setitimer(signal.ITIMER_REAL, 0)
+
 def read_menu(path, owner, limit=MENU_BYTES):
     path=Path(path)
     parent=open_directory(str(path.parent))
@@ -292,6 +607,9 @@ def vm_open(uri, identifier):
 
 def main():
     mode=sys.argv[1]
+    if mode=='apps-availability':
+        query_app_availability()
+        return 0
     if mode=='vm-list':
         rows=vm_rows(sys.argv[2])
         output=json.dumps(rows,ensure_ascii=True)
