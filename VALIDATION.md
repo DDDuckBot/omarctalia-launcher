@@ -13,7 +13,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
   - Round 1 found no hard violations and no defects. Fixed: the three copies of the copy-on-write step became `markProviderLoaded`, the `Launcher.qml` comment now says the broker does not check `when` again, and the changelog documents the queue-order and unsupported-Provider differences. Dropping the repeated eligibility check in search was tried and reverted: it would walk the ancestors of every row on each keystroke.
   - Round 2 found nothing new.
   - Left as they are: `entry` as the name of local rows, matching the rest of the file.
-- Not run: a live test in the running shell.
+- Live test: after installing 1.6.6 and restarting the shell, the owner checked that Appearance › Font lists the fonts, that picking one moves the ✓ when the menu is reopened, that searching `font` lists the choices, and that app icons look as before. All passed.
 
 ## 1.6.5 checks — 2026-11-28
 
