@@ -1,5 +1,18 @@
 # Product validation
 
+## 1.6.8 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The launcher's runtime files change only in their version strings.
+
+- Settings carry-over: for valid values, the patterns, carried bytes, refusal messages and order are the same as in 1.6.7. A new installer test covers each setting hand-edited into a form the installer cannot read (single quotes, or a space before the colon): the default is installed, the previous file is in the backup, and a warning on stderr names the setting and the backup file's full path. A setting the installed file never mentions still installs its default without a word. A release whose files no longer declare a setting cannot install, and that refusal leaves the plugin and the backups untouched.
+- A readable `viModeEnabled` declaration does not warn, although `Launcher.qml` mentions the property in several places; the reviewer checked this on a real installed file.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including the installer tests (8), 40 Node tests and every QML phase. `omarchy-plugin-validate` passes.
+- Code review against v1.6.7 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations. Fixed: the warning said "the backup above" rather than the backup's path, which could mislead when output is piped; the returned pairs were in the reverse of the table's order; the validator's name; and the shortcut behind "the file mentions the setting" is now commented. The undeclared-setting test also checks that nothing was written.
+  - Round 2 found the validator's new name shadowed the installer's own `check()`; it is now `validate`. Round 3 found nothing new.
+  - Left as they are: a refused install still ends in a traceback, as in earlier releases; two validators share a json round-trip.
+- Not run: an upgrade of the live installation.
+
 ## 1.6.7 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

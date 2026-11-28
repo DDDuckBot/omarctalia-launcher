@@ -1,3 +1,12 @@
+# 1.6.8 — Installer settings that are not dropped silently (2026-11-28)
+
+The launcher itself is unchanged.
+
+- If your installed plugin has a setting (`viModeEnabled`, `customMenuPath` or `connectionUri`) in a form the installer cannot read, for example a hand edit with single quotes, the upgrade keeps the default as before but now prints a warning naming the setting, its file and the backup holding your previous file.
+- The installer refuses to install a release whose files no longer declare one of these settings, so a renamed property cannot drop them.
+- The three settings are carried over by one table and one loop in `install.py`. A setting with an invalid value still stops the install.
+- `docs/adr/0004` records why the settings stay in the plugin's files rather than a separate settings file.
+
 # 1.6.7 — Escape goes back a level (2026-11-28)
 
 - Escape now goes back one level, to the menu you came from with its search and selection, and closes the launcher only at the top level. Inside a menu, a typed search is cleared first, as in Omarchy's menu. With vi controls on, Escape while typing still returns to normal mode first. Before, Escape closed the launcher from any menu.

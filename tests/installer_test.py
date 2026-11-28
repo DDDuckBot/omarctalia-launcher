@@ -105,6 +105,37 @@ for connection in ['', 'qemu:///session']:
         assert 'property string connectionUri: '+json.dumps(connection) in (target/'VirtualMachines.qml').read_text()
 print('PASS: disabled and session VM preferences survive upgrades')
 
+# A setting edited by hand into a form the installer cannot read keeps its default, and says so.
+import contextlib, io
+for name,edited,default in [('Launcher.qml','property bool viModeEnabled : false\n','property bool viModeEnabled: true'),
+                            ('MenuCatalog.qml',"property string customMenuPath: '/home/example/menu.jsonc'\n",'property string customMenuPath: ""'),
+                            ('VirtualMachines.qml',"property string connectionUri: 'qemu:///session'\n",'property string connectionUri: "qemu:///system"')]:
+    with tempfile.TemporaryDirectory(prefix='omarctalia-unread-setting-') as d:
+        root=Path(d); target=root/'plugin'; target.mkdir()
+        (target/name).write_text(edited)
+        warnings=io.StringIO()
+        with contextlib.redirect_stderr(warnings): backup=installer.install(target,root/'backups')
+        assert default in (target/name).read_text(), name
+        assert (backup/name).read_text()==edited, name
+        assert str(backup/name) in warnings.getvalue() and 'could not be read' in warnings.getvalue(), warnings.getvalue()
+# A setting the installed file does not mention keeps its default quietly.
+with tempfile.TemporaryDirectory(prefix='omarctalia-no-setting-') as d:
+    root=Path(d); target=root/'plugin'; target.mkdir()
+    (target/'MenuCatalog.qml').write_text('// an old catalog without the setting\n')
+    warnings=io.StringIO()
+    with contextlib.redirect_stderr(warnings): installer.install(target,root/'backups')
+    assert warnings.getvalue()=='', warnings.getvalue()
+# A new release whose files no longer declare a setting cannot install.
+with tempfile.TemporaryDirectory(prefix='omarctalia-undeclared-setting-') as d:
+    root=Path(d); target=root/'plugin'; target.mkdir()
+    real=installer.source
+    def renamed(): payload=real(); payload['Launcher.qml']=payload['Launcher.qml'].replace(b'viModeEnabled:',b'viControls:'); return payload
+    with patch.object(installer,'source',renamed):
+        try: installer.install(target,root/'backups'); raise AssertionError('installed without the setting')
+        except RuntimeError as error: assert 'viModeEnabled' in str(error)
+    assert not list(target.iterdir()) and not list((root/'backups').iterdir())  # no file written, no snapshot taken
+print('PASS: unreadable settings keep their defaults with a warning, and undeclared ones stop the install')
+
 # Written out here, not taken from install.py, so a change there cannot quietly
 # redefine what earlier versions recorded. Each list is one released installer's FILES.
 V1_1=['MenuModel.js','MenuDescriptions.js','IconResolver.qml','command-broker.py','CommandPolicy.json','CommandPolicy.js',

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import stat
+import sys
 
 ROOT = Path(os.path.abspath(__file__)).parent
 MAX_FILE = 2 * 1024 * 1024
@@ -132,33 +133,47 @@ def write_previous(fd, previous):
             os.fsync(fd)
         else: replace_file(fd,name,data)
 
+# Settings an upgrade carries from the installed plugin into the new files: the
+# file, the property, a pattern whose groups are its declaration and its value,
+# and a check that returns the value to keep, or raises ValueError if invalid.
+def _vi_mode(text): return text  # the pattern already allows only true or false
+def _menu_path(text):
+    value=json.loads(text)
+    if not isinstance(value,str): raise ValueError('Invalid custom menu setting')
+    return json.dumps(value).encode()
+def _vm_connection(text):
+    value=json.loads(text)
+    if value not in ('', 'qemu:///system', 'qemu:///session'): raise ValueError('Invalid VM connection setting')
+    return json.dumps(value).encode()
+_STRING=rb'"(?:[^"\\]|\\.)*"'
+SETTINGS=[('Launcher.qml','viModeEnabled',rb'(property bool viModeEnabled:\s*)(true|false)',_vi_mode),
+          ('MenuCatalog.qml','customMenuPath',rb'(property string customMenuPath:\s*)('+_STRING+rb')',_menu_path),
+          ('VirtualMachines.qml','connectionUri',rb'(property string connectionUri:\s*)('+_STRING+rb')',_vm_connection)]
+
+def carry_settings(previous,payload):
+    """Copies each setting from the installed files into payload, and returns
+    (file, property) for each one an installed file mentions but in a form that
+    cannot be read; those keep their defaults."""
+    unread=[]
+    for name,prop,pattern,validate in SETTINGS:
+        if not re.search(pattern,payload[name]): raise RuntimeError('New '+name+' does not declare '+prop)
+        installed=previous[name]
+        if not installed: continue
+        found=re.search(pattern,installed)
+        if found:
+            value=validate(found[2])
+            payload[name]=re.sub(pattern,lambda m:m[1]+value,payload[name],count=1)
+        # shortcut: any mention of the name counts, so a stray use or comment also warns;
+        # erring toward a warning is safe, since the previous file is in the backup.
+        elif prop.encode() in installed: unread.append((name,prop))
+    return unread
+
 def install(target,backups):
     target=safe_target(target); backups=lexical(backups)
     version=check(); payload=source()
     with directory(target,create=True) as dest, directory(backups,create=True) as base:
         previous={name:read_file(dest,name,True) for name in MANAGED}
-        current=previous['Launcher.qml']
-        if current:
-            match=re.search(rb'property bool viModeEnabled:\s*(true|false)',current)
-            if match: payload['Launcher.qml']=re.sub(rb'(property bool viModeEnabled:\s*)(true|false)',lambda m:m[1]+match[1],payload['Launcher.qml'],count=1)
-        catalog=previous['MenuCatalog.qml']
-        if catalog:
-            pattern=rb'(property string customMenuPath:\s*)("(?:[^"\\]|\\.)*")'
-            setting=re.search(pattern,catalog)
-            if setting:
-                value=json.loads(setting[2])
-                if not isinstance(value,str): raise ValueError('Invalid custom menu setting')
-                payload['MenuCatalog.qml']=re.sub(pattern,lambda m:m[1]+json.dumps(value).encode(),payload['MenuCatalog.qml'],count=1)
-        vm=previous['VirtualMachines.qml']
-        if vm:
-            setting=re.search(rb'property string connectionUri:\s*("(?:[^"\\]|\\.)*")',vm)
-            if setting:
-                value=json.loads(setting[1])
-                if value not in ('', 'qemu:///system', 'qemu:///session'):
-                    raise ValueError('Invalid VM connection setting')
-                payload['VirtualMachines.qml']=re.sub(
-                    rb'(property string connectionUri:\s*)("(?:[^"\\]|\\.)*")',
-                    lambda m:m[1]+json.dumps(value).encode(),payload['VirtualMachines.qml'],count=1)
+        unread=carry_settings(previous,payload)
         snapshot=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(8)
         os.mkdir(snapshot,0o700,dir_fd=base); os.fsync(base)
         saved=os.open(snapshot,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=base)
@@ -186,6 +201,9 @@ def install(target,backups):
     backup=backups/snapshot
     print(f'Installed Omarctalia Launcher {version}.')
     print(f'Backup: {backup}')
+    for name,prop in unread:
+        print(f'Warning: your {prop} setting in {name} could not be read, so it is back to its default. '
+              f'Your previous file is {backup/name}; set it again in the installed {name}.',file=sys.stderr)
     return backup
 
 def restore(backup,target,force=False):

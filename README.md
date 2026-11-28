@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.6.7**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.8**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -165,7 +165,7 @@ python3 install.py
 
 Default destination: `~/.config/omarchy/plugins/omarctalia.launcher/`.
 
-The installer copies only runtime files, preserves the vi switch, publishes complete files by descriptor-relative rename, fsyncs files and directories, and verifies their contents. Installation and backup paths must contain no symlinks. Existing files are bounded to 2 MiB and must be regular, single-link files owned by the current user, without group/world write access. Existing unrelated files are left alone. Backups are stored outside the watched plugin folder at `${XDG_STATE_HOME:-~/.local/state}/omarctalia-launcher/backups/`. An installation failure triggers rollback.
+The installer copies only runtime files, preserves the vi switch, custom menu path and VM connection (a setting it cannot read in your installed file keeps its default, with a warning naming the backup), publishes complete files by descriptor-relative rename, fsyncs files and directories, and verifies their contents. Installation and backup paths must contain no symlinks. Existing files are bounded to 2 MiB and must be regular, single-link files owned by the current user, without group/world write access. Existing unrelated files are left alone. Backups are stored outside the watched plugin folder at `${XDG_STATE_HOME:-~/.local/state}/omarctalia-launcher/backups/`. An installation failure triggers rollback.
 
 For a new installation, enable the plugin through Omarchy's plugin menu. After installing or updating, restart the shell with `omarchy-restart-shell`. The shell notices changed plugin files and reloads the plugin, but it can keep running code it has already loaded. The version in the launcher header shows which code is running.
 
