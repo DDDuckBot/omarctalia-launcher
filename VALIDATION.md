@@ -9,7 +9,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
 - Omarchy 4.5's `MenuModel.js` still has the removed helpers, but with changed signatures (`displayRow` and `labelFor` now take `disabledResults`), so ours were 4.0.3 copies.
 - `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests, AppAvailabilityChecks (16), CatalogChecks (10) and UiChecks (15). `omarchy-plugin-validate` passes.
 - Code review against v1.6.3 (`/mattpocock-skills:code-review`, standards and spec): no hard violations and no code findings. Two changelog wording fixes were made. Judgement calls left as they are: the repeated `when` test and the hop-capped link walk in `visibleHere` (kept as upstream wrote them; merging the two link walks was out of scope), its internal `depth` parameter, and a lowercase "provider" in one comment.
-- Not run: a live test in the running shell.
+- Live test: after installing 1.6.4 and restarting the shell, the owner reported that the tests passed.
 
 ## 1.6.3 checks — 2026-11-28
 
