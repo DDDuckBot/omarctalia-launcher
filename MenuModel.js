@@ -110,7 +110,10 @@ function parseMenuJsonc(raw) {
   });
 }
 
-function mergeMenuSources(defaultItems, userItems) {
+// `prepareRow`, if given, rewrites each normalized row before the hierarchy is
+// validated; the launcher passes PolicyCheck.effectiveRow, so a link to the
+// native Apps row sees it as the menu it becomes.
+function mergeMenuSources(defaultItems, userItems, prepareRow) {
   var patches = Object.create(null), order = [];
   [defaultItems || [], userItems || []].forEach(function(source) {
     source.forEach(function(patch) {
@@ -120,7 +123,10 @@ function mergeMenuSources(defaultItems, userItems) {
     });
   });
   var items = Object.create(null);
-  order.forEach(function(id) { items[id] = normalizeItem(id, patches[id]); });
+  order.forEach(function(id) {
+    var row = normalizeItem(id, patches[id]);
+    items[id] = prepareRow ? prepareRow(row) : row;
+  });
   if (!items.root) { items.root = normalizeItem("root", {label: "Home"}); order.unshift("root"); }
   if (items.root.kind !== "menu") throw new Error("Root must be a menu");
   order.forEach(function(id, index) {

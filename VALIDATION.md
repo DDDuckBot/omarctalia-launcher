@@ -1,5 +1,18 @@
 # Product validation
 
+## 1.5.3 checks — 2026-11-27
+
+Fixes from the Matt Pocock code review of 1.5.2 (`v1.5.1...v1.5.2`). Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 7 policy-check and 7 model Node tests and the CatalogChecks (7), PolicyFailureChecks (2) and UiChecks (11) QML phases.
+- `omarchy-plugin-validate` passes.
+- New regression tests: a link to the Omarchy 4.5 Apps row loads, both in Node (`tests/policy.test.cjs`) and through the real catalog (`CatalogChecks.qml`). Both failed on the 1.5.2 code.
+- Links to an action row, to a non-Apps provider row, and to an `apps` row whose provider was overridden are still rejected.
+- With an extra retired file added to `install.py`, the installer tests fail.
+- Behaviour is otherwise unchanged from 1.5.2. Every row's ID, kind, blocked state, block reason and action are identical in the saved Omarchy 4.5 menu, and in the installed menu with and without the owner's custom menu: 161 trusted and 197 blocked.
+- The Matt Pocock code review of 1.5.3 (`v1.5.2...` the release commit) found no defects. Its documentation finding, this section's missing checks, is fixed here.
+- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it looks good.
+
 ## 1.5.2 checks — 2026-11-27
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

@@ -34,7 +34,7 @@ const code = value => value ? '`' + String(value).replace(/`/g, "'").replace(/\n
 
 const policy = check.parsePolicy(fs.readFileSync(path.join(ROOT, 'CommandPolicy.json'), 'utf8'));
 if (!policy) { console.error('CommandPolicy.json could not be parsed'); process.exit(1); }
-const merged = m.mergeMenuSources(read(menuPath), customPath ? read(customPath) : []);
+const merged = m.mergeMenuSources(read(menuPath), customPath ? read(customPath) : [], check.effectiveRow);
 const result = check.checkMenu(merged.items, merged.itemOrder, policy);
 
 const groups = Object.fromEntries(check.REASONS.map(reason => [reason, []]));

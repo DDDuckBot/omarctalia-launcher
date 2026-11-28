@@ -1,3 +1,10 @@
+# 1.5.3 — Fixes from the 1.5.2 code review (2026-11-27)
+
+- A menu row that links to Apps (`"target": "apps"`) loads again. In 1.5.2 it stopped the whole menu loading, because Apps still counted as a command row when links were checked.
+- Write the 1.5.2 installer file set out literally, and test that a changed file list is recorded as a new set.
+- Correct a stale description of the command policy in `UPSTREAM.md`.
+- Release process: run the Matt Pocock code review before every release.
+
 # 1.5.2 — One command policy and a policy check (2026-11-27)
 
 The menu works as in 1.5.1: the same 161 rows are trusted and 197 blocked on Omarchy 4.5.0-3.

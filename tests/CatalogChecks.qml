@@ -56,6 +56,15 @@ Item {
             verify(catalog.isVisible(catalog.item('apps')))
             compare(catalog.item('apps').action, '')
         }
+        function test_link_to_apps_loads() {
+            // Omarchy 4.5's Apps row carries a dock action; a link to it must still load.
+            var upstream = '{"apps":{"label":"Apps","provider":"apps","action":"omarchy-shell omarchy.dock apps"}}'
+            verify(catalog.acceptSource(upstream, false))
+            verify(catalog.acceptSource('{"my-apps":{"label":"My Apps","target":"apps"}}', true))
+            compare(catalog.item('my-apps').kind, 'link')
+            verify(catalog.isVisible(catalog.item('my-apps')))
+            verify(!catalog.issues['user-menu'])
+        }
         function test_description_override_allowed() {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)
             verify(catalog.isVisible(catalog.item('about')))

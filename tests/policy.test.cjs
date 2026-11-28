@@ -10,12 +10,12 @@ const trustedList = require.resolve('./fixtures/trusted-rows-omarchy-4.5.0-3.txt
 const parse = value => m.parseMenuJsonc(JSON.stringify(value));
 const entry = fields => Object.assign({actionText: '', whenText: '', checkedText: '', provider: '', argv: null, when: null, checked: null}, fields);
 const judge = (rows, entries) => {
-  const merged = m.mergeMenuSources(parse(rows), []);
+  const merged = m.mergeMenuSources(parse(rows), [], check.effectiveRow);
   return check.checkMenu(merged.items, merged.itemOrder, entries);
 };
 
 test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
-  const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(fixture, 'utf8')), []);
+  const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(fixture, 'utf8')), [], check.effectiveRow);
   const result = check.checkMenu(merged.items, merged.itemOrder, policy);
   const trusted = result.itemOrder.filter(id => {
     const row = merged.items[id];
@@ -76,6 +76,15 @@ test('the native Apps row ignores any command', () => {
   const other = judge({x: {provider: 'apps', action: 'true'}}, {x: entry({provider: 'apps'})});
   assert.equal(other.items.x.action, 'true');
   assert.equal(other.items.x.blockReason, 'action-changed');
+});
+
+test('a link to the native Apps row is a link to a menu', () => {
+  const upstream = parse({apps: {label: 'Apps', provider: 'apps', action: 'omarchy-shell omarchy.dock apps'}});
+  const merged = m.mergeMenuSources(upstream, parse({'my-apps': {label: 'My Apps', target: 'apps'}}), check.effectiveRow);
+  assert.equal(merged.items['my-apps'].kind, 'link');
+  assert.equal(merged.items.apps.kind, 'menu');
+  // Without the policy check's view of the row, Apps is an action and the link is refused.
+  assert.throws(() => m.mergeMenuSources(upstream, parse({'my-apps': {target: 'apps'}})), /target a menu/);
 });
 
 test('the check returns fresh rows and leaves its input alone', () => {

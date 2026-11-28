@@ -19,8 +19,10 @@ FILES = ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.
 RETIRED = ['CommandPolicy.js']
 MANAGED = FILES + RETIRED
 
-# The file set each earlier installer recorded in its backups. A backup only owns
-# the files it lists, so restoring it leaves files added later alone.
+# The file set each installer records in its backups, written out literally so a
+# later change to FILES cannot redefine an older release. A backup only owns the
+# files it lists, so restoring it leaves files added later alone. When FILES or
+# RETIRED change, add the new MANAGED set here (tests/installer_test.py checks).
 _V1_1 = ['MenuModel.js','MenuDescriptions.js','IconResolver.qml','command-broker.py','CommandPolicy.json','CommandPolicy.js',
          'MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
 RELEASED_FILE_SETS = {
@@ -30,7 +32,9 @@ RELEASED_FILE_SETS = {
     '1.2': _V1_1 + ['Calculator.js'],
     '1.3': _V1_1 + ['Calculator.js','VirtualMachines.qml'],
     '1.4': _V1_1 + ['Calculator.js','VirtualMachines.qml','UrlSearch.js'],  # through 1.5.1
-    '1.5.2': MANAGED,
+    '1.5.2': ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+              'command-broker.py','CommandPolicy.json','PolicyCheck.js','MenuCatalog.qml','Launcher.qml','manifest.json',
+              'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }
 KNOWN_NAMES = {name for names in RELEASED_FILE_SETS.values() for name in names}
 

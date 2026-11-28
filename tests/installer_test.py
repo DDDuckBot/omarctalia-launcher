@@ -115,7 +115,14 @@ HISTORICAL={
     '1.2.0-1.2.1':V1_1+['Calculator.js'],
     '1.3.0':V1_1+['Calculator.js','VirtualMachines.qml'],
     '1.4.0-1.5.1':V1_1+['Calculator.js','VirtualMachines.qml','UrlSearch.js'],
+    # From 1.5.2 a backup also lists retired files, recorded as absent after the install.
+    '1.5.2-':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+              'command-broker.py','CommandPolicy.json','PolicyCheck.js','MenuCatalog.qml','Launcher.qml','manifest.json',
+              'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }
+# A changed file list must be recorded as a new set, or its backups could not be restored.
+assert set(installer.MANAGED) in [set(names) for names in HISTORICAL.values()], 'Record the new installer file set'
+assert sorted(map(sorted, HISTORICAL.values()))==sorted(map(sorted, installer.RELEASED_FILE_SETS.values())), 'install.py and this test disagree on released file sets'
 for release,names in HISTORICAL.items():
     with tempfile.TemporaryDirectory(prefix='omarctalia-historical-') as d:
         root=Path(d); target=root/'plugin'; target.mkdir(); backup=root/'backup'; backup.mkdir(mode=0o700)
@@ -124,11 +131,11 @@ for release,names in HISTORICAL.items():
             (backup/name).write_text('before '+name); (target/name).write_text('installed '+name)
         before={name:installer.digest(('before '+name).encode()) for name in names}
         after={name:installer.digest(('installed '+name).encode()) for name in names}
-        (target/'PolicyCheck.js').write_text('newer file the backup knows nothing about')
+        (target/'personal-notes.txt').write_text('a file the backup knows nothing about')
         (backup/'snapshot.json').write_text(json.dumps({'target':str(target),'before':before,'after':after,'version':release}))
         installer.restore(backup,target)
         assert all((target/name).read_text()=='before '+name for name in names), release
-        assert (target/'PolicyCheck.js').read_text()=='newer file the backup knows nothing about'
+        assert (target/'personal-notes.txt').read_text()=='a file the backup knows nothing about'
         partial=dict(before); partial.pop('Launcher.qml')
         (backup/'snapshot.json').write_text(json.dumps({'target':str(target),'before':partial,'after':partial,'version':release}))
         rejects(lambda: installer.restore(backup,target,force=True))
