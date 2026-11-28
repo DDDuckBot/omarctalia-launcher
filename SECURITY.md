@@ -15,7 +15,7 @@ Only read-only, typed availability operations run automatically. Unsupported che
 These compound actions are currently hidden pending explicit typed implementations:
 
 - Color picker (`trigger.capture.color`)
-- Theme, background, and unlock selectors (`style.theme`, `style.background`, `style.unlock`)
+- Theme, background, and unlock selectors (`style.theme`, `style.background`, `style.unlock`). Under Omarchy 4.5, the background and unlock selectors (`appearance.background`, `appearance.unlock`) are still compound and stay hidden. The theme selector (`appearance.theme`) has a new command that has not been reviewed yet.
 - Night-light and XCompose config/edit-and-restart flows (`setup.config.hyprsunset`, `setup.config.xcompose`)
 - Ollama hardware-dependent installer (`install.ai.ollama`)
 
@@ -25,7 +25,7 @@ Unsupported guards also hide touchpad haptics, Wi-Fi QR, plugin removal, Btrfs r
 
 Version 1.5.1 reviews only these Omarchy 4.5 changes:
 
-- Logout, Reboot and Shutdown run `omarchy-system logout|reboot|shutdown` as fixed argument lists.
+- Logout, Reboot and Shutdown run `omarchy-system logout|reboot|shutdown` as fixed argument lists. These entries replace the Omarchy 4.0.3 ones, so on Omarchy 4.0.3, whose menu still uses `omarchy-system-logout` and similar commands, those three rows are hidden.
 - Moved rows with unchanged commands: Font (`appearance.font`, the existing typed fonts provider), bar position (`appearance.top-bar.position.*`) and About/screensaver branding (`appearance.branding.*`).
 - The Apps provider row ignores any `action`, because the launcher enumerates applications natively. Omarchy 4.5 gives that row a dock action.
 

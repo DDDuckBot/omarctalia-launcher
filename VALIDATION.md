@@ -12,7 +12,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
 - The scripts behind each approved row were read: `omarchy-system` (it accepts only logout/reboot/shutdown), `omarchy-bar position` (it validates the edge), `omarchy-branding-about`, `omarchy-branding-screensaver` and the fonts provider scripts. This is not a security audit.
 - With the reviewed policy, 197 of 358 executable rows in the installed default menu remain blocked (212 before). Apps and Appearance are visible with or without the personal override.
 
-Not yet checked: the installed plugin has not been updated, and the release has not been tried in the live shell.
+Live check, 2026-11-27: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it works well. Live Wayland focus, multiple displays and suspend/resume were not specifically tested.
 
 ## Revised unreleased TryExec candidate — 2026-10-08
 
