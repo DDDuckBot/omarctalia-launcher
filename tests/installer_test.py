@@ -115,8 +115,9 @@ HISTORICAL={
     '1.2.0-1.2.1':V1_1+['Calculator.js'],
     '1.3.0':V1_1+['Calculator.js','VirtualMachines.qml'],
     '1.4.0-1.5.1':V1_1+['Calculator.js','VirtualMachines.qml','UrlSearch.js'],
-    # From 1.5.2 a backup also lists retired files, recorded as absent after the install.
-    '1.5.2-':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+    # From 1.5.2 onward (no later release changed the file list), a backup also
+    # lists retired files, recorded as absent after the install.
+    '1.5.2-onward':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
               'command-broker.py','CommandPolicy.json','PolicyCheck.js','MenuCatalog.qml','Launcher.qml','manifest.json',
               'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }

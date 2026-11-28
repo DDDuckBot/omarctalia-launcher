@@ -1,5 +1,48 @@
 # Product validation
 
+## 1.6.0 checks — 2026-11-27
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including the new broker check tests, the policy correspondence test (344 entries, 27 reviewed check commands, all used), 8 policy-check Node tests, the CatalogChecks (8) phase that runs the real broker and checks that `when`, `checked` and `disabled` answers all arrive (it fails when `disabled` answers are dropped), and the UiChecks (12) disabled-row phase. The code review of 1.6.0 found two cases where the translation from menu text did not follow bash: `&&` before `||` inside `[[ ]]`, and a quoted `~`. It also found that an unquoted pattern on the right of a comparison was read as literal text. All three are fixed and tested, and no entry was affected. The fixes were reviewed again. That review corrected the description of the screen-recording status check, which the owner kept as a documented exception, and its minor findings were fixed. A third review found no defects or behaviour changes. Its remaining judgement calls are deferred to the next release: an import placement in `tests/policy_test.py`, the unchecked link between `PolicyCheck.CONDITIONS` and the `<field>Results` properties in `MenuCatalog.qml`, and a catalog test that depends on this machine's menu.
+- `omarchy-plugin-validate` passes.
+- The policy update came from `tools/propose_policy.py` and was then reviewed. 88 entries changed, all in condition fields only. No command, argument list or provider changed. The trusted-row list gains 84 rows and loses none.
+- Script review: each command these rows run or check was compared between the Omarchy 4.0.6 and 4.5.0-3 packages from the pacman cache.
+  - Of the action scripts, 24 changed. They were read along the code path each row uses:
+    - `omarchy-capture-screenrecording`
+    - `omarchy-default-browser`, `-editor` and `-terminal`
+    - `omarchy-install-ai-t3-code`, `omarchy-install-browser` and `omarchy-install-dev-env`
+    - `omarchy-install-gaming-battlenet`, `-lutris`, `-steam` and `-xbox-controllers`
+    - `omarchy-install-preinstalls`
+    - `omarchy-install-service-1password`, `-dropbox`, `-nordvpn`, `-once` and `-spotify`
+    - `omarchy-launch-floating-terminal-with-presentation`
+    - `omarchy-remove-ai-t3-code` and `omarchy-remove-dev-env`
+    - `omarchy-setup-direct-boot`, `omarchy-shell`, `omarchy-system-factory-reset` and `omarchy-windows-vm`
+
+    The other 16 action scripts are unchanged from 4.0.6.
+  - Of the check commands, these were read in full on the code path their arguments use:
+    - New in 4.5: `omarchy-hw-aarch64-apple`, `omarchy-hw-x86`, `omarchy-network-wifi-connected` and `omarchy-sleep-disabled`.
+    - Changed: `omarchy-capture-screenrecording --status`, `omarchy-default-agent`, `-browser`, `-editor` and `-terminal` with no arguments, `omarchy-hibernation-available`, and `omarchy-hw-fingerprint`, `-hybrid-gpu`, `-laptop`, `-touchpad` and `-webcam`.
+    - Unchanged, with their no-argument or approved-argument paths confirmed: `omarchy-channel-current`, `omarchy-dns`, `omarchy-hw-dell-xps-haptic-touchpad`, `omarchy-hw-touchscreen`, `omarchy-sudo-docker --configured`, `omarchy-theme-extras` and `omarchy-toggle-enabled`.
+    - The helpers these call: `omarchy-hw-platform`, `omarchy-hw-match`, `omarchy-version-channel`, `omarchy-cmd-default-browser` and `omarchy-capture-webcam-list`.
+  - Besides the 84 restored rows, supporting `&&` makes four rows with unchanged text appear where their conditions hold. They are touchpad haptics on a Dell XPS (three rows), which only change a haptics level, and factory reset on Btrfs.
+  - Each approved check command only reads state for the arguments approved, except `omarchy-capture-screenrecording --status`. That one creates its runtime directory and lock file, and cleans up the audio modules of a recording that died (see `SECURITY.md`).
+  - `dell-xps-touchpad-haptics get` is the check behind the three Dell XPS rows. It comes from the `omarchy` package repository, and Omarchy installs it on Dell XPS machines. It is not installed here or in the pacman cache, so it could not be re-read. Its approval dates from 1.1.
+  - Notes:
+    - `omarchy-install-service-once` now runs ONCE's interface with `sudo`.
+    - T3 Code is now the vendor's self-updating AppImage.
+    - Factory reset needs a sudo password and a typed `reset`. Its prompt does not say that `/var/log` is wiped or that the factory snapshot is changed in place.
+  - Concern: PHP, Laravel and Symfony now install third-party prebuilt PHP binaries. Those three rows are held.
+- Live check: the first live test showed no Suspend or Hibernate. The shell, started before the 1.5.2 test install, was still running cached older launcher code. 1.6.0 therefore adds a version to the launcher header. After `omarchy-restart-shell`, the owner saw "Omarctalia Launcher 1.6.0" and confirmed each item:
+  - Suspend and Hibernate are listed.
+  - Every default browser is listed, with Brave ticked.
+  - The Kitty and Ghostty Install rows are dimmed and ticked, and Enter does nothing on them.
+  - Reset Computer is listed.
+  - Everything else works.
+
+  The count of blocked rows was first logged with `console.info`, which the shell drops, so it now uses `console.log`. After that change and the restart, the shell log showed "113 blocked menu rows (not approved by the command policy)".
+- Broker answers on this machine match its state: Btrfs root (Reset shown), kitty and ghostty installed (their Install rows disabled), vim and Firefox absent (selectable), Brave default (Chromium and Firefox unticked). A full evaluation takes 1.85 s, down from 2.9 s.
+
 ## 1.5.3 checks — 2026-11-27
 
 Fixes from the Matt Pocock code review of 1.5.2 (`v1.5.1...v1.5.2`). Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
@@ -11,7 +54,7 @@ Fixes from the Matt Pocock code review of 1.5.2 (`v1.5.1...v1.5.2`). Run on Omar
 - With an extra retired file added to `install.py`, the installer tests fail.
 - Behaviour is otherwise unchanged from 1.5.2. Every row's ID, kind, blocked state, block reason and action are identical in the saved Omarchy 4.5 menu, and in the installed menu with and without the owner's custom menu: 161 trusted and 197 blocked.
 - The Matt Pocock code review of 1.5.3 (`v1.5.2...` the release commit) found no defects. Its documentation finding, this section's missing checks, is fixed here.
-- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it looks good.
+- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it looks good. Correction (1.6.0): the shell had not been restarted since 21:24, before the 1.5.1, 1.5.2 and 1.5.3 installs, so this check most likely ran older cached launcher code. 1.5.3 is covered by the automated suites, which load the files fresh, and its code is part of 1.6.0, which was checked live after a restart.
 
 ## 1.5.2 checks — 2026-11-27
 
@@ -23,7 +66,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
 - Writing the correspondence test showed the original guard rules read `[[ -f a ]] && [[ -f b ]]` as one file test. No approved entry relied on that, and the test's rules now refuse it.
 - A missing command policy hides every row with commands and sets the launcher issue (PolicyFailureChecks).
 - `omarchy-plugin-validate` passes.
-- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that everything looks the same as 1.5.1.
+- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that everything looks the same as 1.5.1. Correction (1.6.0): the shell had not been restarted, so this check most likely ran older cached launcher code. 1.5.2 is covered by the automated suites, and its code is part of 1.6.0, which was checked live after a restart.
 
 ## 1.5.1 checks — 2026-11-27
 
@@ -37,7 +80,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
 - The scripts behind each approved row were read: `omarchy-system` (it accepts only logout/reboot/shutdown), `omarchy-bar position` (it validates the edge), `omarchy-branding-about`, `omarchy-branding-screensaver` and the fonts provider scripts. This is not a security audit.
 - With the reviewed policy, 197 of 358 executable rows in the installed default menu remain blocked (212 before). Apps and Appearance are visible with or without the personal override.
 
-Live check, 2026-11-27: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it works well. Live Wayland focus, multiple displays and suspend/resume were not specifically tested.
+Live check, 2026-11-27: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that it works well. Correction (1.6.0): the shell had been running since 21:24, before this 21:56 install, so this check most likely ran older cached launcher code. 1.5.1 is covered by the automated suites, which load the files fresh, and its code is part of 1.6.0, which was checked live after a restart. Live Wayland focus, multiple displays and suspend/resume were not specifically tested.
 
 ## Revised unreleased TryExec candidate — 2026-10-08
 

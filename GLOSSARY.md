@@ -24,6 +24,14 @@ _Avoid_: allowed row, approved row
 A **Menu row** that the **Policy check** rejects. It is hidden, and so are the rows beneath it.
 _Avoid_: hidden row, unsupported row
 
+**Disabled row**:
+A **Trusted row** whose `disabled` condition holds or has no answer yet. It stays listed, dimmed and ticked, but cannot be selected.
+_Avoid_: inactive row, greyed-out row
+
+**Check command**:
+A command that a **Command policy** condition runs to read system state. Each is reviewed for its exact arguments.
+_Avoid_: guard script, probe
+
 **Block reason**:
 The single cause the **Policy check** gives for a **Blocked row**, such as a changed command or no **Command policy** entry.
 _Avoid_: error, mismatch

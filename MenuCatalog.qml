@@ -122,18 +122,18 @@ Item {
   // re-declaring the whole row).
   function rebuildItemsFromSources() {
     var mergedMenu = MenuModel.mergeMenuSources(root.defaultMenuItems, root.userMenuItems, PolicyCheck.effectiveRow)
-    root.whenResults = ({})
-    root.checkedResults = ({})
+    for (var c = 0; c < PolicyCheck.CONDITIONS.length; c++) root[PolicyCheck.CONDITIONS[c].field + "Results"] = ({})
     root.providerRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
-    var checked = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}))
+    var judged = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}))
     root.setIssue("policy", root.commandPolicy ? "" : "Command policy could not be loaded; menu commands are hidden.")
-    if (checked.blockedCount !== root.blockedRowCount) {
-      root.blockedRowCount = checked.blockedCount
-      console.info("Omarctalia Launcher:", checked.blockedCount, "menu rows hidden by the command policy")
+    if (judged.blockedCount !== root.blockedRowCount) {
+      root.blockedRowCount = judged.blockedCount
+      // console.log, not console.info: the Omarchy shell's log drops info messages.
+      console.log("Omarctalia Launcher:", judged.blockedCount, "blocked menu rows (not approved by the command policy)")
     }
-    var withApps = MenuModel.mergeAppRows(checked.items, checked.itemOrder, root.publishedAppSnapshot)
+    var withApps = MenuModel.mergeAppRows(judged.items, judged.itemOrder, root.publishedAppSnapshot)
     root.items = withApps.items
     root.itemOrder = withApps.itemOrder
     root.rowsLoaded = true
@@ -535,9 +535,17 @@ Item {
     return !entry.policyBlocked && MenuModel.isVisible(root.items, root.itemOrder, root.whenResults, entry)
   }
 
-  // Label with the ✓ marker baked in when `checked:` evaluated truthy.
+  // A disabled row stays listed but dimmed and cannot be selected, as in
+  // Omarchy's menu: its `disabled:` condition holds (for example, the software
+  // is installed). A row whose condition has no answer yet counts as disabled.
+  function isDisabled(entry) {
+    return Boolean(entry && entry.disabled && root.disabledResults[entry.id] !== false)
+  }
+
+  // Label with the ✓ marker baked in when `checked:` evaluated truthy, or the
+  // row is disabled (Omarchy ticks those too).
   function labelFor(entry) {
-    return MenuModel.labelFor(entry, root.checkedResults)
+    return MenuModel.labelFor(entry, root.checkedResults, root.isDisabled(entry))
   }
 
   Process {
@@ -658,6 +666,7 @@ Item {
 
   property var whenResults: ({})       // id → true|false (allow visibility)
   property var checkedResults: ({})    // id → true|false (show ✓)
+  property var disabledResults: ({})   // id → true|false (dim, unselectable); missing counts as true
   property bool guardsPending: false
 
   function evaluateGuards() {
@@ -706,8 +715,14 @@ Item {
         return
       }
 
-      var nextWhen = ({})
-      var nextChecked = ({})
+      // One answer map per condition, keyed by row field and published as
+      // `<field>Results` (whenResults, checkedResults, disabledResults).
+      var answersByField = ({})
+      var fieldForTag = ({})
+      for (var c = 0; c < PolicyCheck.CONDITIONS.length; c++) {
+        answersByField[PolicyCheck.CONDITIONS[c].field] = ({})
+        fieldForTag[PolicyCheck.CONDITIONS[c].tag] = PolicyCheck.CONDITIONS[c].field
+      }
       var lines = guardProc.collected.split("\n")
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim()
@@ -720,12 +735,10 @@ Item {
         if (tagAt < 0) continue
         var id = rest.substring(0, tagAt)
         var tag = rest.substring(tagAt + 1)
-        if (tag === "w") nextWhen[id] = value
-        else if (tag === "c") nextChecked[id] = value
+        if (Object.prototype.hasOwnProperty.call(fieldForTag, tag)) answersByField[fieldForTag[tag]][id] = value
       }
       root.setIssue("guards", "")
-      root.whenResults = nextWhen
-      root.checkedResults = nextChecked
+      for (var field in answersByField) root[field + "Results"] = answersByField[field]
       if (root.opened) root.rebuildDisplay()
       // Run the evaluation that had to stand aside. Deferred by a turn so the
       // process is settled before its command is set again.

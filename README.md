@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.5.3**. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Many Omarchy 4.5 menu rows are still hidden pending policy review; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.0**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -167,7 +167,7 @@ Default destination: `~/.config/omarchy/plugins/omarctalia.launcher/`.
 
 The installer copies only runtime files, preserves the vi switch, publishes complete files by descriptor-relative rename, fsyncs files and directories, and verifies their contents. Installation and backup paths must contain no symlinks. Existing files are bounded to 2 MiB and must be regular, single-link files owned by the current user, without group/world write access. Existing unrelated files are left alone. Backups are stored outside the watched plugin folder at `${XDG_STATE_HOME:-~/.local/state}/omarctalia-launcher/backups/`. An installation failure triggers rollback.
 
-For a new installation, enable the plugin through Omarchy's plugin menu. Existing enabled installations reload their saved code automatically. If necessary, run `omarchy-shell shell rescanPlugins`.
+For a new installation, enable the plugin through Omarchy's plugin menu. After installing or updating, restart the shell with `omarchy-restart-shell`. The shell notices changed plugin files and reloads the plugin, but it can keep running code it has already loaded. The version in the launcher header shows which code is running.
 
 ## Roll back
 
@@ -181,7 +181,7 @@ Restore validates the backup and refuses to overwrite files edited after the ins
 
 ## Tests and maintenance
 
-`python3 tests/run.py` checks model parsing, menu recovery, rejection of untrusted executable fields, typed action dispatch, poisoned PATH/startup hooks, icons and caching, UI navigation/search, vi modes, theme changes, and installation/rollback. External action dispatch is mocked in UI tests; no real applications or menu actions are launched. Guard checks may perform read-only system queries. Policy tests use a saved Omarchy menu in `tests/fixtures/`, so an Omarchy upgrade does not change their results. To see which rows a new Omarchy menu blocks, run `node tools/compatibility-report.cjs`.
+`python3 tests/run.py` checks model parsing, menu recovery, rejection of untrusted executable fields, typed action dispatch, poisoned PATH/startup hooks, icons and caching, UI navigation/search, vi modes, theme changes, and installation/rollback. External action dispatch is mocked in UI tests; no real applications or menu actions are launched. Guard checks query system state; `SECURITY.md` describes the one check that also tidies its own files. Policy tests use a saved Omarchy menu in `tests/fixtures/`, so an Omarchy upgrade does not change their results. To see which rows a new Omarchy menu blocks, run `node tools/compatibility-report.cjs`.
 
 Live Wayland focus, multiple displays, suspend/resume, and login-session behavior still need normal desktop use. Keep the stock Omarchy menu reachable, and rerun the suite after major Omarchy/Quickshell upgrades. The dependency check catches missing interfaces; it is not a guarantee of compatibility with future releases.
 
@@ -196,6 +196,7 @@ Live Wayland focus, multiple displays, suspend/resume, and login-session behavio
 - `CommandPolicy.json`: the reviewed command policy, read by both QML and the broker.
 - `PolicyCheck.js`: the policy check, which judges each menu row against the command policy.
 - `tools/compatibility-report.cjs`: lists the rows a given Omarchy menu has blocked, and why (not installed).
+- `tools/policy_rules.py` and `tools/propose_policy.py`: the reviewed translation from menu text to policy entries, and a tool that drafts condition updates for review (not installed).
 - `install.py` and `tests/`: repeatable installation, rollback and validation.
 
 See `UPSTREAM.md` and `LICENSE-OMARCHY` for the Omarchy-derived code's provenance and license.

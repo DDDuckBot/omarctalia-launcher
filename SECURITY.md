@@ -2,13 +2,23 @@
 
 The marketplace review for submission #6377 identified automatic shell evaluation of shared menu data, ambient executable lookup, and arbitrary selected action strings. Version 1.1.0 removes these paths.
 
-`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. QML reads the same file and judges each menu row with `PolicyCheck.js`. If the file is missing or malformed, every row with commands, conditions or a provider stays hidden. Incoming executable fields (`action`, `when`, `checked`, `provider`, and Omarchy 4.5's `disabled`) must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. The policy is never regenerated from shared menu input. `tests/policy_test.py` checks offline that each entry's argument list and typed guards match its reviewed text.
+`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. QML reads the same file and judges each menu row with `PolicyCheck.js`. If the file is missing or malformed, every row with commands, conditions or a provider stays hidden. Incoming executable fields (`action`, `when`, `checked`, `provider`, and Omarchy 4.5's `disabled`) must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. The policy is never regenerated from shared menu input. `tools/policy_rules.py` holds the reviewed translation from menu text to argument lists and typed checks. `tests/policy_test.py` checks offline that every entry matches it.
 
 The broker accepts operation names and identifiers, not command strings. It looks up fixed argument lists itself. Only known fonts and power-profile choices can parameterize those operations; values must appear in a freshly queried list and cannot start with an option prefix or contain control characters. Desktop application IDs are checked for option/path/control-character abuse and only launch after selection.
 
 QML invokes `/usr/bin/python3 -I` and `/usr/bin/timeout`. The broker invokes absolute `/usr/bin` executables with PATH fixed to `/usr/bin` and shell/Python startup hooks removed from the child environment. Some installed Omarchy commands internally use shells or request privileges; those remain trusted system programs and are only selected through the fixed policy. Terminal-wrapper command arguments are fixed, quoted strings from the policy, not shared menu text. This is not a sandbox for system commands or installed desktop applications.
 
-Only read-only, typed availability operations run automatically. Unsupported checks return false. Query failures do not run a fallback shell expression. The broker and policy are part of the plugin's trusted code; another process able to modify the plugin itself is outside this boundary.
+Only typed availability checks run automatically. They read state, apart from the one reviewed exception described below. A typed check is one of these:
+- a package, command or path test;
+- the exit status of a fixed check command;
+- a comparison of that command's output with a literal value;
+- `not`, `all` or `any` of other checks.
+
+Output comparisons follow bash: only trailing newlines are dropped, and the command's exit status is ignored. The original 1.1 `equals` form keeps its stricter meaning: the command must succeed and its trimmed output must match.
+
+Check commands come only from `REVIEWED_CHECKS` in `tools/policy_rules.py`, which lists the exact arguments of each command reviewed as only reading state. The one reviewed exception is `omarchy-capture-screenrecording --status`, the check behind Stop Screenrecording, which Omarchy's own menu and bar also run. It creates its runtime directory and lock file if they are missing. When `XDG_RUNTIME_DIR` is unset, it also restricts its fallback directory to the user (`chmod 700`). If a recording has died but left its process file behind, it also unloads the PulseAudio modules that recording loaded and deletes their list. It starts, stops and notifies nothing. One program can both read and change state, such as `omarchy-bar get` and `omarchy-bar set`, so approval is per argument list. Conditions that need pipes, arithmetic, filename patterns or unreviewed commands are unsupported. Each distinct command runs once per evaluation.
+
+A check that cannot be answered, because it is unsupported, times out or fails, reports nothing. The launcher then hides a `when` row, omits a checkmark, and keeps a `disabled` row disabled. Query failures do not run a fallback shell expression. The broker and policy are part of the plugin's trusted code; another process able to modify the plugin itself is outside this boundary.
 
 ## Compatibility limits
 
@@ -19,19 +29,20 @@ These compound actions are currently hidden pending explicit typed implementatio
 - Night-light and XCompose config/edit-and-restart flows (`setup.config.hyprsunset`, `setup.config.xcompose`)
 - Ollama hardware-dependent installer (`install.ai.ollama`)
 
-Unsupported guards also hide touchpad haptics, Wi-Fi QR, plugin removal, Btrfs reset, Chromium account setup, Phoenix installation, and webapp/TUI removal entries. Use the stock Omarchy menu for these. Missing checked-state support only omits the checkmark.
+Unsupported conditions still hide plugin removal, Chromium account setup, Phoenix installation, and webapp/TUI removal entries. Use the stock Omarchy menu for these. Missing checked-state support only omits the checkmark.
 
 ## Omarchy 4.5 status
 
-Version 1.5.1 reviews only these Omarchy 4.5 changes:
+Version 1.6.0 requires Omarchy 4.5 or later. Policy entries are keyed by row ID, and approving a row's 4.5 text replaces its 4.0 text.
 
-- Logout, Reboot and Shutdown run `omarchy-system logout|reboot|shutdown` as fixed argument lists. These entries replace the Omarchy 4.0.3 ones, so on Omarchy 4.0.3, whose menu still uses `omarchy-system-logout` and similar commands, those three rows are hidden.
-- Moved rows with unchanged commands: Font (`appearance.font`, the existing typed fonts provider), bar position (`appearance.top-bar.position.*`) and About/screensaver branding (`appearance.branding.*`).
-- The Apps provider row ignores any `action`, because the launcher enumerates applications natively. Omarchy 4.5 gives that row a dock action.
+- Version 1.5.1: Logout, Reboot and Shutdown run `omarchy-system logout|reboot|shutdown`. Font, bar position and About/screensaver branding rows are approved under their `appearance.*` IDs. The Apps provider row ignores any `action`, because the launcher enumerates applications natively; Omarchy 4.5 gives that row a dock action.
+- Version 1.6.0: 84 rows whose command was already approved get their Omarchy 4.5 conditions, including Suspend, Hibernate, the default browser, terminal and editor choices, and most Install and Remove rows. The scripts these rows run and check were compared between Omarchy 4.0.6 and 4.5.0-3, and the changed ones were read (see `VALIDATION.md`). Selecting a default app that is not installed now installs it in a terminal, as in Omarchy's own menu. Touchpad haptics (Dell XPS) and factory reset (Btrfs) also appear where their conditions hold. Factory reset asks for a sudo password and requires typing `reset` before changing anything.
 
-About 197 other Omarchy 4.5 rows stay hidden, including Suspend and Hibernate. They are new, renamed with changed conditions, or depend on conditions the typed guards cannot express. Omarchy 4.5 also adds a `disabled` field, which shows installed software as dimmed and unselectable. The launcher does not support it yet, so rows that use it stay hidden. Approving their commands alone would offer to reinstall software already present.
+Rows with a `disabled` condition (for example, Install rows for software already present) stay listed, dimmed and ticked, and cannot be selected, as in Omarchy's menu. Until their check answers, they count as disabled.
 
-Future command/guard changes require an explicit reviewed policy update. Run `node tools/compatibility-report.cjs` to list blocked rows and their reasons. Update `CommandPolicy.json` and `tests/fixtures/trusted-rows-*.txt` in the same change, so the diff shows which rows become visible. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
+Held after review: Install PHP, Laravel and Symfony (`install.development.php.*`). Omarchy 4.5 installs PHP from prebuilt binaries in a third-party GitHub repository (`github:nunomaduro/static-php-builds`) instead of Arch packages. They are listed in `HELD_ROWS` in `tools/policy_rules.py`. About 110 other rows stay hidden, most with commands that have never been reviewed.
+
+Future command/guard changes require an explicit reviewed policy update. Run `node tools/compatibility-report.cjs` to list blocked rows and their reasons. Then run `python3 tools/propose_policy.py [menu]` to draft condition updates for rows whose command is already approved. It never approves a new command or check command. Update `CommandPolicy.json` and `tests/fixtures/trusted-rows-*.txt` in the same change, so the diff shows which rows become visible. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
 
 ## Desktop application availability
 

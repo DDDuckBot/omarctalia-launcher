@@ -1,0 +1,232 @@
+"""Reviewed rules that translate Omarchy menu text into command policy entries.
+
+These rules run offline only: tests/policy_test.py checks every policy entry
+against them, and tools/propose_policy.py uses them to draft entries for a
+person to review. The launcher never runs them on shared menu input.
+
+Actions become fixed argument lists. Conditions (`when`, `checked`,
+`disabled`) become typed checks the broker evaluates:
+
+  pkg / cmd          omarchy-pkg-present NAME, omarchy-cmd-present NAME
+  path               [[ -d|-f|-x PATH ]], optionally negated inside the test
+  exit               a reviewed check command succeeds
+  equals             [[ "$(COMMAND)" == "VALUE" ]] in the original 1.1 form:
+                     the command must succeed and its trimmed output match
+  output-equals      [[ $(COMMAND) == VALUE ]]    } as in bash: only trailing
+  output-differs     [[ $(COMMAND) != VALUE ]]    } newlines are dropped, and
+  output-contains    [[ $(COMMAND) == *'TEXT'* ]] } the exit status is ignored
+  not / all / any    !, && and ||. Between commands bash gives && and ||
+                     equal precedence, grouped from the left; inside [[ ]]
+                     && binds tighter than ||, as in bash
+  unsupported        anything else, including pipes, arithmetic, filename
+                     patterns and commands not on the reviewed list
+"""
+import re
+import shlex
+
+UNSUPPORTED = {'type': 'unsupported'}
+# Each condition's typed field and the policy key holding its reviewed text.
+CONDITION_FIELDS = [('when', 'whenText'), ('checked', 'checkedText'), ('disabled', 'disabledText')]
+
+
+def _system_path(name):
+    """/usr/bin/NAME for a plain command name, or None."""
+    return '/usr/bin/' + name if re.fullmatch(r'[a-zA-Z0-9_-]+', name) else None
+
+
+def executable(name):
+    path = _system_path(name)
+    if not path: raise ValueError('Not a plain command name: ' + name)
+    return path
+
+
+def command(text):
+    """A menu action as a fixed argument list, or None if it needs a shell."""
+    # Only literal argument lists; compound shell programs stay unsupported.
+    if any(token in text for token in [';', '$(', '`', '&&', '||']): return None
+    argv = shlex.split(text)
+    if not argv: return None
+    argv[0] = executable(argv[0])
+    if argv[0].endswith('/omarchy-launch-floating-terminal-with-presentation'):
+        nested = command(argv[1])
+        if not nested: return None
+        argv[1] = shlex.join(nested)
+    if argv[0].endswith('/uwsm-app') and len(argv) > 2: argv[2] = executable(argv[2])
+    if argv[0].endswith('/xdg-terminal-exec'): argv[-1] = executable(argv[-1])
+    return argv
+
+
+# Commands a condition may run, each reviewed as only reading state (one
+# documented exception, omarchy-capture-screenrecording --status). Listed by
+# exact arguments, because one program can both read and change state (for
+# example `omarchy-bar get` and `omarchy-bar set`):
+#   program: (why these calls only read state, {argument tuples})
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0 review).
+_NO_ARGS = {()}
+REVIEWED_CHECKS = {
+    # System tools.
+    'findmnt': ('lists mounts', {('-no', 'FSTYPE', '/')}),
+    'flatpak': ('`info` prints an installed app', {('info', 'com.nvidia.geforcenow')}),
+    'getconf': ('prints a system setting', {('PAGESIZE',)}),
+    'systemctl': ('`is-enabled` reports unit state', {('is-enabled', '--quiet', 'sshd')}),
+    # Omarchy state queries. Each reads files, sysfs, hyprctl, nmcli, busctl or pacman and prints or
+    # exits; the screen-recording status check is the exception described in its reason.
+    'dell-xps-touchpad-haptics': ('`get` prints the haptics level (reviewed in 1.1; not installed here)', {('get',)}),
+    'omarchy-capture-screenrecording': ('`--status` reports whether a recording runs. Reviewed exception: it creates its runtime directory and lock file, '
+                                        'and cleans up the audio modules of a recording that died (see SECURITY.md)', {('--status',)}),
+    'omarchy-channel-current': ('prints the update channel from pacman and the mirror list', _NO_ARGS),
+    'omarchy-default-agent': ('with no arguments prints the saved agent', _NO_ARGS),
+    'omarchy-default-browser': ('with no arguments prints the default browser', _NO_ARGS),
+    'omarchy-default-editor': ('with no arguments prints the saved editor', _NO_ARGS),
+    'omarchy-default-terminal': ('with no arguments prints the default terminal', _NO_ARGS),
+    'omarchy-dns': ('with no arguments prints the current DNS provider; setting one needs an argument and root', _NO_ARGS),
+    'omarchy-hibernation-available': ('checks swap and /sys/power', _NO_ARGS),
+    'omarchy-hw-aarch64-apple': ('checks the hardware platform', _NO_ARGS),
+    'omarchy-hw-dell-xps-haptic-touchpad': ('checks DMI and an i2c device', _NO_ARGS),
+    'omarchy-hw-fingerprint': ('checks USB devices', _NO_ARGS),
+    'omarchy-hw-hybrid-gpu': ('checks PCI devices or `supergfxctl -s`', _NO_ARGS),
+    'omarchy-hw-laptop': ('checks the lid switch and chassis type', _NO_ARGS),
+    'omarchy-hw-touchpad': ('checks hyprctl devices and udev', _NO_ARGS),
+    'omarchy-hw-touchscreen': ('checks hyprctl devices', _NO_ARGS),
+    'omarchy-hw-webcam': ('checks video4linux devices', _NO_ARGS),
+    'omarchy-hw-x86': ('checks `uname -m`', _NO_ARGS),
+    'omarchy-network-wifi-connected': ('checks the route and NetworkManager state', _NO_ARGS),
+    'omarchy-sleep-disabled': ('checks for a sleep configuration file', _NO_ARGS),
+    'omarchy-sudo-docker': ('`--configured` checks group membership', {('--configured',)}),
+    'omarchy-theme-extras': ('lists theme folders', _NO_ARGS),
+    'omarchy-toggle-enabled': ('checks for a toggle file', {('suspend-off',)}),
+}
+
+
+# Rows kept blocked after review even though their conditions can be expressed,
+# because what their command now does needs a separate decision.
+_PHP = ('Omarchy 4.5 installs PHP from prebuilt binaries in a third-party GitHub repository '
+        '(github:nunomaduro/static-php-builds) instead of Arch packages; held in 1.6.0')
+HELD_ROWS = {
+    'install.development.php.php': _PHP,
+    'install.development.php.laravel': _PHP,
+    'install.development.php.symfony': _PHP,
+}
+
+
+def check_command(words):
+    """A condition's command as a reviewed argument list, or None."""
+    path = _system_path(words[0]) if words else None
+    reviewed = REVIEWED_CHECKS.get(words[0]) if path else None
+    if not reviewed or tuple(words[1:]) not in reviewed[1]: return None
+    return [path] + list(words[1:])
+
+
+def _words(text):
+    """The literal words of a simple command, or None if it needs a shell."""
+    quote = None
+    for c in text:
+        if quote:
+            if c == quote: quote = None
+            elif quote == '"' and c in '$`\\': return None
+        elif c in '"\'': quote = c
+        elif c in ';|&<>()`$\\*?[]~{}': return None
+    if quote: return None
+    words = shlex.split(text)
+    return words or None
+
+
+def _split(text, operators=('&&', '||')):
+    """Split at the given operators outside quotes and [[ ]]; None if unbalanced."""
+    parts, ops, start, i, depth, quote = [], [], 0, 0, 0, None
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == quote: quote = None
+        elif c in '"\'':
+            quote = c
+        elif text.startswith('[[', i):
+            depth += 1; i += 1
+        elif text.startswith(']]', i):
+            depth -= 1; i += 1
+            if depth < 0: return None
+        elif depth == 0 and text[i:i + 2] in operators:
+            parts.append(text[start:i].strip()); ops.append(text[i:i + 2]); i += 2; start = i
+            continue
+        i += 1
+    if quote or depth: return None
+    parts.append(text[start:].strip())
+    return parts, ops
+
+
+def _combine(specs, ops):
+    if UNSUPPORTED in specs: return UNSUPPORTED
+    result = specs[0]
+    for op, spec in zip(ops, specs[1:]):
+        kind = 'all' if op == '&&' else 'any'
+        result = {'type': kind, 'children': (result['children'] if result['type'] == kind else [result]) + [spec]}
+    return result
+
+
+def _negate(spec):
+    return UNSUPPORTED if spec == UNSUPPORTED else {'type': 'not', 'child': spec}
+
+
+def condition(text):
+    """A menu condition as a typed check; UNSUPPORTED when it cannot be expressed."""
+    text = text.strip()
+    split = _split(text)
+    if split is None: return UNSUPPORTED
+    parts, ops = split
+    if ops: return _combine([condition(part) for part in parts], ops)
+    if text.startswith('! '): return _negate(condition(text[2:]))
+    if text.startswith('[[ ') and text.endswith(' ]]'): return _test(text[3:-3].strip())
+    match = re.fullmatch(r'omarchy-(pkg|cmd)-present ([\w.+-]+)', text)
+    if match: return {'type': match[1], 'value': match[2]}
+    argv = check_command(_words(text))
+    return {'type': 'exit', 'argv': argv} if argv else UNSUPPORTED
+
+
+def _path_value(raw):
+    """A path a test may name: literal, except a leading $HOME/ or ~/."""
+    match = re.fullmatch(r'"([^"]*)"|\'([^\'$]*)\'|([^\s"\']+)', raw)
+    if not match: return None
+    value = next(group for group in match.groups() if group is not None)
+    quoted = match[3] is None
+    # Bash expands a leading ~/ only when unquoted, and $HOME/ only outside single quotes.
+    if quoted and value.startswith('~'): return None
+    rest = value[6:] if value.startswith('$HOME/') else value[2:] if value.startswith('~/') else value
+    return None if re.search(r'[$`*?\[\]{}~\\]', rest) or not value else value
+
+
+def _test(body):
+    """The inside of [[ ]], where && binds tighter than ||."""
+    for operator in ('||', '&&'):
+        split = _split(body, (operator,))
+        if split is None: return UNSUPPORTED
+        parts, ops = split
+        if ops: return _combine([_test(part) for part in parts], ops)
+    negate = body.startswith('! ')
+    if negate: body = body[2:].strip()
+    match = re.fullmatch(r'-(d|f|x) (.+)', body)
+    if match:
+        value = _path_value(match[2])
+        return {'type': 'path', 'test': match[1], 'value': value, 'negate': negate} if value else UNSUPPORTED
+    spec = _comparison(body)
+    return _negate(spec) if negate else spec
+
+
+def _comparison(body):
+    match = re.fullmatch(r'("?)\$\(([^()`$"]*)\)\1 (==|!=) (.+)', body)
+    if not match: return UNSUPPORTED
+    quoted, inner, op, right = match[1], match[2].strip(), match[3], match[4].strip()
+    argv = check_command(_words(inner))
+    if not argv: return UNSUPPORTED
+    # The original 1.1 form keeps its stricter meaning, so existing rows are unchanged.
+    legacy = re.fullmatch(r'"([\w _-]+)"', right)
+    if quoted and op == '==' and legacy and re.fullmatch(r'omarchy-[\w-]+|dell-xps-touchpad-haptics get', inner):
+        return {'type': 'equals', 'argv': argv, 'value': legacy[1]}
+    contains = re.fullmatch(r'\*(["\'])([^"\'*?\[\]\\$`]+)\1\*', right)
+    if contains:
+        spec = {'type': 'output-contains', 'argv': argv, 'value': contains[2]}
+        return spec if op == '==' else _negate(spec)
+    # An unquoted word is a pattern in bash, so only plain words count as literal.
+    literal = re.fullmatch(r'"([^"$`\\]*)"|\'([^\']*)\'|([^\s"\'$`\\*?\[\]{}~()|&;<>@!+]+)', right)
+    if not literal: return UNSUPPORTED
+    value = next(group for group in literal.groups() if group is not None)
+    return {'type': 'output-equals' if op == '==' else 'output-differs', 'argv': argv, 'value': value}

@@ -116,7 +116,7 @@
   },
   "system.suspend": {
     "actionText": "systemctl suspend",
-    "whenText": "! omarchy-toggle-enabled suspend-off",
+    "whenText": "! omarchy-toggle-enabled suspend-off && ! omarchy-sleep-disabled",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -124,20 +124,34 @@
       "suspend"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "exit",
-        "argv": [
-          "/usr/bin/omarchy-toggle-enabled",
-          "suspend-off"
-        ]
-      }
+      "type": "all",
+      "children": [
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-toggle-enabled",
+              "suspend-off"
+            ]
+          }
+        },
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-sleep-disabled"
+            ]
+          }
+        }
+      ]
     },
     "checked": null
   },
   "system.hibernate": {
     "actionText": "systemctl hibernate",
-    "whenText": "omarchy-hibernation-available",
+    "whenText": "omarchy-hibernation-available && ! omarchy-sleep-disabled",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -145,9 +159,23 @@
       "hibernate"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hibernation-available"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hibernation-available"
+          ]
+        },
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-sleep-disabled"
+            ]
+          }
+        }
       ]
     },
     "checked": null
@@ -334,7 +362,7 @@
   },
   "trigger.capture.screenrecord.stop": {
     "actionText": "omarchy-capture-screenrecording --stop-recording",
-    "whenText": "pgrep -f '^gpu-screen-recorder'",
+    "whenText": "omarchy-capture-screenrecording --status",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -344,9 +372,8 @@
     "when": {
       "type": "exit",
       "argv": [
-        "/usr/bin/pgrep",
-        "-f",
-        "^gpu-screen-recorder"
+        "/usr/bin/omarchy-capture-screenrecording",
+        "--status"
       ]
     },
     "checked": null
@@ -577,7 +604,19 @@
       "low"
     ],
     "when": {
-      "type": "unsupported"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-dell-xps-haptic-touchpad"
+          ]
+        },
+        {
+          "type": "cmd",
+          "value": "dell-xps-touchpad-haptics"
+        }
+      ]
     },
     "checked": {
       "type": "equals",
@@ -599,7 +638,19 @@
       "mid"
     ],
     "when": {
-      "type": "unsupported"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-dell-xps-haptic-touchpad"
+          ]
+        },
+        {
+          "type": "cmd",
+          "value": "dell-xps-touchpad-haptics"
+        }
+      ]
     },
     "checked": {
       "type": "equals",
@@ -621,7 +672,19 @@
       "high"
     ],
     "when": {
-      "type": "unsupported"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-dell-xps-haptic-touchpad"
+          ]
+        },
+        {
+          "type": "cmd",
+          "value": "dell-xps-touchpad-haptics"
+        }
+      ]
     },
     "checked": {
       "type": "equals",
@@ -1237,7 +1300,7 @@
   },
   "setup.network.qr": {
     "actionText": "omarchy-shell shell summon omarchy.wifiqr",
-    "whenText": "[[ $(omarchy-network-status) == wifi* ]]",
+    "whenText": "omarchy-network-wifi-connected",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -1247,7 +1310,10 @@
       "omarchy.wifiqr"
     ],
     "when": {
-      "type": "unsupported"
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-network-wifi-connected"
+      ]
     },
     "checked": null
   },
@@ -1514,17 +1580,14 @@
   },
   "setup.default.browser.chromium": {
     "actionText": "omarchy-default-browser chromium",
-    "whenText": "omarchy-cmd-present chromium",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"chromium\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "chromium"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "chromium"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1535,17 +1598,14 @@
   },
   "setup.default.browser.chrome": {
     "actionText": "omarchy-default-browser chrome",
-    "whenText": "omarchy-cmd-present google-chrome-stable",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"chrome\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "chrome"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "google-chrome-stable"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1556,17 +1616,14 @@
   },
   "setup.default.browser.brave": {
     "actionText": "omarchy-default-browser brave",
-    "whenText": "omarchy-cmd-present brave",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"brave\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "brave"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "brave"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1577,17 +1634,14 @@
   },
   "setup.default.browser.brave-origin": {
     "actionText": "omarchy-default-browser brave-origin",
-    "whenText": "omarchy-cmd-present brave-origin",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"brave-origin\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "brave-origin"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "brave-origin"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1598,17 +1652,14 @@
   },
   "setup.default.browser.edge": {
     "actionText": "omarchy-default-browser edge",
-    "whenText": "omarchy-cmd-present microsoft-edge-stable",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"edge\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "edge"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "microsoft-edge-stable"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1619,17 +1670,14 @@
   },
   "setup.default.browser.firefox": {
     "actionText": "omarchy-default-browser firefox",
-    "whenText": "omarchy-cmd-present firefox",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"firefox\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "firefox"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "firefox"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1640,17 +1688,14 @@
   },
   "setup.default.browser.zen": {
     "actionText": "omarchy-default-browser zen",
-    "whenText": "omarchy-cmd-present zen-browser",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-browser)\" == \"zen\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-browser",
       "zen"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "zen-browser"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1670,17 +1715,14 @@
   },
   "setup.default.terminal.alacritty": {
     "actionText": "omarchy-default-terminal alacritty",
-    "whenText": "omarchy-cmd-present alacritty",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-terminal)\" == \"alacritty\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-terminal",
       "alacritty"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "alacritty"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1691,17 +1733,14 @@
   },
   "setup.default.terminal.foot": {
     "actionText": "omarchy-default-terminal foot",
-    "whenText": "omarchy-cmd-present foot",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-terminal)\" == \"foot\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-terminal",
       "foot"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "foot"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1712,17 +1751,14 @@
   },
   "setup.default.terminal.ghostty": {
     "actionText": "omarchy-default-terminal ghostty",
-    "whenText": "omarchy-cmd-present ghostty",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-terminal)\" == \"ghostty\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-terminal",
       "ghostty"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "ghostty"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1733,17 +1769,14 @@
   },
   "setup.default.terminal.kitty": {
     "actionText": "omarchy-default-terminal kitty",
-    "whenText": "omarchy-cmd-present kitty",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-terminal)\" == \"kitty\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-terminal",
       "kitty"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "kitty"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1763,17 +1796,14 @@
   },
   "setup.default.editor.neovim": {
     "actionText": "omarchy-default-editor nvim",
-    "whenText": "omarchy-cmd-present nvim",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"nvim\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "nvim"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "nvim"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1784,17 +1814,14 @@
   },
   "setup.default.editor.vscode": {
     "actionText": "omarchy-default-editor code",
-    "whenText": "omarchy-cmd-present code",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"code\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "code"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "code"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1805,17 +1832,14 @@
   },
   "setup.default.editor.cursor": {
     "actionText": "omarchy-default-editor cursor",
-    "whenText": "omarchy-cmd-present cursor",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"cursor\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "cursor"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "cursor"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1826,17 +1850,14 @@
   },
   "setup.default.editor.zed": {
     "actionText": "omarchy-default-editor zed",
-    "whenText": "omarchy-cmd-present zeditor",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"zeditor\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "zed"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "zeditor"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1847,38 +1868,32 @@
   },
   "setup.default.editor.sublime": {
     "actionText": "omarchy-default-editor sublime_text",
-    "whenText": "omarchy-cmd-present sublime_text",
-    "checkedText": "[[ \"$(omarchy-default-editor)\" == \"sublime_text\" ]]",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-editor)\" == \"subl\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "sublime_text"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "sublime_text"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
         "/usr/bin/omarchy-default-editor"
       ],
-      "value": "sublime_text"
+      "value": "subl"
     }
   },
   "setup.default.editor.helix": {
     "actionText": "omarchy-default-editor helix",
-    "whenText": "omarchy-cmd-present helix",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"helix\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "helix"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "helix"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1889,17 +1904,14 @@
   },
   "setup.default.editor.vim": {
     "actionText": "omarchy-default-editor vim",
-    "whenText": "omarchy-cmd-present vim",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"vim\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "vim"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "vim"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -1910,17 +1922,14 @@
   },
   "setup.default.editor.emacs": {
     "actionText": "omarchy-default-editor emacs",
-    "whenText": "omarchy-cmd-present emacs",
+    "whenText": "",
     "checkedText": "[[ \"$(omarchy-default-editor)\" == \"emacs\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-editor",
       "emacs"
     ],
-    "when": {
-      "type": "cmd",
-      "value": "emacs"
-    },
+    "when": null,
     "checked": {
       "type": "equals",
       "argv": [
@@ -2121,14 +2130,33 @@
   },
   "setup.direct-boot": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-setup-direct-boot",
-    "whenText": "",
+    "whenText": "! omarchy-hw-aarch64-apple && [[ ! -f /etc/limine-entry-tool.d/zz-omarchy-dgx-spark.conf ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-setup-direct-boot"
     ],
-    "when": null,
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-hw-aarch64-apple"
+            ]
+          }
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "/etc/limine-entry-tool.d/zz-omarchy-dgx-spark.conf",
+          "negate": true
+        }
+      ]
+    },
     "checked": null
   },
   "setup.reset": {
@@ -2141,7 +2169,14 @@
       "/usr/bin/omarchy-system-factory-reset"
     ],
     "when": {
-      "type": "unsupported"
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/findmnt",
+        "-no",
+        "FSTYPE",
+        "/"
+      ],
+      "value": "btrfs"
     },
     "checked": null
   },
@@ -2385,7 +2420,7 @@
   },
   "install.windows": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-windows-vm install'",
-    "whenText": "[[ ! -f $HOME/.local/share/applications/windows-vm.desktop ]]",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2393,51 +2428,59 @@
       "/usr/bin/omarchy-windows-vm install"
     ],
     "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
+    },
+    "checked": null,
+    "disabledText": "[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]",
+    "disabled": {
       "type": "path",
       "test": "f",
       "value": "$HOME/.local/share/applications/windows-vm.desktop",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.preinstalls": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-preinstalls",
-    "whenText": "[[ -f $HOME/.local/state/omarchy/preinstalls-removed ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-preinstalls"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]",
+    "disabled": {
       "type": "path",
       "test": "f",
       "value": "$HOME/.local/state/omarchy/preinstalls-removed",
-      "negate": false
-    },
-    "checked": null
+      "negate": true
+    }
   },
   "install.browser.chrome": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser chrome'",
-    "whenText": "! omarchy-pkg-present google-chrome",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-browser chrome"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "google-chrome"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present google-chrome",
+    "disabled": {
+      "type": "pkg",
+      "value": "google-chrome"
+    }
   },
   "install.browser.edge": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser edge'",
-    "whenText": "! omarchy-pkg-present microsoft-edge-stable-bin",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2445,107 +2488,106 @@
       "/usr/bin/omarchy-install-browser edge"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "microsoft-edge-stable-bin"
-      }
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "omarchy-pkg-present microsoft-edge-stable-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "microsoft-edge-stable-bin"
+    }
   },
   "install.browser.brave": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser brave'",
-    "whenText": "! omarchy-pkg-present brave-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-browser brave"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "brave-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present brave-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "brave-bin"
+    }
   },
   "install.browser.brave-origin": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser brave-origin'",
-    "whenText": "! omarchy-pkg-present brave-origin-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-browser brave-origin"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "brave-origin-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present brave-origin-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "brave-origin-bin"
+    }
   },
   "install.browser.firefox": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser firefox'",
-    "whenText": "! omarchy-pkg-present firefox",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-browser firefox"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "firefox"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present firefox",
+    "disabled": {
+      "type": "pkg",
+      "value": "firefox"
+    }
   },
   "install.browser.zen": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser zen'",
-    "whenText": "! omarchy-pkg-present zen-browser-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-browser zen"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "zen-browser-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present zen-browser-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "zen-browser-bin"
+    }
   },
   "install.service.1password": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-1password",
-    "whenText": "! omarchy-pkg-present 1password",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-1password"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "1password"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present 1password",
+    "disabled": {
+      "type": "pkg",
+      "value": "1password"
+    }
   },
   "install.service.dropbox": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-dropbox",
-    "whenText": "! omarchy-pkg-present dropbox",
+    "whenText": "[[ $(getconf PAGESIZE) == 4096 ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2553,107 +2595,119 @@
       "/usr/bin/omarchy-install-service-dropbox"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "dropbox"
-      }
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/getconf",
+        "PAGESIZE"
+      ],
+      "value": "4096"
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "omarchy-pkg-present dropbox",
+    "disabled": {
+      "type": "pkg",
+      "value": "dropbox"
+    }
   },
   "install.service.spotify": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-spotify",
-    "whenText": "! omarchy-pkg-present spotify",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-spotify"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "spotify"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present spotify || [[ -f $HOME/.local/share/applications/Spotify.desktop ]]",
+    "disabled": {
+      "type": "any",
+      "children": [
+        {
+          "type": "pkg",
+          "value": "spotify"
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Spotify.desktop",
+          "negate": false
+        }
+      ]
+    }
   },
   "install.service.signal": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-signal",
-    "whenText": "! omarchy-pkg-present signal-desktop",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-signal"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "signal-desktop"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present signal-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "signal-desktop"
+    }
   },
   "install.service.tailscale": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-tailscale",
-    "whenText": "! omarchy-pkg-present tailscale",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-tailscale"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "tailscale"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present tailscale",
+    "disabled": {
+      "type": "pkg",
+      "value": "tailscale"
+    }
   },
   "install.service.nordvpn": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-nordvpn",
-    "whenText": "! omarchy-pkg-present nordvpn-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-nordvpn"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "nordvpn-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present nordvpn-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "nordvpn-bin"
+    }
   },
   "install.service.once": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-once",
-    "whenText": "! omarchy-pkg-present once-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-service-once"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "once-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present once-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "once-bin"
+    }
   },
   "install.service.bitwarden": {
     "actionText": "omarchy-install-and-launch Bitwarden 'bitwarden bitwarden-cli' bitwarden",
-    "whenText": "! omarchy-pkg-present bitwarden",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2662,14 +2716,13 @@
       "bitwarden bitwarden-cli",
       "bitwarden"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "bitwarden"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present bitwarden",
+    "disabled": {
+      "type": "pkg",
+      "value": "bitwarden"
+    }
   },
   "install.service.chromium-account": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-chromium-google-account",
@@ -2687,25 +2740,24 @@
   },
   "install.editor.vscode": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-vscode",
-    "whenText": "! omarchy-pkg-present visual-studio-code-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-editor-vscode"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "visual-studio-code-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present visual-studio-code-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "visual-studio-code-bin"
+    }
   },
   "install.editor.cursor": {
     "actionText": "omarchy-install-and-launch Cursor cursor-bin cursor",
-    "whenText": "! omarchy-pkg-present cursor-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2714,36 +2766,34 @@
       "cursor-bin",
       "cursor"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "cursor-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present cursor-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "cursor-bin"
+    }
   },
   "install.editor.zed": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-zed",
-    "whenText": "! omarchy-pkg-present zed",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-editor-zed"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "zed"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present zed",
+    "disabled": {
+      "type": "pkg",
+      "value": "zed"
+    }
   },
   "install.editor.sublime": {
     "actionText": "omarchy-install-and-launch 'Sublime Text' sublime-text-4 sublime_text",
-    "whenText": "! omarchy-pkg-present sublime-text-4",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2752,36 +2802,34 @@
       "sublime-text-4",
       "sublime_text"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "sublime-text-4"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present sublime-text-4",
+    "disabled": {
+      "type": "pkg",
+      "value": "sublime-text-4"
+    }
   },
   "install.editor.helix": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-helix",
-    "whenText": "! omarchy-pkg-present helix",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-editor-helix"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "helix"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present helix",
+    "disabled": {
+      "type": "pkg",
+      "value": "helix"
+    }
   },
   "install.editor.vim": {
     "actionText": "omarchy-install-app Vim vim",
-    "whenText": "! omarchy-pkg-present vim",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2789,122 +2837,115 @@
       "Vim",
       "vim"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "vim"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present vim",
+    "disabled": {
+      "type": "pkg",
+      "value": "vim"
+    }
   },
   "install.editor.emacs": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-emacs",
-    "whenText": "! omarchy-pkg-present omarchy-emacs",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-editor-emacs"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "omarchy-emacs"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present omarchy-emacs",
+    "disabled": {
+      "type": "pkg",
+      "value": "omarchy-emacs"
+    }
   },
   "install.terminal.alacritty": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal alacritty'",
-    "whenText": "! omarchy-pkg-present alacritty",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-terminal alacritty"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "alacritty"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present alacritty",
+    "disabled": {
+      "type": "pkg",
+      "value": "alacritty"
+    }
   },
   "install.terminal.foot": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal foot'",
-    "whenText": "! omarchy-pkg-present foot",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-terminal foot"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "foot"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present foot",
+    "disabled": {
+      "type": "pkg",
+      "value": "foot"
+    }
   },
   "install.terminal.ghostty": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal ghostty'",
-    "whenText": "! omarchy-pkg-present ghostty",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-terminal ghostty"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "ghostty"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present ghostty",
+    "disabled": {
+      "type": "pkg",
+      "value": "ghostty"
+    }
   },
   "install.terminal.kitty": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal kitty'",
-    "whenText": "! omarchy-pkg-present kitty",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-terminal kitty"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "kitty"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present kitty",
+    "disabled": {
+      "type": "pkg",
+      "value": "kitty"
+    }
   },
   "install.ai.chatgpt": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-chatgpt",
-    "whenText": "! omarchy-pkg-present openai-codex-desktop",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-ai-chatgpt"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "openai-codex-desktop"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present openai-codex-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "openai-codex-desktop"
+    }
   },
   "install.ai.dictation": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-voxtype-install",
@@ -2926,7 +2967,7 @@
   },
   "install.ai.grok-bot": {
     "actionText": "omarchy-install-and-launch 'Grok Bot' grok-bot grok-bot",
-    "whenText": "! omarchy-pkg-present grok-bot",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2935,18 +2976,17 @@
       "grok-bot",
       "grok-bot"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "grok-bot"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present grok-bot",
+    "disabled": {
+      "type": "pkg",
+      "value": "grok-bot"
+    }
   },
   "install.ai.lm-studio": {
     "actionText": "omarchy-install-app 'LM Studio' lmstudio-bin",
-    "whenText": "! omarchy-pkg-present lmstudio-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -2954,14 +2994,13 @@
       "LM Studio",
       "lmstudio-bin"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "lmstudio-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present lmstudio-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "lmstudio-bin"
+    }
   },
   "install.ai.ollama": {
     "actionText": "if omarchy-cmd-present nvidia-smi; then ollama_pkg=ollama-cuda; elif omarchy-cmd-present rocminfo; then ollama_pkg=ollama-rocm; else ollama_pkg=ollama; fi; omarchy-install-app Ollama \"$ollama_pkg\"",
@@ -2980,61 +3019,60 @@
   },
   "install.ai.t3-code": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-t3-code",
-    "whenText": "! omarchy-pkg-present t3code-bin",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-ai-t3-code"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "t3code-bin"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -f \"$HOME/.local/share/t3code/T3-Code.AppImage\" ]]",
+    "disabled": {
+      "type": "path",
+      "test": "f",
+      "value": "$HOME/.local/share/t3code/T3-Code.AppImage",
+      "negate": false
+    }
   },
   "install.ai.hermes": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-hermes",
-    "whenText": "! omarchy-pkg-present hermes-desktop",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-ai-hermes"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "hermes-desktop"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present hermes-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "hermes-desktop"
+    }
   },
   "install.ai.openclaw": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-openclaw",
-    "whenText": "! omarchy-pkg-present openclaw",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-ai-openclaw"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "openclaw"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present openclaw",
+    "disabled": {
+      "type": "pkg",
+      "value": "openclaw"
+    }
   },
   "install.ai.perplexity": {
     "actionText": "omarchy-install-and-launch Perplexity perplexity perplexity",
-    "whenText": "! omarchy-pkg-present perplexity",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3043,54 +3081,51 @@
       "perplexity",
       "perplexity"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "perplexity"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present perplexity",
+    "disabled": {
+      "type": "pkg",
+      "value": "perplexity"
+    }
   },
   "install.gaming.steam": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-steam",
-    "whenText": "! omarchy-pkg-present steam",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-gaming-steam"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "steam"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present steam",
+    "disabled": {
+      "type": "pkg",
+      "value": "steam"
+    }
   },
   "install.gaming.retroarch": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-retroarch",
-    "whenText": "! omarchy-pkg-present retroarch",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-gaming-retroarch"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "retroarch"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present retroarch",
+    "disabled": {
+      "type": "pkg",
+      "value": "retroarch"
+    }
   },
   "install.gaming.minecraft": {
     "actionText": "omarchy-install-and-launch Minecraft minecraft-launcher minecraft-launcher",
-    "whenText": "! omarchy-pkg-present minecraft-launcher",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3100,17 +3135,21 @@
       "minecraft-launcher"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "minecraft-launcher"
-      }
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "omarchy-pkg-present minecraft-launcher",
+    "disabled": {
+      "type": "pkg",
+      "value": "minecraft-launcher"
+    }
   },
   "install.gaming.geforce-now": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-geforce-now",
-    "whenText": "! flatpak info com.nvidia.geforcenow",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3118,56 +3157,61 @@
       "/usr/bin/omarchy-install-gaming-geforce-now"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "exit",
-        "argv": [
-          "/usr/bin/flatpak",
-          "info",
-          "com.nvidia.geforcenow"
-        ]
-      }
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "flatpak info com.nvidia.geforcenow",
+    "disabled": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/flatpak",
+        "info",
+        "com.nvidia.geforcenow"
+      ]
+    }
   },
   "install.gaming.xbox-cloud": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-xbox-cloud",
-    "whenText": "[[ ! -f \"$HOME/.local/share/applications/Xbox Cloud Gaming.desktop\" ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-gaming-xbox-cloud"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -f \"$HOME/.local/share/applications/Xbox Cloud Gaming.desktop\" ]]",
+    "disabled": {
       "type": "path",
       "test": "f",
       "value": "$HOME/.local/share/applications/Xbox Cloud Gaming.desktop",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.gaming.xbox-controllers": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-xbox-controllers",
-    "whenText": "! omarchy-pkg-present xpadneo-dkms",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-gaming-xbox-controllers"
     ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "xpadneo-dkms"
-      }
-    },
-    "checked": null
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present xpadneo-dkms",
+    "disabled": {
+      "type": "pkg",
+      "value": "xpadneo-dkms"
+    }
   },
   "install.gaming.battlenet": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-battlenet",
-    "whenText": "[[ ! -d $HOME/Games/battlenet ]]",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3175,16 +3219,23 @@
       "/usr/bin/omarchy-install-gaming-battlenet"
     ],
     "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
+    },
+    "checked": null,
+    "disabledText": "[[ -d $HOME/Games/battlenet ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/Games/battlenet",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.gaming.lutris": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-lutris",
-    "whenText": "! omarchy-pkg-present lutris",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3192,17 +3243,21 @@
       "/usr/bin/omarchy-install-gaming-lutris"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "lutris"
-      }
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "omarchy-pkg-present lutris",
+    "disabled": {
+      "type": "pkg",
+      "value": "lutris"
+    }
   },
   "install.gaming.heroic": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-heroic",
-    "whenText": "! omarchy-pkg-present heroic-games-launcher-bin",
+    "whenText": "omarchy-hw-x86",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -3210,13 +3265,17 @@
       "/usr/bin/omarchy-install-gaming-heroic"
     ],
     "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "heroic-games-launcher-bin"
-      }
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hw-x86"
+      ]
     },
-    "checked": null
+    "checked": null,
+    "disabledText": "omarchy-pkg-present heroic-games-launcher-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "heroic-games-launcher-bin"
+    }
   },
   "install.gaming.retro-launcher": {
     "actionText": "omarchy-games-retro-install",
@@ -3231,20 +3290,22 @@
   },
   "install.development.rails": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env ruby'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/ruby ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env ruby"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/ruby ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/ruby",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.docker-dbs": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-docker-dbs",
@@ -3269,20 +3330,22 @@
   },
   "install.development.go": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env go'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/go ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env go"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/go ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/go",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.php": {
     "actionText": "",
@@ -3295,20 +3358,22 @@
   },
   "install.development.python": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env python'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/python ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env python"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/python ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/python",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.elixir": {
     "actionText": "",
@@ -3321,173 +3386,193 @@
   },
   "install.development.zig": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env zig'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/zig ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env zig"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/zig ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/zig",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.rust": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env rust'",
-    "whenText": "[[ ! -d $HOME/.rustup ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env rust"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.rustup ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.rustup",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.java": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env java'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/java ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env java"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/java ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/java",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.dotnet": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env dotnet'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/dotnet ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env dotnet"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/dotnet ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/dotnet",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.ocaml": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env ocaml'",
-    "whenText": "[[ ! -d $HOME/.opam ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env ocaml"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.opam ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.opam",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.clojure": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env clojure'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/clojure ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env clojure"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/clojure ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/clojure",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.scala": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env scala'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/scala ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env scala"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/scala ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/scala",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.javascript.node": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env node'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/node ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env node"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/node ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/node",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.javascript.bun": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env bun'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/bun ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env bun"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/bun ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/bun",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.javascript.deno": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env deno'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/deno ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env deno"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/deno ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/deno",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.php.php": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env php'",
@@ -3544,20 +3629,22 @@
   },
   "install.development.elixir.elixir": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env elixir'",
-    "whenText": "[[ ! -d $HOME/.local/share/mise/installs/elixir ]]",
+    "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-install-dev-env elixir"
     ],
-    "when": {
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -d $HOME/.local/share/mise/installs/elixir ]]",
+    "disabled": {
       "type": "path",
       "test": "d",
       "value": "$HOME/.local/share/mise/installs/elixir",
-      "negate": true
-    },
-    "checked": null
+      "negate": false
+    }
   },
   "install.development.elixir.phoenix": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env phoenix'",
@@ -4316,7 +4403,7 @@
   },
   "remove.development.php.php": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-remove-dev-env php'",
-    "whenText": "omarchy-pkg-present php",
+    "whenText": "[[ -d $HOME/.local/share/mise/installs/php ]] || omarchy-pkg-present php",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -4324,14 +4411,25 @@
       "/usr/bin/omarchy-remove-dev-env php"
     ],
     "when": {
-      "type": "pkg",
-      "value": "php"
+      "type": "any",
+      "children": [
+        {
+          "type": "path",
+          "test": "d",
+          "value": "$HOME/.local/share/mise/installs/php",
+          "negate": false
+        },
+        {
+          "type": "pkg",
+          "value": "php"
+        }
+      ]
     },
     "checked": null
   },
   "remove.development.php.laravel": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-remove-dev-env laravel'",
-    "whenText": "[[ -x $HOME/.config/composer/vendor/bin/laravel ]]",
+    "whenText": "[[ -x $HOME/.local/bin/laravel || -x $HOME/.config/composer/vendor/bin/laravel ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -4339,10 +4437,21 @@
       "/usr/bin/omarchy-remove-dev-env laravel"
     ],
     "when": {
-      "type": "path",
-      "test": "x",
-      "value": "$HOME/.config/composer/vendor/bin/laravel",
-      "negate": false
+      "type": "any",
+      "children": [
+        {
+          "type": "path",
+          "test": "x",
+          "value": "$HOME/.local/bin/laravel",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "x",
+          "value": "$HOME/.config/composer/vendor/bin/laravel",
+          "negate": false
+        }
+      ]
     },
     "checked": null
   },
@@ -4406,7 +4515,7 @@
   },
   "remove.ai.t3-code": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-t3-code",
-    "whenText": "omarchy-pkg-present t3code-bin",
+    "whenText": "[[ -f \"$HOME/.local/share/t3code/T3-Code.AppImage\" ]] || omarchy-pkg-present t3code-bin || omarchy-pkg-present t3code-nightly-bin",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -4414,8 +4523,23 @@
       "/usr/bin/omarchy-remove-ai-t3-code"
     ],
     "when": {
-      "type": "pkg",
-      "value": "t3code-bin"
+      "type": "any",
+      "children": [
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/t3code/T3-Code.AppImage",
+          "negate": false
+        },
+        {
+          "type": "pkg",
+          "value": "t3code-bin"
+        },
+        {
+          "type": "pkg",
+          "value": "t3code-nightly-bin"
+        }
+      ]
     },
     "checked": null
   },

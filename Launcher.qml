@@ -15,6 +15,11 @@ import Quickshell.Wayland
 Item {
     id: root
 
+    // The version of this code, shown in the header. Kept in the code rather than
+    // read from manifest.json, so a shell still running an older cached copy
+    // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
+    readonly property string version: "1.6.0"
+
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
     property var manifest: null
@@ -124,7 +129,7 @@ Item {
             var haystack = [entry.label, description, entry.id, path,
                             (entry.aliases || []).join(" ")].join(" ").toLowerCase()
             if (query && !terms.every(function(term) { return haystack.indexOf(term) !== -1 })) continue
-            next.push({id: entry.id, name: catalog.labelFor(entry), kind: entry.kind,
+            next.push({id: entry.id, name: catalog.labelFor(entry), kind: entry.kind, disabled: catalog.isDisabled(entry),
                        target: entry.target, appId: entry.appId || "", action: entry.action,
                        icon: entry.appIcon || "", glyph: entry.icon || "", iconFont: entry.iconFont || "",
                        comment: query ? [path, description].filter(function(v) { return v }).join(" · ") : description,
@@ -205,7 +210,7 @@ Item {
     function launch(index) {
         if (!opened || index < 0 || index >= results.length) return
         var entry = results[index]
-        if (entry.kind === "calculator-error") return
+        if (entry.kind === "calculator-error" || entry.disabled) return
         if (entry.kind === "calculator") {
             calculatorClipboard.text = entry.value
             calculatorClipboard.selectAll()
@@ -323,8 +328,9 @@ Item {
                 spacing: 14
 
                 Text {
+                    id: headerText
                     textFormat: Text.PlainText
-                    text: "Omarctalia Launcher" + (root.viModeEnabled ? "  ·  " + (root.insertMode ? "INSERT" : "NORMAL") : "")
+                    text: "Omarctalia Launcher " + root.version + (root.viModeEnabled ? "  ·  " + (root.insertMode ? "INSERT" : "NORMAL") : "")
                     color: root.secondaryText
                     font.pixelSize: 12
                     font.bold: true
@@ -444,6 +450,8 @@ Item {
                             radius: 10
                             color: appList.currentIndex === index ? Commons.Color.menu.selectedBackground : (rowMouse.containsMouse ? root.hoverBackground : "transparent")
                             border.color: appList.currentIndex === index ? Commons.Color.menu.selectedBorder : "transparent"
+                            // Disabled rows stay findable but read as unavailable.
+                            opacity: row.modelData.disabled ? 0.45 : 1
 
                             RowLayout {
                                 anchors.fill: parent

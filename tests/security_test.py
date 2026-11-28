@@ -21,7 +21,10 @@ assert b.action('app','org.example.App')==['/usr/bin/uwsm-app','--','/usr/bin/gt
 assert b.ENV['PATH']=='/usr/bin'
 for value in b.POLICY.values():
  if value['argv']: assert value['argv'][0].startswith('/usr/bin/')
-assert not b.evaluate({'type':'unsupported'})
+for spec in [{'type':'unsupported'},{'type':'not','child':{'type':'unsupported'}},{'type':'shell','text':'true'}]:
+ try: b.evaluate(spec)
+ except b.Unanswered: pass
+ else: raise AssertionError('Unanswerable check gave an answer: '+repr(spec))
 # Poison PATH and shell startup hooks; icon enumeration must not execute either.
 with tempfile.TemporaryDirectory() as d:
  p=Path(d); marker=p/'executed'; poison=p/'bin';poison.mkdir();icons=p/'icons';icons.mkdir();(icons/'sample.png').touch()
@@ -130,3 +133,47 @@ for verb in ['logout','reboot','shutdown']:
 assert b.action('action','appearance.top-bar.position.left')==['/usr/bin/omarchy-bar','position','left']
 assert b.action('action','appearance.branding.about.default')==['/usr/bin/omarchy-branding-about','reset']
 print('PASS: reviewed session and appearance actions use fixed argument lists')
+
+# Typed checks: bash meanings for output, short-circuiting, one run per command,
+# and failures left unanswered. Commands are faked; nothing real runs.
+import contextlib
+import io
+import sys
+calls=[]
+outputs={('/usr/bin/a',):(0,'left\n\n'),('/usr/bin/b',):(1,'on'),('/usr/bin/c',):(0,'"enabled":true,x')}
+def fake_run(argv,**kwargs):
+ calls.append(tuple(argv))
+ if tuple(argv)==('/usr/bin/slow',): raise subprocess.TimeoutExpired(argv,8)
+ code,out=outputs.get(tuple(argv),(1,''))
+ return subprocess.CompletedProcess(argv,code,out,'')
+cmd=lambda name:['/usr/bin/'+name]
+with patch.object(b,'run',side_effect=fake_run):
+ results={}
+ assert b.evaluate({'type':'output-equals','argv':cmd('a'),'value':'left'},results)
+ assert b.evaluate({'type':'output-equals','argv':cmd('b'),'value':'on'},results)  # exit status ignored
+ assert not b.evaluate({'type':'equals','argv':cmd('b'),'value':'on'},results)   # the 1.1 form still needs success
+ assert b.evaluate({'type':'output-differs','argv':cmd('missing'),'value':'left'},results)
+ assert b.evaluate({'type':'output-contains','argv':cmd('c'),'value':'"enabled":true'},results)
+ assert not b.evaluate({'type':'output-equals','argv':cmd('a'),'value':'left\n'},results)
+ both={'type':'all','children':[{'type':'exit','argv':cmd('b')},{'type':'exit','argv':cmd('a')}]}
+ either={'type':'any','children':[{'type':'exit','argv':cmd('a')},{'type':'exit','argv':cmd('never')}]}
+ assert not b.evaluate(both,results) and b.evaluate(either,results)
+ assert calls.count(('/usr/bin/a',))==1 and ('/usr/bin/never',) not in calls, calls
+ # A command that times out is tried once, and every check using it goes unanswered.
+ for _ in range(2):
+  try: b.evaluate({'type':'not','child':{'type':'exit','argv':cmd('slow')}},results)
+  except b.Unanswered: pass
+  else: raise AssertionError('Timed-out check gave an answer')
+ assert calls.count(('/usr/bin/slow',))==1
+ # The guards listing prints answered checks only, including `disabled`.
+ policy={'x':{'when':{'type':'exit','argv':cmd('a')},'checked':{'type':'exit','argv':cmd('slow')},'disabled':{'type':'exit','argv':cmd('b')}},
+         'y':{'when':None,'checked':None},'z':{'when':{'type':'unsupported'},'checked':None,'disabled':{'type':'exit','argv':cmd('a')}}}
+ captured=io.StringIO()
+ with patch.object(b,'POLICY',policy), patch.object(sys,'argv',['broker','guards']), contextlib.redirect_stdout(captured): b.main()
+ assert captured.getvalue().split()==['x:w:1','x:d:0','z:d:1'], captured.getvalue()
+print('PASS: typed checks follow bash, run each command once, and leave failures unanswered')
+# The broker and the launcher must agree on the answer tag for each condition.
+script="const c=require(process.argv[1]); console.log(JSON.stringify(c.CONDITIONS.map(x=>[x.tag,x.field])))"
+launcher_tags=json.loads(subprocess.run(['node','-e',script,str(root/'PolicyCheck.js')],capture_output=True,text=True,check=True).stdout)
+assert [list(pair) for pair in b.CONDITION_TAGS]==launcher_tags, (b.CONDITION_TAGS, launcher_tags)
+print('PASS: the broker and the launcher share condition answer tags')

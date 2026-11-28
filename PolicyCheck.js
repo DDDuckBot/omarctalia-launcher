@@ -4,8 +4,20 @@
 // Shared menu text is only compared here, never parsed or executed.
 
 // Block reasons, in the order a row is checked. A row gets the first that applies.
-var REASONS = ["not-in-policy", "action-changed", "action-unsupported", "when-changed",
-               "checked-changed", "disabled-unsupported", "provider-changed"]
+var BLOCK_REASONS = ["not-in-policy", "action-changed", "action-unsupported", "when-changed",
+                     "checked-changed", "disabled-changed", "provider-changed"]
+
+// The conditions a menu row can carry: the row field, the policy entry key
+// holding its reviewed text, and the tag the broker's `guards` output uses for
+// its answer. command-broker.py keeps a copy of the tags; a test compares them.
+var CONDITIONS = [{field: "when", key: "whenText", tag: "w"},
+                  {field: "checked", key: "checkedText", tag: "c"},
+                  {field: "disabled", key: "disabledText", tag: "d"}]
+
+// Each menu row field the command policy controls, with the policy entry key
+// holding its reviewed text. Every other field is presentation only.
+var POLICY_FIELDS = [["action", "actionText"]].concat(
+  CONDITIONS.map(function(condition) { return [condition.field, condition.key] }), [["provider", "provider"]])
 
 // The launcher lists applications itself, so the native Apps row never runs a
 // command, whatever the shared menu attaches to it (Omarchy 4.5 adds a dock action).
@@ -22,8 +34,16 @@ function effectiveRow(row) {
   return copy
 }
 
+// Whether the row has anything the command policy must approve.
 function hasExecutableFields(row) {
-  return Boolean(row.action || row.when || row.checked || row.disabled || row.provider)
+  for (var i = 0; i < POLICY_FIELDS.length; i++)
+    if (row[POLICY_FIELDS[i][0]]) return true
+  return false
+}
+
+// The value a map holds under its own key (never an inherited one), or null.
+function ownValue(map, key) {
+  return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null
 }
 
 // The block reason for one row, or "" for a trusted row. `entry` is the
@@ -32,20 +52,13 @@ function blockReason(row, entry) {
   var effective = effectiveRow(row)
   if (!hasExecutableFields(effective)) return ""
   if (!entry) return "not-in-policy"
-  var action = effective.action || ""
-  if (action !== (entry.actionText || "")) return "action-changed"
-  if (action && !entry.argv) return "action-unsupported"
-  if ((effective.when || "") !== (entry.whenText || "")) return "when-changed"
-  if ((effective.checked || "") !== (entry.checkedText || "")) return "checked-changed"
-  // The command policy cannot express `disabled` yet, so any row that uses it
-  // stays hidden rather than becoming selectable while its software is installed.
-  if (effective.disabled) return "disabled-unsupported"
-  if ((effective.provider || "") !== (entry.provider || "")) return "provider-changed"
+  var differs = function(field, key) { return (effective[field] || "") !== (entry[key] || "") }
+  if (differs("action", "actionText")) return "action-changed"
+  if (effective.action && !entry.argv) return "action-unsupported"
+  for (var i = 0; i < CONDITIONS.length; i++)
+    if (differs(CONDITIONS[i].field, CONDITIONS[i].key)) return CONDITIONS[i].field + "-changed"
+  if (differs("provider", "provider")) return "provider-changed"
   return ""
-}
-
-function own(map, key) {
-  return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null
 }
 
 // Judges every row of a merged menu. Returns fresh rows carrying
@@ -57,14 +70,14 @@ function checkMenu(items, itemOrder, policy) {
   var blockedCount = 0
   for (var i = 0; i < itemOrder.length; i++) {
     var id = itemOrder[i]
-    var row = own(items, id)
+    var row = ownValue(items, id)
     if (!row) continue
-    var reason = blockReason(row, own(policy, id))
-    var checked = Object.assign({}, effectiveRow(row))
-    checked.policyBlocked = reason !== ""
-    checked.blockReason = reason
-    if (checked.policyBlocked) blockedCount++
-    nextItems[id] = checked
+    var reason = blockReason(row, ownValue(policy, id))
+    var judged = Object.assign({}, effectiveRow(row))
+    judged.policyBlocked = reason !== ""
+    judged.blockReason = reason
+    if (judged.policyBlocked) blockedCount++
+    nextItems[id] = judged
   }
   return {items: nextItems, itemOrder: itemOrder.slice(), blockedCount: blockedCount}
 }
@@ -87,9 +100,13 @@ function parsePolicy(raw) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    REASONS: REASONS,
+    BLOCK_REASONS: BLOCK_REASONS,
+    CONDITIONS: CONDITIONS,
+    POLICY_FIELDS: POLICY_FIELDS,
     usesNativeApps: usesNativeApps,
     effectiveRow: effectiveRow,
+    hasExecutableFields: hasExecutableFields,
+    ownValue: ownValue,
     blockReason: blockReason,
     checkMenu: checkMenu,
     parsePolicy: parsePolicy

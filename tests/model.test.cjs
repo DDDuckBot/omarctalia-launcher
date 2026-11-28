@@ -57,6 +57,13 @@ test('font and bar position rows describe themselves under Appearance',()=>{
  assert.equal(scope.describe({id:'appearance.font.fira-code',label:'Fira Code',providerMenu:'appearance.font'}),'Use Fira Code as the desktop font');
 });
 
+test('the version shown in the launcher matches manifest.json',()=>{
+ const manifest=JSON.parse(fs.readFileSync(require.resolve('../manifest.json'),'utf8'));
+ const shown=fs.readFileSync(require.resolve('../Launcher.qml'),'utf8').match(/readonly property string version: "([^"]+)"/);
+ assert.ok(shown,'Launcher.qml declares its version');
+ assert.equal(shown[1],manifest.version);
+});
+
 test('linked menu chains resolve visibility through to their destination',()=>{
  const g=m.mergeMenuSources(parse({a:{target:'b'},b:{target:'c'},c:{provider:'apps',when:'true'}}),[]);
  assert.equal(m.isVisible(g.items,g.itemOrder,{c:true},g.items.a),true);

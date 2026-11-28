@@ -65,6 +65,15 @@ Item {
             verify(catalog.isVisible(catalog.item('my-apps')))
             verify(!catalog.issues['user-menu'])
         }
+        function test_guard_answers_reach_each_condition() {
+            // The real broker evaluates the real policy on this machine. The checks read state; the
+            // screen-recording status check also tidies files under the test runtime directory.
+            startup.evaluateGuards()
+            tryVerify(function() { return !startup.guardsPending && Object.keys(startup.whenResults).length > 0 }, 15000)
+            tryVerify(function() { return Object.keys(startup.checkedResults).length > 0 && Object.keys(startup.disabledResults).length > 0 }, 15000)
+            for (var map of [startup.whenResults, startup.checkedResults, startup.disabledResults])
+                for (var id in map) verify(map[id] === true || map[id] === false, id)
+        }
         function test_description_override_allowed() {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)
             verify(catalog.isVisible(catalog.item('about')))

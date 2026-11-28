@@ -165,19 +165,48 @@ def expand(value):
     if value.startswith('~/'): return home + value[1:]
     return value
 
-def evaluate(spec):
+# Answer tags in the `guards` output for each condition field. PolicyCheck.js
+# holds the same table for the launcher; tests/security_test.py compares them.
+CONDITION_TAGS = (('w','when'),('c','checked'),('d','disabled'))
+
+class Unanswered(Exception):
+    """A condition the broker cannot answer; the launcher treats it as unknown."""
+
+def run_once(argv, results):
+    """Run a reviewed check command once per evaluation, reusing its result or failure."""
+    key=tuple(argv)
+    if key not in results:
+        try: results[key]=run(argv)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error: results[key]=error
+    if isinstance(results[key], Exception): raise Unanswered(str(results[key]))
+    return results[key]
+
+def command_output(result):
+    # As in bash's $(…): only trailing newlines are dropped, and the exit status is ignored.
+    return result.stdout.rstrip('\n')
+
+def evaluate(spec, results=None):
+    """Evaluate a typed policy check. Raises Unanswered when it cannot be answered."""
     if spec is None: return True
+    if results is None: results={}
     kind=spec['type']
-    if kind=='unsupported': return False
-    if kind=='not': return not evaluate(spec['child'])
-    if kind=='pkg': return run(['/usr/bin/pacman','-Q',spec['value']]).returncode==0
+    if kind=='unsupported': raise Unanswered('Unsupported condition')
+    if kind=='not': return not evaluate(spec['child'], results)
+    # && and || short-circuit as in bash.
+    if kind=='all': return all(evaluate(child, results) for child in spec['children'])
+    if kind=='any': return any(evaluate(child, results) for child in spec['children'])
+    if kind=='pkg': return run_once(['/usr/bin/pacman','-Q',spec['value']], results).returncode==0
     if kind=='cmd': return os.access('/usr/bin/'+spec['value'],os.X_OK)
     if kind=='path':
         p=Path(expand(spec['value']))
         result=p.is_dir() if spec['test']=='d' else p.is_file() if spec['test']=='f' else os.access(p,os.X_OK)
         return not result if spec.get('negate') else result
-    result=run(spec['argv'])
+    if kind not in ('exit','equals','output-equals','output-differs','output-contains'): raise Unanswered('Unknown condition type')
+    result=run_once(spec['argv'], results)
     if kind=='equals': return result.returncode==0 and result.stdout.strip()==spec['value']
+    if kind=='output-equals': return command_output(result)==spec['value']
+    if kind=='output-differs': return command_output(result)!=spec['value']
+    if kind=='output-contains': return spec['value'] in command_output(result)
     return result.returncode==0
 
 def provider(name):
@@ -629,11 +658,14 @@ def main():
         for record in scan_icons(sys.argv[2:]): print(record,flush=True)
         return 0
     if mode=='guards':
+        results={}
         for key,spec in POLICY.items():
-            for tag,field in [('w','when'),('c','checked')]:
-                if spec[field] is not None:
-                    try: answer = evaluate(spec[field])
-                    except (OSError, ValueError, subprocess.TimeoutExpired): answer = False
+            for tag,field in CONDITION_TAGS:
+                if spec.get(field) is not None:
+                    # An unanswered check prints nothing: the launcher hides a `when`
+                    # row, omits a checkmark, and keeps a `disabled` row disabled.
+                    try: answer = evaluate(spec[field], results)
+                    except (Unanswered, OSError, ValueError, subprocess.TimeoutExpired): continue
                     print(f'{key}:{tag}:{int(answer)}')
         return 0
     if mode=='provider':

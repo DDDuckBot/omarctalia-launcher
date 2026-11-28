@@ -19,11 +19,11 @@ test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
   const result = check.checkMenu(merged.items, merged.itemOrder, policy);
   const trusted = result.itemOrder.filter(id => {
     const row = merged.items[id];
-    return (row.action || row.when || row.checked || row.disabled || row.provider) && !result.items[id].policyBlocked;
+    return check.hasExecutableFields(row) && !result.items[id].policyBlocked;
   });
   const recorded = fs.readFileSync(trustedList, 'utf8').split('\n').filter(line => line && !line.startsWith('#'));
   assert.deepEqual(trusted, recorded);
-  assert.equal(result.blockedCount, 197);
+  assert.equal(result.blockedCount, 113);
   assert.equal(result.items.apps.policyBlocked, false);
   assert.equal(result.items.appearance.policyBlocked, false);
 });
@@ -52,13 +52,13 @@ test('each row gets the first block reason that applies', () => {
   const reasons = Object.fromEntries(Object.entries(result.items).map(([id, row]) => [id, row.blockReason]));
   assert.deepEqual(reasons, {
     a: 'action-changed', b: 'when-changed', c: 'action-unsupported', d: 'checked-changed',
-    e: 'disabled-unsupported', f: 'provider-changed', g: '', unknown: 'not-in-policy', plain: '', root: ''
+    e: 'disabled-changed', f: 'provider-changed', g: '', unknown: 'not-in-policy', plain: '', root: ''
   });
   assert.equal(result.blockedCount, 7);
   assert.equal(result.items.g.policyBlocked, false);
   assert.equal(result.items.unknown.policyBlocked, true);
-  assert.deepEqual(check.REASONS, ['not-in-policy', 'action-changed', 'action-unsupported', 'when-changed',
-    'checked-changed', 'disabled-unsupported', 'provider-changed']);
+  assert.deepEqual(check.BLOCK_REASONS, ['not-in-policy', 'action-changed', 'action-unsupported', 'when-changed',
+    'checked-changed', 'disabled-changed', 'provider-changed']);
 });
 
 test('the native Apps row ignores any command', () => {
@@ -119,4 +119,10 @@ test('reviewed Omarchy 4.5 rows have exact argument lists', () => {
   }
   assert.deepEqual(policy['appearance.font'], entry({provider: 'fonts'}));
   for (const id of ['appearance.background', 'appearance.unlock']) assert.equal(policy[id], undefined, id);
+});
+
+test('the compatibility report has a heading for every block reason', () => {
+  const report = require('../tools/compatibility-report.cjs');
+  assert.deepEqual(Object.keys(report.TITLES).sort(), [...check.BLOCK_REASONS].sort());
+  for (const condition of check.CONDITIONS) assert.ok(check.BLOCK_REASONS.includes(condition.field + '-changed'), condition.field);
 });

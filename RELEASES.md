@@ -4,9 +4,10 @@ Every released manifest version receives an annotated Git tag named `v<version>`
 
 ## Publishing a new version
 
-1. Update `manifest.json`, the README version, and CHANGELOG.md.
+1. Update `manifest.json`, the `version` property in `Launcher.qml` (shown in the launcher header), the README version, and CHANGELOG.md.
 2. Run the checks appropriate to the changes, including the launcher tests and Omarchy manifest validation for code releases.
-   Also run the Matt Pocock code review (`/mattpocock-skills:code-review`) against the previous release tag, and resolve or report its findings.
+   Also run the Matt Pocock code review (`/mattpocock-skills:code-review`) against the previous release tag, and resolve or report its findings. If fixing them changes code, run the review again.
+   For a live check, install the candidate, run `omarchy-restart-shell`, and confirm the launcher header shows the new version before testing.
 3. Commit the tested release changes.
 4. Create an annotated `v<version>` tag on that exact commit.
 5. Push the branch and that specific tag to `origin`, then verify the remote tag's commit.

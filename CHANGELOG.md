@@ -1,3 +1,17 @@
+# 1.6.0 — Omarchy 4.5 conditions and disabled rows (2026-11-27)
+
+Requires Omarchy 4.5 or later. On Omarchy 4.5.0-3, 245 rows are trusted and 113 blocked (161 and 197 in 1.5.3).
+
+- Restore 84 rows whose command was already approved, now with their Omarchy 4.5 conditions. They include Suspend, Hibernate, the default browser, terminal and editor choices, and most Install and Remove rows. Factory reset now appears on Btrfs, and touchpad haptics on a Dell XPS.
+- Support Omarchy 4.5's `disabled` field. Rows such as Install for software already present stay listed, dimmed and ticked, and cannot be selected.
+- New typed checks follow bash exactly: `all` and `any` for `&&` and `||`, and comparisons of a command's output. Check commands are approved per exact argument list.
+- A check that cannot be answered now reports nothing rather than "false". The broker runs each distinct check command once per evaluation: 1.85 s here, down from 2.9 s.
+- Selecting a default browser, terminal or editor that is not installed now installs it in a terminal, as in Omarchy's own menu.
+- Held after review: Install PHP, Laravel and Symfony. Omarchy 4.5 fetches PHP from a third-party GitHub repository instead of Arch packages.
+- Add `tools/policy_rules.py`, the shared reviewed rules, and `tools/propose_policy.py`, which drafts condition updates for review.
+- Show the running version in the launcher header, so you can tell which code the shell has loaded. The count of blocked rows now reaches the shell log (it was logged at a level the shell drops).
+- Clean-ups from the 1.5.2 and 1.5.3 code reviews: glossary wording, clearer names, and one shared table of policy fields and block reasons.
+
 # 1.5.3 — Fixes from the 1.5.2 code review (2026-11-27)
 
 - A menu row that links to Apps (`"target": "apps"`) loads again. In 1.5.2 it stopped the whole menu loading, because Apps still counted as a command row when links were checked.

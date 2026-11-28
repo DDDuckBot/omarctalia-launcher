@@ -180,6 +180,40 @@
             check(results.find(function(e) { return e.id === "appearance" }).comment === MenuDescriptions.describe(catalog.item("appearance")), "Category subtitle shown")
             console.log("PASS descriptions for", covered, "menu/provider entries, source precedence and description search")
         }
+        function test_version_in_header() {
+            verify(root.version.length > 0)
+            compare(headerText.text.indexOf("Omarctalia Launcher " + root.version), 0)
+        }
+        function test_disabled_rows() {
+            // Omarchy 4.5's Install rows dim themselves once their software is present.
+            tryVerify(function() { return catalog.item("install.browser.chrome") !== null }, 4000)
+            var row = catalog.item("install.browser.chrome")
+            verify(!row.policyBlocked)
+            verify(row.disabled.length > 0)
+            catalog.disabledResults = {"install.browser.chrome": true}
+            searchField.text = "chrome"
+            var index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
+            verify(index >= 0)
+            verify(results[index].disabled)
+            verify(results[index].name.slice(-2) === " ✓")
+            var before = JSON.stringify(lastDispatch)
+            root.launch(index)
+            verify(root.opened)
+            compare(JSON.stringify(lastDispatch), before)
+            // No answer yet counts as disabled; a false answer makes the row selectable.
+            catalog.disabledResults = ({})
+            searchField.text = "chrome "
+            verify(results.find(function(e) { return e.id === "install.browser.chrome" }).disabled)
+            catalog.disabledResults = {"install.browser.chrome": false}
+            searchField.text = "chrome"
+            index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
+            verify(!results[index].disabled)
+            root.launch(index)
+            verify(!root.opened)
+            compare(lastDispatch[3], "action")
+            compare(lastDispatch[4], "install.browser.chrome")
+            catalog.disabledResults = ({})
+        }
         function test_link_navigation() {
             try {
             verify(catalog.acceptSource('{"shortcut":{"label":"Shortcut","target":"shortcut2"},"shortcut2":{"label":"Shortcut Two","target":"learn"}}', true))
