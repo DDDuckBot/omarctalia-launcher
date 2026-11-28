@@ -1,3 +1,11 @@
+# 1.6.4 — Dead code removed, one visibility rule (2026-11-28)
+
+Nothing the launcher does changes.
+
+- Remove the upstream search and routing helpers from `MenuModel.js`, which the launcher never ran, along with `depthFor` and `childCount` (about 150 lines). Omarchy 4.5's own copies have already changed, so keeping ours no longer kept the file close to upstream. `UPSTREAM.md` records what was removed.
+- Remove nine `MenuCatalog.qml` functions that only passed calls on to `MenuModel.js` and that nothing called.
+- Whether a row is visible is now decided in one place, `Listing.js`. Upstream's `isVisible` moved there with the same logic, reading rows through the listing's catalog, and its duplicate check for blocked rows is gone.
+
 # 1.6.3 — Catalog logic out of QML (2026-11-28)
 
 What each menu and search lists, which apps are shown, and what selecting a row does are unchanged.

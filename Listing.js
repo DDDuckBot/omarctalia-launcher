@@ -12,10 +12,34 @@ function catalogRow(catalog, id) {
   return catalog.model.item(catalog.items, id)
 }
 
-// Whether a Menu row's own conditions allow it here: not a Blocked row, and
-// Omarchy's visibility rules (its `when` answer, and menus with something to show).
-function visibleHere(catalog, row) {
-  return Boolean(row) && !row.policyBlocked && catalog.model.isVisible(catalog.items, catalog.itemOrder, catalog.when, row)
+// Whether a Menu row's own conditions allow it here: not a Blocked row, its
+// `when` holds, and a menu, or the menu a link leads to (through any `when` on
+// the way), has something to show. A provider menu fills on demand, so it
+// counts as having something. `depth` bounds the search below a menu.
+function visibleHere(catalog, row, depth) {
+  if (!row || row.policyBlocked) return false
+  var when = catalog.when
+  if (row.when && (!when || when[row.id] !== true)) return false
+  if (row.kind !== "menu" && row.kind !== "link") return true
+  if (row.provider) return true
+
+  var guard = depth || 0
+  if (guard >= 32) return false
+
+  var target = row
+  var hops = 0
+  while (target && target.kind === "link" && hops++ < 32) {
+    target = catalogRow(catalog, target.target)
+    if (target && target.when && (!when || when[target.id] !== true)) return false
+  }
+  if (!target || target.kind !== "menu") return false
+  if (target.provider) return true
+  var order = Array.isArray(catalog.itemOrder) ? catalog.itemOrder : []
+  for (var i = 0; i < order.length; i++) {
+    var child = catalogRow(catalog, order[i])
+    if (child && child.parent === target.id && visibleHere(catalog, child, guard + 1)) return true
+  }
+  return false
 }
 
 // The row a link finally leads to (never itself a link), or null if the link

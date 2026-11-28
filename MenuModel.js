@@ -265,44 +265,8 @@ function item(items, id) {
   return items && items[id] ? items[id] : null
 }
 
-// Routes may name a real id (`system`, `setup.power`) or an alias declared in
-// JSONC (`power-menu`, `settings`). An exact id beats any alias, and app rows
-// are never routable: their aliases carry .desktop Keywords and GenericName
-// for search, so an installed application could otherwise shadow a menu route
-// (htop ships `Keywords=system;...`). Unknown strings fall through as the
-// literal input so misspellings still attempt to open that id.
-function resolveRoute(items, itemOrder, input) {
-  var raw = String(input || "").toLowerCase().replace(/_/g, "-")
-  if (!raw || raw === "go" || raw === "menu") return "root"
-  if (item(items, raw)) return raw
-  var order = Array.isArray(itemOrder) ? itemOrder : []
-  for (var i = 0; i < order.length; i++) {
-    var entry = item(items, order[i])
-    if (!entry || entry.kind === "app" || !entry.aliases) continue
-    for (var j = 0; j < entry.aliases.length; j++) {
-      var alias = String(entry.aliases[j] || "").toLowerCase().replace(/_/g, "-")
-      if (alias === raw) return entry.id
-    }
-  }
-  return raw
-}
-
 function slugify(value) {
   return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item"
-}
-
-function depthFor(items, id) {
-  var depth = 0
-  var current = item(items, id)
-  var guard = 0
-
-  while (current && current.parent && current.parent !== "root" && guard < 32) {
-    depth += 1
-    current = item(items, current.parent)
-    guard += 1
-  }
-
-  return depth
 }
 
 function pathFor(items, id) {
@@ -339,44 +303,6 @@ function isDescendantOf(items, id, ancestorId) {
   return false
 }
 
-function childCount(items, itemOrder, id) {
-  var count = 0
-  var order = Array.isArray(itemOrder) ? itemOrder : []
-  for (var i = 0; i < order.length; i++) {
-    var entry = item(items, order[i])
-    if (entry && entry.parent === id) count += 1
-  }
-  return count
-}
-
-function isVisible(items, itemOrder, whenResults, entry, depth) {
-  if (entry && entry.policyBlocked) return false;
-  if (!entry) return false
-  if (entry.when && (!whenResults || whenResults[entry.id] !== true)) return false
-  if (entry.kind !== "menu" && entry.kind !== "link") return true
-  if (entry.provider) return true
-
-  var guard = depth || 0
-  if (guard >= 32) return false
-
-  var targetEntry = entry
-  var hops = 0
-  while (targetEntry && targetEntry.kind === "link" && hops++ < 32) {
-    targetEntry = item(items, targetEntry.target)
-    if (targetEntry && targetEntry.when && (!whenResults || whenResults[targetEntry.id] !== true)) return false
-  }
-  if (!targetEntry || targetEntry.kind !== "menu") return false
-  if (targetEntry.provider) return true
-  var target = targetEntry.id
-  var order = Array.isArray(itemOrder) ? itemOrder : []
-  for (var i = 0; i < order.length; i++) {
-    var child = item(items, order[i])
-    if (child && child.parent === target && isVisible(items, itemOrder, whenResults, child, guard + 1)) return true
-  }
-
-  return false
-}
-
 // `ticked` adds the ✓ regardless of `checked:`; disabled rows are ticked, as in Omarchy's menu.
 function labelFor(entry, checkedResults, ticked) {
   if (!entry) return ""
@@ -384,110 +310,6 @@ function labelFor(entry, checkedResults, ticked) {
   return entry.label
 }
 
-function searchableToken(value) {
-  return String(value || "").replace(/[._-]+/g, " ")
-}
-
-function leafIdFor(id) {
-  var parts = String(id || "").split(".")
-  return parts.length > 0 ? parts[parts.length - 1] : id
-}
-
-function nameSearchText(entry) {
-  if (!entry) return ""
-  var aliases = []
-  var values = Array.isArray(entry.aliases) ? entry.aliases : []
-  for (var i = 0; i < values.length; i++) aliases.push(searchableToken(values[i]))
-  return [entry.label, searchableToken(leafIdFor(entry.id)), aliases.join(" ")].join(" ").toLowerCase()
-}
-
-function termInSearchWords(term, text) {
-  var words = String(text || "").toLowerCase().split(/\s+/)
-  for (var i = 0; i < words.length; i++) {
-    if (words[i] === term) return true
-  }
-  return false
-}
-
-function descriptionTextMatches(query, text) {
-  var terms = String(query || "").toLowerCase().trim().split(/\s+/)
-  for (var i = 0; i < terms.length; i++) {
-    if (terms[i] && !termInSearchWords(terms[i], text)) return false
-  }
-  return true
-}
-
-function matchesQuery(entry, query, visible) {
-  if (!entry || entry.id === "root") return false
-  if (!visible) return false
-
-  var nameText = nameSearchText(entry)
-  var descriptionText = String(entry.description || "").toLowerCase()
-  var terms = String(query || "").toLowerCase().trim().split(/\s+/)
-
-  for (var i = 0; i < terms.length; i++) {
-    if (!terms[i]) continue
-    if (nameText.indexOf(terms[i]) >= 0) continue
-    if (termInSearchWords(terms[i], descriptionText)) continue
-    return false
-  }
-
-  return true
-}
-
-function searchScore(items, entry, query) {
-  var needle = String(query || "").toLowerCase().trim()
-  var label = entry.label.toLowerCase()
-  var nameText = nameSearchText(entry)
-  var descriptionText = String(entry.description || "").toLowerCase()
-  var score = 80
-
-  if (label === needle) score = entry.parent === "root" ? 2 : 0
-  // An installed app whose name contains the query as a whole word ("zen"
-  // for Zen Browser) beats exact-labeled menu entries like Install > Zen.
-  else if (entry.kind === "app" && label.split(/\s+/).indexOf(needle) >= 0) score = 0
-  else if (label.indexOf(needle) === 0) score = 10
-  else if (label.indexOf(needle) >= 0) score = 30
-  else if (nameText.indexOf(needle) >= 0) score = 40
-  else if (descriptionTextMatches(needle, descriptionText)) score = 60
-
-  if (entry.kind === "menu" || entry.kind === "link") score -= 2
-  // App rows sort after all menu items, so they lose the tiebreak below to an
-  // equal match. Outrank those, but stay inside the tier so better ones win.
-  if (entry.kind === "app") score -= 5
-
-  return score * 1000 + depthFor(items, entry.id) * 25 + entry.order
-}
-
-function displayRow(items, itemOrder, checkedResults, entry, detail, score, section) {
-  var target = entry.kind === "link" ? entry.target : entry.id
-  return {
-    itemId: entry.id,
-    kind: entry.kind,
-    icon: entry.icon,
-    iconFont: entry.iconFont || "",
-    appIcon: entry.appIcon || "",
-    appId: entry.appId || "",
-    label: labelFor(entry, checkedResults),
-    target: target,
-    detail: detail || "",
-    path: pathFor(items, entry.id),
-    childCount: (entry.kind === "menu" || entry.kind === "link") ? childCount(items, itemOrder, target) : 0,
-    action: entry.action || "",
-    provider: entry.provider || "",
-    score: score || 0,
-    section: section || ""
-  }
-}
-
-// Commands a `checked:` expression reads a value out of. Every sibling row
-// asks the same one -- Defaults > Browser has seven rows all comparing
-// against `omarchy-default-browser` -- so the batch runs it once and the rows
-// read the captured answer.
-//
-// The capture has to be eager. These are read inside `$(...)`, and a value
-// cached while one expression runs lives in that subshell only, so a lazy
-// memo never survives to the expression after it.
 if (typeof module !== "undefined") {
   module.exports = {
     stripJsonc: stripJsonc,
@@ -500,22 +322,10 @@ if (typeof module !== "undefined") {
     providers: providers,
     providerRows: providerRows,
     item: item,
-    resolveRoute: resolveRoute,
     slugify: slugify,
-    depthFor: depthFor,
     pathFor: pathFor,
     parentPathFor: parentPathFor,
     isDescendantOf: isDescendantOf,
-    childCount: childCount,
-    isVisible: isVisible,
-    labelFor: labelFor,
-    searchableToken: searchableToken,
-    leafIdFor: leafIdFor,
-    nameSearchText: nameSearchText,
-    termInSearchWords: termInSearchWords,
-    descriptionTextMatches: descriptionTextMatches,
-    matchesQuery: matchesQuery,
-    searchScore: searchScore,
-    displayRow: displayRow
+    labelFor: labelFor
   }
 }

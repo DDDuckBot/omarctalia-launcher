@@ -117,6 +117,13 @@ test('a link\'s enter Request names the final menu, not the next link', () => {
   assert.equal(listing.isShown(loopMenu, loop.a), false);
 });
 
+test('a chain of links is visible only while the `when` of the menu it reaches holds', () => {
+  const g = m.mergeMenuSources(parse({a: {target: 'b'}, b: {target: 'c'}, c: {provider: 'apps', when: 'true'}}), []);
+  const chain = when => ({model: m, items: g.items, itemOrder: g.itemOrder, when});
+  assert.equal(listing.visibleHere(chain({c: true}), g.items.a), true);
+  assert.equal(listing.visibleHere(chain({c: false}), g.items.a), false);
+});
+
 test('each Result asks for exactly one typed Request, and Disabled rows ask for nothing', () => {
   assert.equal(listing.requestFor({kind: 'action', id: 'x', disabled: true}), null);
   assert.equal(listing.requestFor({kind: 'calculator-error'}), null);

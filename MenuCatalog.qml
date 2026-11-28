@@ -97,27 +97,6 @@ Item {
     return root.items[id] || null
   }
 
-  // ------------------------------------------------------------------
-  // JSONC → normalized item array. Mirrors the bash bin's jq pipeline so
-  // the on-disk authoring format stays untouched.
-  // ------------------------------------------------------------------
-
-  function stripJsonc(raw) {
-    return MenuModel.stripJsonc(raw)
-  }
-
-  function normalizeAliases(value) {
-    return MenuModel.normalizeAliases(value)
-  }
-
-  function normalizeItem(id, raw) {
-    return MenuModel.normalizeItem(id, raw)
-  }
-
-  function parseMenuJsonc(raw) {
-    return MenuModel.parseMenuJsonc(raw)
-  }
-
   // Merge defaults + user extension. Later entries override earlier ones
   // on a per-key basis (so the user can tweak label/icon/action without
   // re-declaring the whole row).
@@ -147,10 +126,6 @@ Item {
         else root.loadProviderForMenu(root.activeMenu)
       }
     }
-  }
-
-  function slugify(value) {
-    return MenuModel.slugify(value)
   }
 
   // The apps provider is QML-native: rows come from the shared AppLibrary
@@ -386,24 +361,12 @@ Item {
     }
   }
 
-  function depthFor(id) {
-    return MenuModel.depthFor(root.items, id)
-  }
-
   function pathFor(id) {
     return MenuModel.pathFor(root.items, id)
   }
 
-  function parentPathFor(id) {
-    return MenuModel.parentPathFor(root.items, id)
-  }
-
   function isDescendantOf(id, ancestorId) {
     return MenuModel.isDescendantOf(root.items, id, ancestorId)
-  }
-
-  function childCount(id) {
-    return MenuModel.childCount(root.items, root.itemOrder, id)
   }
 
   // Whether a menu row is shown, by the listing's rule (Listing.isShown): its
@@ -419,12 +382,6 @@ Item {
   // is installed). A row whose condition has no answer yet counts as disabled.
   function isDisabled(entry) {
     return Listing.isDisabled(entry, root.disabledResults)
-  }
-
-  // Label with the ✓ marker baked in when `checked:` evaluated truthy, or the
-  // row is disabled (Omarchy ticks those too).
-  function labelFor(entry) {
-    return MenuModel.labelFor(entry, root.checkedResults, root.isDisabled(entry))
   }
 
   Process {

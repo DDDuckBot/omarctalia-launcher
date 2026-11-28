@@ -68,9 +68,3 @@ test('the version shown in the launcher matches manifest.json',()=>{
  assert.ok(shown,'Launcher.qml declares its version');
  assert.equal(shown[1],manifest.version);
 });
-
-test('linked menu chains resolve visibility through to their destination',()=>{
- const g=m.mergeMenuSources(parse({a:{target:'b'},b:{target:'c'},c:{provider:'apps',when:'true'}}),[]);
- assert.equal(m.isVisible(g.items,g.itemOrder,{c:true},g.items.a),true);
- assert.equal(m.isVisible(g.items,g.itemOrder,{c:false},g.items.a),false);
-});
