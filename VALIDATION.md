@@ -11,7 +11,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The launcher's runtime f
   - Round 1 found no hard violations. Fixed: the warning said "the backup above" rather than the backup's path, which could mislead when output is piped; the returned pairs were in the reverse of the table's order; the validator's name; and the shortcut behind "the file mentions the setting" is now commented. The undeclared-setting test also checks that nothing was written.
   - Round 2 found the validator's new name shadowed the installer's own `check()`; it is now `validate`. Round 3 found nothing new.
   - Left as they are: a refused install still ends in a traceback, as in earlier releases; two validators share a json round-trip.
-- Not run: an upgrade of the live installation.
+- Live test: the owner upgraded the live installation to 1.6.8 and reported that the tests passed.
 
 ## 1.6.7 checks — 2026-11-28
 
