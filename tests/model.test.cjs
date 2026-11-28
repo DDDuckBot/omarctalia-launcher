@@ -34,8 +34,8 @@ test('schema and hierarchy reject malformed values and cycles',()=>{
  assert.throws(()=>m.mergeMenuSources(parse({x:{target:'y'},y:{target:'x'}}),[]),/cycle/);
  assert.throws(()=>m.mergeMenuSources(parse({x:{target:'y'},y:{action:'true'}}),[]),/target a menu/);
 });
-test('installed menu is compatible and all entries have descriptions',()=>{
- const rows=m.parseMenuJsonc(fs.readFileSync('/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc','utf8'));
+test('every row of the saved Omarchy menu has a description',()=>{
+ const rows=m.parseMenuJsonc(fs.readFileSync(require.resolve('./fixtures/omarchy-menu-4.5.0-3.jsonc'),'utf8'));
  const merged=m.mergeMenuSources(rows,[]);
  const scope=vm.createContext({}); vm.runInContext(fs.readFileSync(require.resolve('../MenuDescriptions.js'),'utf8'),scope);
  for(const id of merged.itemOrder){
@@ -50,41 +50,6 @@ test('dynamic rows replace stale entries without duplicating IDs',()=>{
  assert.equal(once.itemOrder.filter(x=>x==='apps.x').length,1);
  const next=m.mergeAppRows(once.items,once.itemOrder,[{id:'apps.y',kind:'app'}]);
  assert.equal(next.items['apps.x'],undefined); assert.ok(next.items['apps.y']); assert.ok(once.items['apps.x']);
-});
-
-test('the Apps provider drops an inherited action',()=>{
- // Omarchy 4.5 gives Apps a dock action; this launcher lists applications itself.
- const upstream=parse({apps:{label:'Apps',provider:'apps',action:'omarchy-shell omarchy.dock apps'}});
- const merged=m.mergeMenuSources(upstream,[]);
- assert.equal(merged.items.apps.action,'');
- assert.equal(merged.items.apps.kind,'menu');
- const overridden=m.mergeMenuSources(upstream,parse({apps:{action:'echo injected'}}));
- assert.equal(overridden.items.apps.action,'');
- // Every other row keeps its action so the command policy can judge it.
- const other=m.mergeMenuSources(parse({x:{provider:'apps',action:'true'},apps:{provider:'fonts',action:'true'}}),[]);
- assert.equal(other.items.x.action,'true');
- assert.equal(other.items.apps.action,'true');
-});
-
-test('reviewed Omarchy 4.5 rows are approved identically for QML and the broker',()=>{
- const json=JSON.parse(fs.readFileSync(require.resolve('../CommandPolicy.json'),'utf8'));
- const scope=vm.createContext({}); vm.runInContext(fs.readFileSync(require.resolve('../CommandPolicy.js'),'utf8'),scope);
- assert.deepEqual(JSON.parse(JSON.stringify(scope.entries)),json);
- const approved={
-  'system.logout':'omarchy-system logout',
-  'system.reboot':'omarchy-system reboot',
-  'system.shutdown':'omarchy-system shutdown'
- };
- for(const edge of ['top','bottom','left','right']) approved['appearance.top-bar.position.'+edge]='omarchy-bar position '+edge;
- for(const kind of ['about','screensaver']) for(const [row,verb] of [['text','text'],['image','image'],['default','reset']])
-  approved[`appearance.branding.${kind}.${row}`]=`omarchy-branding-${kind} ${verb}`;
- for(const [id,text] of Object.entries(approved)){
-  const words=text.split(' ');
-  assert.deepEqual(json[id],{actionText:text,whenText:'',checkedText:'',provider:'',
-   argv:['/usr/bin/'+words[0],...words.slice(1)],when:null,checked:null},id);
- }
- assert.deepEqual(json['appearance.font'],{actionText:'',whenText:'',checkedText:'',provider:'fonts',argv:null,when:null,checked:null});
- for(const id of ['appearance.background','appearance.unlock']) assert.equal(json[id],undefined,id);
 });
 
 test('font and bar position rows describe themselves under Appearance',()=>{

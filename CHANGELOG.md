@@ -1,3 +1,14 @@
+# 1.5.2 — One command policy and a policy check (2026-11-27)
+
+The menu works as in 1.5.1: the same 161 rows are trusted and 197 blocked on Omarchy 4.5.0-3.
+
+- Keep the command policy in one file. QML now reads `CommandPolicy.json` and `CommandPolicy.js` is removed, so each approval is written once. If the policy can't be read, menu commands stay hidden and the launcher reports it.
+- Judge menu rows in one module, `PolicyCheck.js`, which gives each blocked row a reason. The native Apps exception moved there from `MenuModel.js`.
+- Treat Omarchy 4.5's `disabled` field as a condition the policy must match. Rows that use it stay hidden until it is supported, rather than becoming selectable for software that is already installed.
+- Log how many rows are hidden when that number changes, and add `tools/compatibility-report.cjs` to list blocked rows with their reasons.
+- Test against a saved Omarchy 4.5 menu and a recorded list of trusted rows, and check that every policy entry's command and conditions match its reviewed text.
+- The installer lists every released file set. Upgrades remove the old `CommandPolicy.js` and keep it in the backup, and backups from 1.0 onward restore. 1.0 backups were previously rejected.
+
 # 1.5.1 — First Omarchy 4.5 compatibility fixes (2026-11-27)
 
 - Show Apps on Omarchy 4.5 without a personal-menu override. The launcher lists applications itself and now ignores the dock action Omarchy 4.5 added to that row.

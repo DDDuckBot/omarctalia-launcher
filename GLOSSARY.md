@@ -1,0 +1,33 @@
+# Omarctalia Launcher
+
+A searchable launcher for Omarchy's menu and installed applications. It shows Omarchy's shared menu, but only runs commands the project has reviewed.
+
+## Language
+
+**Menu row**:
+One entry in Omarchy's merged menu (the default menu plus the user's custom menu), identified by its row ID.
+_Avoid_: item, entry
+
+**Command policy**:
+The reviewed list of **Menu rows** whose commands, conditions and providers the launcher trusts, along with the exact commands it runs for them.
+_Avoid_: whitelist, allowlist, compatibility snapshot
+
+**Policy check**:
+The judgement of each **Menu row** against the **Command policy**, giving a **Trusted row** or a **Blocked row**.
+_Avoid_: policy match, validation
+
+**Trusted row**:
+A **Menu row** whose commands, conditions and provider exactly match its **Command policy** entry, or that has none of them.
+_Avoid_: allowed row, approved row
+
+**Blocked row**:
+A **Menu row** that the **Policy check** rejects. It is hidden, and so are the rows beneath it.
+_Avoid_: hidden row, unsupported row
+
+**Block reason**:
+The single cause the **Policy check** gives for a **Blocked row**, such as a changed command or no **Command policy** entry.
+_Avoid_: error, mismatch
+
+**Compatibility report**:
+A list of every **Blocked row** in a given Omarchy menu with its **Block reason**, made offline for a person to review.
+_Avoid_: drift report, audit

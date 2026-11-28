@@ -57,10 +57,7 @@ function normalizeItem(id, raw) {
     parent = id.indexOf(".") >= 0 ? id.split(".").slice(0, -1).join(".") : "root"
   if (id === "root") parent = ""
 
-  // This launcher lists applications itself, so an action on its Apps provider
-  // (Omarchy 4.5 opens the dock there) is dropped and can never be dispatched.
-  var action = id === "apps" && value.provider === "apps" ? "" : (value.action || "")
-  var kind = action ? "action" : (value.target ? "link" : "menu")
+  var kind = value.action ? "action" : (value.target ? "link" : "menu")
 
   return {
     id: id,
@@ -72,11 +69,13 @@ function normalizeItem(id, raw) {
     title: value.title || "",
     target: value.target || "",
     description: value.description || "",
-    action: action,
+    action: value.action || "",
     provider: value.provider || "",
     aliases: aliases,
     when: value.when || "",
-    checked: value.checked || ""
+    checked: value.checked || "",
+    // Kept so the policy check can see it; see PolicyCheck.js.
+    disabled: value.disabled || ""
   }
 }
 
@@ -89,7 +88,7 @@ function parseMenuJsonc(raw) {
   var source = Object.prototype.hasOwnProperty.call(parsed, "items") ? parsed.items : parsed;
   if (!source || typeof source !== "object" || Array.isArray(source))
     throw new Error("Menu items must be an object");
-  var strings = ["parent", "icon", "iconFont", "label", "title", "target", "description", "action", "provider", "when", "checked"];
+  var strings = ["parent", "icon", "iconFont", "label", "title", "target", "description", "action", "provider", "when", "checked", "disabled"];
   return Object.keys(source).map(function(id) {
     if (!id || /[\x00-\x1f]/.test(id) || ["__proto__", "constructor", "prototype"].indexOf(id) >= 0)
       throw new Error("Invalid menu item ID");

@@ -13,8 +13,26 @@ import stat
 
 ROOT = Path(os.path.abspath(__file__)).parent
 MAX_FILE = 2 * 1024 * 1024
-FILES = ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml','command-broker.py','CommandPolicy.json','CommandPolicy.js',
+FILES = ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml','command-broker.py','CommandPolicy.json','PolicyCheck.js',
          'MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
+# Files earlier versions installed that this one removes. An upgrade keeps them in its backup.
+RETIRED = ['CommandPolicy.js']
+MANAGED = FILES + RETIRED
+
+# The file set each earlier installer recorded in its backups. A backup only owns
+# the files it lists, so restoring it leaves files added later alone.
+_V1_1 = ['MenuModel.js','MenuDescriptions.js','IconResolver.qml','command-broker.py','CommandPolicy.json','CommandPolicy.js',
+         'MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
+RELEASED_FILE_SETS = {
+    '1.0': ['MenuModel.js','MenuDescriptions.js','IconResolver.qml','run-action.sh','MenuCatalog.qml','Launcher.qml',
+            'manifest.json','LICENSE-OMARCHY','UPSTREAM.md'],
+    '1.1': _V1_1,
+    '1.2': _V1_1 + ['Calculator.js'],
+    '1.3': _V1_1 + ['Calculator.js','VirtualMachines.qml'],
+    '1.4': _V1_1 + ['Calculator.js','VirtualMachines.qml','UrlSearch.js'],  # through 1.5.1
+    '1.5.2': MANAGED,
+}
+KNOWN_NAMES = {name for names in RELEASED_FILE_SETS.values() for name in names}
 
 def digest(data): return hashlib.sha256(data).hexdigest()
 
@@ -60,7 +78,7 @@ def read_file(fd,name,missing=False):
     finally: os.close(file)
 
 def replace_file(fd,name,data):
-    if name not in FILES and name!='snapshot.json': raise ValueError('Invalid output name')
+    if name not in KNOWN_NAMES and name!='snapshot.json': raise ValueError('Invalid output name')
     if len(data)>MAX_FILE: raise ValueError('Output too large')
     temporary='.omarctalia-'+secrets.token_hex(16)+'.pending'
     file=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=fd)
@@ -108,7 +126,7 @@ def install(target,backups):
     target=safe_target(target); backups=lexical(backups)
     version=check(); payload=source()
     with directory(target,create=True) as dest, directory(backups,create=True) as base:
-        previous={name:read_file(dest,name,True) for name in FILES}
+        previous={name:read_file(dest,name,True) for name in MANAGED}
         current=previous['Launcher.qml']
         if current:
             match=re.search(rb'property bool viModeEnabled:\s*(true|false)',current)
@@ -140,13 +158,17 @@ def install(target,backups):
             info=os.fstat(dest)
             record={'target':str(target),'targetIdentity':[info.st_dev,info.st_ino],
                 'before':{name:digest(data) if data is not None else None for name,data in previous.items()},
-                'after':{name:digest(data) for name,data in payload.items()},'version':version}
+                'after':{**{name:digest(data) for name,data in payload.items()},**{name:None for name in RETIRED}},'version':version}
             replace_file(saved,'snapshot.json',json.dumps(record,indent=2).encode())
             try:
                 for name,data in payload.items():
                     if previous[name]!=data: replace_file(dest,name,data)
+                for name in RETIRED:
+                    if previous[name] is not None: os.unlink(name,dir_fd=dest); os.fsync(dest)
                 for name,data in payload.items():
                     if read_file(dest,name)!=data: raise RuntimeError('Verification failed: '+name)
+                for name in RETIRED:
+                    if read_file(dest,name,True) is not None: raise RuntimeError('Retired file remains: '+name)
             except Exception:
                 write_previous(dest,previous)
                 raise
@@ -165,13 +187,12 @@ def restore(backup,target,force=False):
         if 'targetIdentity' in record and record['targetIdentity']!=[info.st_dev,info.st_ino]: raise RuntimeError('Installation directory was replaced')
         before=record.get('before'); after=record.get('after')
         if not isinstance(before,dict) or not isinstance(after,dict): raise RuntimeError('Invalid backup file list')
-        known_sets = [set(FILES)]
-        for added in ('UrlSearch.js', 'VirtualMachines.qml', 'Calculator.js'):
-            known_sets.append(known_sets[-1] - {added})
-        if set(before) != set(after) or set(before) not in known_sets:
+        if set(before) != set(after) or set(before) not in [set(names) for names in RELEASED_FILE_SETS.values()]:
             raise RuntimeError('Invalid backup file list')
+        def checksum_ok(value): return value is None or (isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value))
         for name in before:
-            if (before[name] is not None and (not isinstance(before[name],str) or not re.fullmatch('[0-9a-f]{64}',before[name]))) or not isinstance(after[name],str) or not re.fullmatch('[0-9a-f]{64}',after[name]):
+            # Only a retired file can be absent after an installation.
+            if not checksum_ok(before[name]) or not checksum_ok(after[name]) or (after[name] is None and name not in RETIRED):
                 raise RuntimeError('Invalid backup checksum')
         previous={}
         # Historical snapshots own only their recorded files. Preserve newer files.
@@ -180,7 +201,8 @@ def restore(backup,target,force=False):
             if data is not None and digest(data)!=checksum: raise RuntimeError('Damaged backup: '+name)
             previous[name]=data
             current=read_file(dest,name,True)
-            if not force and (current is None or digest(current)!=after[name]): raise RuntimeError('Installed file changed since this backup: '+name)
+            installed=None if current is None else digest(current)
+            if not force and installed!=after[name]: raise RuntimeError('Installed file changed since this backup: '+name)
         write_previous(dest,previous)
     print('Restored the previous installation.')
 

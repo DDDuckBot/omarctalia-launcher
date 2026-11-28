@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','CommandPolicy.js','manifest.json']
+RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','PolicyCheck.js','manifest.json']
 
 def replace_once(source, anchor, replacement):
     assert source.count(anchor) == 1, 'Fixture anchor must match exactly once: ' + repr(anchor)
@@ -46,7 +46,9 @@ def execute_qml(path, env, expected_failure=False):
 def main():
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/security_test.py')],check=True)
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/app_availability_test.py')],check=True)
+    subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/policy_test.py')],check=True)
     subprocess.run(['node',str(ROOT/'tests/model.test.cjs')],check=True)
+    subprocess.run(['node',str(ROOT/'tests/policy.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/calculator.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/url.test.cjs')],check=True)
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/vm_test.py')],check=True)
@@ -69,6 +71,14 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
         for name in ['CatalogChecks.qml','IconChecks.qml']:
             (temp/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
             execute_qml(temp/name,env)
+        # Without its command policy the catalog must hide every row with commands.
+        unpoliced=temp/'no-policy'; unpoliced.mkdir()
+        for name in RUNTIME:
+            if name!='CommandPolicy.json': shutil.copy2(ROOT/name,unpoliced/name)
+        (unpoliced/'Commons').symlink_to('/usr/share/omarchy/shell/Commons',target_is_directory=True)
+        name='PolicyFailureChecks.qml'
+        (unpoliced/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
+        execute_qml(unpoliced/name,env)
         # Exercise both real discovery paths with inert, isolated desktop data.
         app_data=temp/'app-data'; applications=app_data/'applications'; applications.mkdir(parents=True)
         for name in ['Available', 'Missing', 'NoRequirement', 'Hidden', 'NoDisplay', '__proto__', 'Watchdog', 'QueryRefusal'] + ['Batch'+str(i) for i in range(129)]:

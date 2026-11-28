@@ -1,5 +1,17 @@
 # Product validation
 
+## 1.5.2 checks — 2026-11-27
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- `/usr/bin/python3 -B tests/run.py` passes every suite: 52 availability tests, the policy correspondence test (344 entries), 7 model and 6 policy-check tests, broker/security, calculator, URL, VM and installer tests, and the CatalogChecks (6), IconChecks (2), AppAvailabilityChecks (16), IconFailureChecks (2), PolicyFailureChecks (2) and UiChecks (11) QML phases.
+- Behaviour is unchanged. The trusted-row list was recorded with the 1.5.1 code before the refactor, and the new policy check reproduces it exactly: 161 trusted, 197 blocked, with and without the owner's custom menu.
+- Mutation checks: deleting the Reboot policy entry fails the trusted-row test, a mistyped Reboot argument list fails the correspondence test, and dropping the 1.0 file set fails the installer history test.
+- Writing the correspondence test showed the original guard rules read `[[ -f a ]] && [[ -f b ]]` as one file test. No approved entry relied on that, and the test's rules now refuse it.
+- A missing command policy hides every row with commands and sets the launcher issue (PolicyFailureChecks).
+- `omarchy-plugin-validate` passes.
+- Live check: the owner installed the release candidate with `install.py`, tried it in the live shell, and reported that everything looks the same as 1.5.1.
+
 ## 1.5.1 checks — 2026-11-27
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

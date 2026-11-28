@@ -1,6 +1,6 @@
 # Upstream code
 
-MenuModel.js and MenuCatalog.qml derive from the installed Omarchy menu implementation (package 4.0.3-1). MenuModel.js is bundled rather than imported from a mutable system path. It has local fixes for JSONC parsing, partial overrides, validation, quoted guard IDs, and ignoring actions on the native Apps provider row.
+MenuModel.js and MenuCatalog.qml derive from the installed Omarchy menu implementation (package 4.0.3-1). MenuModel.js is bundled rather than imported from a mutable system path. It has local fixes for JSONC parsing, partial overrides, validation, quoted guard IDs, and keeping Omarchy 4.5's `disabled` field for the policy check. The command policy rules, including the native Apps row ignoring any action, live in the separate `PolicyCheck.js`.
 
 Original MenuModel.js SHA-256: `ff6b265ca477d0d04297b0d9a5d9715960069db6da44603160d329e087e55fd8`.
 

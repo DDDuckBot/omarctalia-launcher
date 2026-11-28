@@ -105,20 +105,54 @@ for connection in ['', 'qemu:///session']:
         assert 'property string connectionUri: '+json.dumps(connection) in (target/'VirtualMachines.qml').read_text()
 print('PASS: disabled and session VM preferences survive upgrades')
 
-for omitted in [('UrlSearch.js',), ('UrlSearch.js','VirtualMachines.qml'), ('UrlSearch.js','VirtualMachines.qml','Calculator.js')]:
+# Written out here, not taken from install.py, so a change there cannot quietly
+# redefine what earlier versions recorded. Each list is one released installer's FILES.
+V1_1=['MenuModel.js','MenuDescriptions.js','IconResolver.qml','command-broker.py','CommandPolicy.json','CommandPolicy.js',
+      'MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
+HISTORICAL={
+    '1.0.0':['MenuModel.js','MenuDescriptions.js','IconResolver.qml','run-action.sh','MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE-OMARCHY','UPSTREAM.md'],
+    '1.1.0-1.1.3':V1_1,
+    '1.2.0-1.2.1':V1_1+['Calculator.js'],
+    '1.3.0':V1_1+['Calculator.js','VirtualMachines.qml'],
+    '1.4.0-1.5.1':V1_1+['Calculator.js','VirtualMachines.qml','UrlSearch.js'],
+}
+for release,names in HISTORICAL.items():
     with tempfile.TemporaryDirectory(prefix='omarctalia-historical-') as d:
-        root=Path(d); target=root/'plugin'; target.mkdir()
-        (target/'Launcher.qml').write_text('original launcher')
-        backup=installer.install(target,root/'backups')
-        record=json.loads((backup/'snapshot.json').read_text())
-        for name in omitted:
-            record['before'].pop(name); record['after'].pop(name)
-            (target/name).write_text('newer personal edit')
-        (backup/'snapshot.json').write_text(json.dumps(record))
+        root=Path(d); target=root/'plugin'; target.mkdir(); backup=root/'backup'; backup.mkdir(mode=0o700)
+        # A backup as that release's installer made it: the files before, and digests of both states.
+        for name in names:
+            (backup/name).write_text('before '+name); (target/name).write_text('installed '+name)
+        before={name:installer.digest(('before '+name).encode()) for name in names}
+        after={name:installer.digest(('installed '+name).encode()) for name in names}
+        (target/'PolicyCheck.js').write_text('newer file the backup knows nothing about')
+        (backup/'snapshot.json').write_text(json.dumps({'target':str(target),'before':before,'after':after,'version':release}))
         installer.restore(backup,target)
-        assert (target/'Launcher.qml').read_text()=='original launcher'
-        assert all((target/name).read_text()=='newer personal edit' for name in omitted)
-        record['before'].pop('Launcher.qml'); record['after'].pop('Launcher.qml')
-        (backup/'snapshot.json').write_text(json.dumps(record))
+        assert all((target/name).read_text()=='before '+name for name in names), release
+        assert (target/'PolicyCheck.js').read_text()=='newer file the backup knows nothing about'
+        partial=dict(before); partial.pop('Launcher.qml')
+        (backup/'snapshot.json').write_text(json.dumps({'target':str(target),'before':partial,'after':partial,'version':release}))
         rejects(lambda: installer.restore(backup,target,force=True))
-print('PASS: known historical backups restore, preserve newer files, and reject unknown file sets')
+print('PASS: backups from every released file set restore, preserve newer files, and reject unknown file sets')
+
+with tempfile.TemporaryDirectory(prefix='omarctalia-retired-') as d:
+    root=Path(d); target=root/'plugin'; target.mkdir()
+    (target/'CommandPolicy.js').write_text('var entries = {};')
+    (target/'Launcher.qml').write_text('1.5.1 launcher')
+    backup=installer.install(target,root/'backups')
+    assert not (target/'CommandPolicy.js').exists() and (target/'PolicyCheck.js').is_file()
+    assert (backup/'CommandPolicy.js').read_text()=='var entries = {};'
+    record=json.loads((backup/'snapshot.json').read_text())
+    assert record['after']['CommandPolicy.js'] is None and record['before']['CommandPolicy.js']
+    # Recreating the retired file afterwards counts as an edit the restore must not overwrite.
+    (target/'CommandPolicy.js').write_text('new local file')
+    rejects(lambda: installer.restore(backup,target))
+    (target/'CommandPolicy.js').unlink()
+    installer.restore(backup,target)
+    assert (target/'CommandPolicy.js').read_text()=='var entries = {};'
+    assert (target/'Launcher.qml').read_text()=='1.5.1 launcher'
+    assert not (target/'PolicyCheck.js').exists()
+    # Only retired files may be recorded as absent after an installation.
+    record['after']['Launcher.qml']=None
+    (backup/'snapshot.json').write_text(json.dumps(record))
+    rejects(lambda: installer.restore(backup,target,force=True))
+print('PASS: upgrades remove and back up the retired policy copy, and restore brings it back')

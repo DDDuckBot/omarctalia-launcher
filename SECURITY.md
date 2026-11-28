@@ -2,7 +2,7 @@
 
 The marketplace review for submission #6377 identified automatic shell evaluation of shared menu data, ambient executable lookup, and arbitrary selected action strings. Version 1.1.0 removes these paths.
 
-`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. `CommandPolicy.js` is the matching QML-side compatibility snapshot. Incoming executable fields must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. Neither runtime file is regenerated from shared menu input.
+`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. QML reads the same file and judges each menu row with `PolicyCheck.js`. If the file is missing or malformed, every row with commands, conditions or a provider stays hidden. Incoming executable fields (`action`, `when`, `checked`, `provider`, and Omarchy 4.5's `disabled`) must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. The policy is never regenerated from shared menu input. `tests/policy_test.py` checks offline that each entry's argument list and typed guards match its reviewed text.
 
 The broker accepts operation names and identifiers, not command strings. It looks up fixed argument lists itself. Only known fonts and power-profile choices can parameterize those operations; values must appear in a freshly queried list and cannot start with an option prefix or contain control characters. Desktop application IDs are checked for option/path/control-character abuse and only launch after selection.
 
@@ -31,7 +31,7 @@ Version 1.5.1 reviews only these Omarchy 4.5 changes:
 
 About 197 other Omarchy 4.5 rows stay hidden, including Suspend and Hibernate. They are new, renamed with changed conditions, or depend on conditions the typed guards cannot express. Omarchy 4.5 also adds a `disabled` field, which shows installed software as dimmed and unselectable. The launcher does not support it yet, so rows that use it stay hidden. Approving their commands alone would offer to reinstall software already present.
 
-Future command/guard changes require an explicit reviewed policy update. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
+Future command/guard changes require an explicit reviewed policy update. Run `node tools/compatibility-report.cjs` to list blocked rows and their reasons. Update `CommandPolicy.json` and `tests/fixtures/trusted-rows-*.txt` in the same change, so the diff shows which rows become visible. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
 
 ## Desktop application availability
 

@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.5.1**. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Many Omarchy 4.5 menu rows are still hidden pending policy review; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.5.2**. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Many Omarchy 4.5 menu rows are still hidden pending policy review; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -181,7 +181,7 @@ Restore validates the backup and refuses to overwrite files edited after the ins
 
 ## Tests and maintenance
 
-`python3 tests/run.py` checks model parsing, menu recovery, rejection of untrusted executable fields, typed action dispatch, poisoned PATH/startup hooks, icons and caching, UI navigation/search, vi modes, theme changes, and installation/rollback. External action dispatch is mocked in UI tests; no real applications or menu actions are launched. Guard checks may perform read-only system queries.
+`python3 tests/run.py` checks model parsing, menu recovery, rejection of untrusted executable fields, typed action dispatch, poisoned PATH/startup hooks, icons and caching, UI navigation/search, vi modes, theme changes, and installation/rollback. External action dispatch is mocked in UI tests; no real applications or menu actions are launched. Guard checks may perform read-only system queries. Policy tests use a saved Omarchy menu in `tests/fixtures/`, so an Omarchy upgrade does not change their results. To see which rows a new Omarchy menu blocks, run `node tools/compatibility-report.cjs`.
 
 Live Wayland focus, multiple displays, suspend/resume, and login-session behavior still need normal desktop use. Keep the stock Omarchy menu reachable, and rerun the suite after major Omarchy/Quickshell upgrades. The dependency check catches missing interfaces; it is not a guarantee of compatibility with future releases.
 
@@ -193,7 +193,9 @@ Live Wayland focus, multiple displays, suspend/resume, and login-session behavio
 - `MenuDescriptions.js`: editable menu descriptions.
 - `IconResolver.qml`: icon lookup and cached fallback.
 - `command-broker.py`: typed guards, providers, icon enumeration and selected action dispatch.
-- `CommandPolicy.json` / `CommandPolicy.js`: reviewed command compatibility snapshot.
+- `CommandPolicy.json`: the reviewed command policy, read by both QML and the broker.
+- `PolicyCheck.js`: the policy check, which judges each menu row against the command policy.
+- `tools/compatibility-report.cjs`: lists the rows a given Omarchy menu has blocked, and why (not installed).
 - `install.py` and `tests/`: repeatable installation, rollback and validation.
 
 See `UPSTREAM.md` and `LICENSE-OMARCHY` for the Omarchy-derived code's provenance and license.

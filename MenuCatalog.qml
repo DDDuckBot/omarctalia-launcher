@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "MenuModel.js" as MenuModel
-import "CommandPolicy.js" as Policy
+import "PolicyCheck.js" as PolicyCheck
 
 Item {
   id: root
@@ -127,18 +127,13 @@ Item {
     root.providerRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
-    var blocked = 0
-    for (var id in mergedMenu.items) {
-      var row = mergedMenu.items[id]
-      var policy = Policy.entries[id]
-      row.policyBlocked = Boolean((row.action || row.when || row.checked || row.provider) &&
-          (!policy || row.action !== policy.actionText || row.when !== policy.whenText ||
-           row.checked !== policy.checkedText || row.provider !== policy.provider ||
-           (row.action && !policy.argv)))
-      if (row.policyBlocked) blocked++
+    var checked = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}))
+    root.setIssue("policy", root.commandPolicy ? "" : "Command policy could not be loaded; menu commands are hidden.")
+    if (checked.blockedCount !== root.blockedRowCount) {
+      root.blockedRowCount = checked.blockedCount
+      console.info("Omarctalia Launcher:", checked.blockedCount, "menu rows hidden by the command policy")
     }
-    root.setIssue("policy", "")
-    var withApps = MenuModel.mergeAppRows(mergedMenu.items, mergedMenu.itemOrder, root.publishedAppSnapshot)
+    var withApps = MenuModel.mergeAppRows(checked.items, checked.itemOrder, root.publishedAppSnapshot)
     root.items = withApps.items
     root.itemOrder = withApps.itemOrder
     root.rowsLoaded = true
@@ -586,8 +581,20 @@ Item {
     }
   }
 
-  // FileView is intentionally absent: even an eager preload could read a FIFO
-  // or an unbounded shared file. Poll through the isolated bounded reader.
+  // The reviewed command policy is the plugin's own file, as trusted as this
+  // QML, so it is read directly. Blocking makes it available before any row is
+  // judged; if it is missing or malformed every row with commands stays hidden.
+  readonly property var commandPolicy: PolicyCheck.parsePolicy(policyFile.text())
+  property int blockedRowCount: -1
+  FileView {
+    id: policyFile
+    path: decodeURIComponent(Qt.resolvedUrl("CommandPolicy.json").toString().replace(/^file:\/\//, ""))
+    blockLoading: true
+    printErrors: false
+  }
+
+  // Shared menus are not read with FileView: even an eager preload could read a
+  // FIFO or an unbounded shared file. Poll through the isolated bounded reader.
   property string lastDefaultSource: ""
   property string lastUserSource: ""
   function refreshSources() {
