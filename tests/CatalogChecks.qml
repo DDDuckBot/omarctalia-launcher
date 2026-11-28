@@ -14,6 +14,13 @@ Item {
         blockWrites: true
         printErrors: false
     }
+    Plugin.VirtualMachines { id: vms; connectionUri: "qemu:///system" }
+    FileView {
+        id: vmReply
+        path: decodeURIComponent(Qt.resolvedUrl("vm-reply").toString().replace(/^file:\/\//, ""))
+        blockWrites: true
+        printErrors: false
+    }
     TestCase {
         name: "CatalogRecovery"
         when: true
@@ -165,6 +172,43 @@ Item {
             providers.invalidateVolatileProvider("appearance.font")
             providers.loadProviderForMenu("appearance.font")
             tryVerify(function() { return JSON.stringify(choicesIn("appearance.font")) === JSON.stringify(["Hack"]) }, 5000)
+        }
+
+        // VM search runs the real Process against the fake broker, which replies with `vm-reply`.
+        function vmRow(fields) {
+            return Object.assign({kind: "vm", name: "Guest", uuid: "12345678-1234-1234-1234-123456789abc", uri: "qemu:///system", state: "Stopped"}, fields || {})
+        }
+        function listedVms(reply) {
+            vmReply.setText(reply)
+            vms.lastRefresh = 0
+            vms.refresh()
+            tryVerify(function() { return vms.lastRefresh > 0 }, 8000)
+            return Array.isArray(vms.rows) ? vms.rows.length : -1
+        }
+        function test_a_valid_vm_list_is_accepted() {
+            compare(listedVms(JSON.stringify([vmRow(), vmRow({name: "Other"})])), 2)
+            compare(vms.rows[1].name, "Other")
+        }
+        function test_an_invalid_vm_list_is_rejected_whole() {
+            var many = []
+            for (var i = 0; i < 129; i++) many.push(vmRow())
+            var replies = {
+                "malformed JSON": "[{",
+                "not a list": JSON.stringify({rows: [vmRow()]}),
+                "an empty string": '""',
+                "too many rows": JSON.stringify(many),
+                "a wrong kind": JSON.stringify([vmRow(), vmRow({kind: "app"})]),
+                "a name that is not a string": JSON.stringify([vmRow({name: 7})]),
+                "a name that is too long": JSON.stringify([vmRow({name: "x".repeat(257)})]),
+                "a bad UUID": JSON.stringify([vmRow({uuid: "12345678-1234-1234-1234-123456789ABC"})]),
+                "another connection": JSON.stringify([vmRow({uri: "qemu:///session"})]),
+                // The first line alone would parse as a valid list; only the overflow check rejects the reply.
+                "an oversized reply": JSON.stringify([vmRow()]) + "\n" + " ".repeat(70000)
+            }
+            for (var reason in replies) {
+                compare(listedVms(JSON.stringify([vmRow()])), 1, "valid list before " + reason)
+                compare(listedVms(replies[reason]), 0, reason)
+            }
         }
         function cleanupTestCase() {
             console.log("OMARCTALIA_TEST_RESULT=" + JSON.stringify({failed: qtest_results.failCount, passed: qtest_results.passCount}))

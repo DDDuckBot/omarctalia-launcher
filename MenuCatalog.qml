@@ -93,7 +93,7 @@ Item {
   function prepare() {
     refreshSources()
     evaluateGuards()
-    if (root.appsLive) root.mergeAppRows()
+    if (root.appsLive) root.refreshAppRows()
     loadProviderForMenu("apps")
     loadProviderForMenu(activeMenu)
   }
@@ -136,7 +136,7 @@ Item {
   // The apps provider is QML-native: rows come from the shared AppLibrary
   // (DesktopEntries) instead of a bash enumeration, so they carry image
   // icons, launch feedback, and uninstall support like the launcher.
-  function mergeAppRows() {
+  function refreshAppRows() {
     var rows = root.appLibrary && typeof root.appLibrary.sortedEntries === "function" ? root.appLibrary.sortedEntries("") :
       (DesktopEntries.applications.values || []).filter(function(e) { return !e.noDisplay }).map(function(e) { return {entry: e} })
     root.refreshAppCandidates(rows)
@@ -197,7 +197,6 @@ Item {
     appAvailabilityProc.failed = false
     appAvailabilityProc.abandoned = false
     appAvailabilityProc.stdinEnabled = true
-    root.appQueryActive = true
     appAvailabilityProc.running = true
   }
 
@@ -305,7 +304,7 @@ Item {
     if (!root.needsProviderRows(id)) return
     if (root.item(id).provider === "apps") {
       root.appsLive = true
-      root.mergeAppRows()
+      root.refreshAppRows()
       return
     }
     if (root.providerQueue.indexOf(id) < 0) root.providerQueue = root.providerQueue.concat([id])
@@ -423,12 +422,12 @@ Item {
 
   Connections {
     target: DesktopEntries.applications
-    function onValuesChanged() { if (!root.appLibrary && root.appsLive) root.mergeAppRows() }
+    function onValuesChanged() { if (!root.appLibrary && root.appsLive) root.refreshAppRows() }
   }
   Connections {
     target: root.appLibrary
     function onAppsChanged() {
-      if (root.appsLive) root.mergeAppRows()
+      if (root.appsLive) root.refreshAppRows()
     }
   }
 

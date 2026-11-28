@@ -183,6 +183,12 @@ launcher_providers=set(json.loads(subprocess.run(['node','-e',script,str(root/'M
 trusted={e['provider'] for e in json.loads((root/'CommandPolicy.json').read_text()).values() if e['provider']}-{'apps'}
 assert set(b.PROVIDERS)==launcher_providers==trusted, (set(b.PROVIDERS), launcher_providers, trusted)
 print('PASS: the broker, the launcher and the Command policy name the same Providers')
+# `provider <name>` and the action modes share argv[1] with the broker's fixed modes, which are matched first.
+import re
+modes=set(re.findall(r"mode=='([a-z-]+)'",(root/'command-broker.py').read_text()))
+assert {'guards','provider','vm-list','url'}<=modes, modes
+assert not modes & set(b.PROVIDERS), modes & set(b.PROVIDERS)
+print('PASS: no Provider is named like a broker mode')
 # The broker refuses a Disabled row's action itself, not only the launcher.
 row={'actionText':'run x','argv':['/usr/bin/true'],'when':None,'checked':None,'disabled':{'type':'exit','argv':['/usr/bin/a']}}
 for code,refused in [(0,True),(1,False)]:

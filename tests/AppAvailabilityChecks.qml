@@ -72,7 +72,7 @@ Item {
         }
         function test_fallback_real_desktop_model() {
             tryVerify(function() { return fixture.desktopModel.values.length >= 3 }, 5000)
-            fallback.mergeAppRows()
+            fallback.refreshAppRows()
             ready(fallback)
             verify(fallback.item("apps.Available") !== null)
             verify(fallback.item("apps.NoRequirement") !== null)

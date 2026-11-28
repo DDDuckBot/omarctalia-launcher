@@ -27,7 +27,7 @@ def replace_present(source, anchor, replacement):
 FAKE_GUARDS = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:1', 'not-an-answer']
 # Its `provider fonts` answers come from a control file beside it that CatalogChecks.qml
 # writes: `answer` and `other` give two different font lists, `slow` answers after a
-# second, and `fail` exits with an error.
+# second, and `fail` exits with an error. Its `vm-list` reply is the control file `vm-reply`, verbatim.
 FAKE_BROKER = f'''import sys, time
 from pathlib import Path
 # A fake command-broker.py for CatalogChecks.qml: fixed answers, and nothing else runs.
@@ -39,6 +39,7 @@ elif sys.argv[1:] == ['provider', 'fonts']:
     if behaviour == 'fail': sys.exit(1)
     fonts = ['Hack'] if behaviour == 'other' else ['Fira Code', 'JetBrains Mono']
     for font in fonts: print(font + chr(9) + font + chr(9) + 'JetBrains Mono')
+elif sys.argv[1:2] == ['vm-list']: print(Path(__file__).with_name('vm-reply').read_text(), end='')
 else: sys.exit(2)
 '''
 

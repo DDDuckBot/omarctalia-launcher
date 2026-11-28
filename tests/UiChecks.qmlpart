@@ -72,7 +72,7 @@
             tryVerify(function() { return results.length && results[0].kind === "app" }, 4000)
             var expected = results[0].appId
             appList.currentIndex = 0
-            catalog.mergeAppRows()
+            catalog.refreshAppRows()
             verify(catalog.appsPending)
             compare(JSON.stringify(results[0].request), JSON.stringify({type: "broker", mode: "app", value: expected}))
             keyClick(Qt.Key_Return)

@@ -1,3 +1,11 @@
+# 1.6.9 — Tests for VM search replies and broker mode names (2026-11-28)
+
+Nothing the launcher does changes.
+
+- New catalog tests run VM search against a fake broker. A valid list is shown. A reply is rejected whole, leaving no VM results, when it is malformed, not a list, has more than 128 rows, or has a row with another kind, a bad name, a bad UUID or another connection. A reply past 64 KiB is also rejected.
+- A security test checks that no Provider is named like one of the broker's own modes, which the broker matches first.
+- The catalog's `mergeAppRows`, which reads the desktop entries and restarts the availability checks, is renamed `refreshAppRows`, so it is no longer confused with the model's `mergeAppRows`. A duplicate assignment in the availability checks is gone.
+
 # 1.6.8 — Installer settings that are not dropped silently (2026-11-28)
 
 The launcher itself is unchanged.
