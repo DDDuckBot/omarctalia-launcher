@@ -32,6 +32,10 @@ _Avoid_: inactive row, greyed-out row
 A command that a **Command policy** condition runs to read system state. Each is reviewed for its exact arguments.
 _Avoid_: guard script, probe
 
+**Answer**:
+What a **Check command** reports for one condition of a **Menu row**: it holds, it doesn't, or there is no answer yet.
+_Avoid_: result, guard result
+
 **Block reason**:
 The single cause the **Policy check** gives for a **Blocked row**, such as a changed command or no **Command policy** entry.
 _Avoid_: error, mismatch

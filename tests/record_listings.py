@@ -29,7 +29,7 @@ probe = '''
             catalog.mergeProviderRows("Fira Code\\tFira Code\\tJetBrains Mono\\nJetBrains Mono\\tJetBrains Mono\\tJetBrains Mono", "appearance.font", "fonts")
             var when = ({}), checked = ({}), disabled = ({})
             for (var id of catalog.itemOrder) { var e = catalog.item(id); if (e.when) when[id] = id !== "system.hibernate"; if (e.checked) checked[id] = id === "setup.default.browser.brave"; if (e.disabled) disabled[id] = id === "install.terminal.kitty" }
-            catalog.whenResults = when; catalog.checkedResults = checked; catalog.disabledResults = disabled
+            catalog.answers = {when: when, checked: checked, disabled: disabled}
             virtualMachines.rows = [{id:"vm:qemu:///system:12345678-1234-1234-1234-123456789abc",kind:"vm",name:"Test Guest",uuid:"12345678-1234-1234-1234-123456789abc",uri:"qemu:///system",state:"Stopped"}]
             var out = []
             for (var s of SCENARIOS) {

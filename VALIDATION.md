@@ -1,5 +1,17 @@
 # Product validation
 
+## 1.6.5 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Behaviour preserved: the listing snapshot is untouched and still matches, and every QML test passes. The check-answer test against the fake broker now compares the catalog's whole `answers` value with the expected maps. A test checks that `answers` holds exactly one map per condition field, in `PolicyCheck.CONDITIONS` order.
+- This settles the item deferred in 1.6.0, the unchecked link between `PolicyCheck.CONDITIONS` and the `<field>Results` properties: those properties, and the property names built from strings, are gone.
+- The old names `whenResults`, `checkedResults` and `disabledResults` are read and written nowhere. No QML binding or change handler depended on them; the launcher reads the answers when it rebuilds.
+- `catalog.broker` gives the path the launcher used to compute, since both QML files are in the plugin's root. The UI tests already compare every dispatched command line with it.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests, CatalogChecks (10) and UiChecks (15). `omarchy-plugin-validate` passes.
+- Code review against v1.6.4 (`/mattpocock-skills:code-review`, standards and spec): no hard violations and no spec findings. Two doc follow-ups were made, to ADR 0001 and this entry. Judgement calls left as they are: `PolicyCheck.parseAnswers("")` serves as the empty answers (it keeps their fields tied to the condition table), and the `broker` local in `Launcher.launch`.
+- Not run: a live test in the running shell.
+
 ## 1.6.4 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

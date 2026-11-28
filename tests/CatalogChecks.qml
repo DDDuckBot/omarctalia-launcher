@@ -71,25 +71,24 @@ Item {
             // lines (see FAKE_GUARDS there), so the answers do not depend on this machine.
             var expected = {when: {x: true, "odd:id": false}, checked: {x: false, y: false}, disabled: {z: true, ok: false}}
             compare(JSON.stringify(Object.keys(expected)), JSON.stringify(PolicyCheck.CONDITIONS.map(function(c) { return c.field })))
-            for (var condition of PolicyCheck.CONDITIONS) startup[condition.field + "Results"] = ({})
+            startup.answers = PolicyCheck.parseAnswers("")
             startup.evaluateGuards()
             tryVerify(function() {
-                return !startup.guardsPending && PolicyCheck.CONDITIONS.every(function(c) {
-                    return JSON.stringify(startup[c.field + "Results"]) === JSON.stringify(expected[c.field]) })
+                return !startup.guardsPending && JSON.stringify(startup.answers) === JSON.stringify(expected)
             }, 10000)
-            for (var c of PolicyCheck.CONDITIONS) compare(JSON.stringify(startup[c.field + "Results"]), JSON.stringify(expected[c.field]), c.field)
+            compare(JSON.stringify(startup.answers), JSON.stringify(expected))
             // An id with no answer line is absent from every map, so its Disabled row stays disabled.
-            for (var c2 of PolicyCheck.CONDITIONS) verify(!("unanswered" in startup[c2.field + "Results"]), c2.field)
+            for (var c of PolicyCheck.CONDITIONS) verify(!("unanswered" in startup.answers[c.field]), c.field)
             verify(startup.isDisabled({id: "unanswered", disabled: "check"}))
             verify(!startup.isDisabled({id: "ok", disabled: "check"}))
         }
         function test_each_condition_has_published_answers() {
-            // MenuCatalog publishes each condition's answers as `<field>Results`.
+            // MenuCatalog publishes one answer map per condition field, and nothing else.
             verify(PolicyCheck.CONDITIONS.length > 0)
+            compare(JSON.stringify(Object.keys(catalog.answers)), JSON.stringify(PolicyCheck.CONDITIONS.map(function(c) { return c.field })))
             for (var condition of PolicyCheck.CONDITIONS) {
-                var name = condition.field + "Results"
-                verify(name in catalog, name)
-                verify(catalog[name] !== null && typeof catalog[name] === "object" && !Array.isArray(catalog[name]), name)
+                var map = catalog.answers[condition.field]
+                verify(map !== null && typeof map === "object" && !Array.isArray(map), condition.field)
             }
         }
         function test_provider_rows_with_alike_ids_are_both_kept() {

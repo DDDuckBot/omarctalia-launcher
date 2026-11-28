@@ -113,7 +113,8 @@
         function test_disabled_row_does_nothing_when_selected() {
             // Omarchy 4.5's Install rows dim themselves once their software is present.
             tryVerify(function() { return catalog.item("install.browser.chrome") !== null }, 4000)
-            catalog.disabledResults = {"install.browser.chrome": true}
+            var saved = catalog.answers
+            catalog.answers = Object.assign({}, saved, {disabled: {"install.browser.chrome": true}})
             try {
                 searchField.text = "chrome"
                 var index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
@@ -126,7 +127,7 @@
                 keyClick(Qt.Key_Return)
                 verify(root.opened)
                 compare(JSON.stringify(lastDispatch), before)
-            } finally { catalog.disabledResults = ({}) }
+            } finally { catalog.answers = saved }
         }
         function test_navigation_history() {
             root.launch(find("Apps"))

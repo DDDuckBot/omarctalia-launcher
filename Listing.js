@@ -75,8 +75,8 @@ function isShown(catalog, row) {
 }
 
 // A Disabled row: its `disabled` condition holds or has no answer yet.
-function isDisabled(row, disabledResults) {
-  return Boolean(row && row.disabled && (!disabledResults || disabledResults[row.id] !== false))
+function isDisabled(row, disabledAnswers) {
+  return Boolean(row && row.disabled && (!disabledAnswers || disabledAnswers[row.id] !== false))
 }
 
 // What selecting a Result asks for, or null when it asks for nothing (a

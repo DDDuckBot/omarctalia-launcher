@@ -1,3 +1,11 @@
+# 1.6.5 — One set of check answers (2026-11-28)
+
+Nothing the launcher does changes.
+
+- The catalog keeps its check answers in one `answers` property, `{when, checked, disabled}`, as the broker's answers are parsed and as the listing takes them. It replaces `whenResults`, `checkedResults` and `disabledResults`, whose names were built from strings and reused the glossary's word "Result" for answers.
+- The launcher passes those answers straight to the listing, and takes the broker's path from the catalog instead of working it out again (see `docs/adr/0001`).
+- Parameters that held answers are named for them. The glossary gains Answer.
+
 # 1.6.4 — Dead code removed, one visibility rule (2026-11-28)
 
 Nothing the launcher does changes.

@@ -20,4 +20,4 @@ Keep building command lines in `Launcher.qml`. `Listing.js` stops at the Request
 
 ## Consequences
 
-A new kind of Request needs a branch in `Launcher.launch` and a dispatch check in `tests/UiChecks.qmlpart`. The broker's path should come from `catalog.broker` rather than being worked out again in `Launcher.launch` (held for the next code release).
+A new kind of Request needs a branch in `Launcher.launch` and a dispatch check in `tests/UiChecks.qmlpart`. The broker's path comes from `catalog.broker` rather than being worked out again in `Launcher.launch` (done in 1.6.5).

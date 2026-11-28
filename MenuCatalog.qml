@@ -102,7 +102,7 @@ Item {
   // re-declaring the whole row).
   function rebuildItemsFromSources() {
     var mergedMenu = MenuModel.mergeMenuSources(root.defaultMenuItems, root.userMenuItems, PolicyCheck.effectiveRow)
-    for (var c = 0; c < PolicyCheck.CONDITIONS.length; c++) root[PolicyCheck.CONDITIONS[c].field + "Results"] = ({})
+    root.answers = PolicyCheck.parseAnswers("")
     root.providerRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
@@ -374,14 +374,14 @@ Item {
   // on demand), no menu above it is blocked or hidden, and a link leads to a
   // menu that is shown. The launcher's Listing applies the same rule.
   function isVisible(entry) {
-    return Listing.isShown({model: MenuModel, items: root.items, itemOrder: root.itemOrder, when: root.whenResults}, entry)
+    return Listing.isShown({model: MenuModel, items: root.items, itemOrder: root.itemOrder, when: root.answers.when}, entry)
   }
 
   // A disabled row stays listed but dimmed and cannot be selected, as in
   // Omarchy's menu: its `disabled:` condition holds (for example, the software
   // is installed). A row whose condition has no answer yet counts as disabled.
   function isDisabled(entry) {
-    return Listing.isDisabled(entry, root.disabledResults)
+    return Listing.isDisabled(entry, root.answers.disabled)
   }
 
   Process {
@@ -500,9 +500,10 @@ Item {
   // The broker evaluates fixed typed checks from its bundled policy.
   // Shared menu expressions are never passed to this process.
 
-  property var whenResults: ({})       // id → true|false (allow visibility)
-  property var checkedResults: ({})    // id → true|false (show ✓)
-  property var disabledResults: ({})   // id → true|false (dim, unselectable); missing counts as true
+  // The check answers, one map per condition field, id → true|false:
+  // `when` allows visibility, `checked` shows ✓, `disabled` dims a row and makes
+  // it unselectable. A row with no answer is hidden, unticked and disabled.
+  property var answers: PolicyCheck.parseAnswers("")
   property bool guardsPending: false
 
   function evaluateGuards() {
@@ -552,11 +553,8 @@ Item {
         return
       }
 
-      // One answer map per condition, published as `<field>Results`
-      // (whenResults, checkedResults, disabledResults).
-      var answersByField = PolicyCheck.parseAnswers(guardProc.collected)
+      root.answers = PolicyCheck.parseAnswers(guardProc.collected)
       root.setIssue("guards", "")
-      for (var field in answersByField) root[field + "Results"] = answersByField[field]
       if (root.opened) root.rebuildDisplay()
       // Run the evaluation that had to stand aside. Deferred by a turn so the
       // process is settled before its command is set again.

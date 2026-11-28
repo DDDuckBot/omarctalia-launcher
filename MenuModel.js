@@ -304,9 +304,9 @@ function isDescendantOf(items, id, ancestorId) {
 }
 
 // `ticked` adds the ✓ regardless of `checked:`; disabled rows are ticked, as in Omarchy's menu.
-function labelFor(entry, checkedResults, ticked) {
+function labelFor(entry, checkedAnswers, ticked) {
   if (!entry) return ""
-  if (ticked || (entry.checked && checkedResults && checkedResults[entry.id])) return entry.label + " ✓"
+  if (ticked || (entry.checked && checkedAnswers && checkedAnswers[entry.id])) return entry.label + " ✓"
   return entry.label
 }
 

@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.6.4"
+    readonly property string version: "1.6.5"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -116,7 +116,7 @@ Item {
         var selectedId = previous ? previous.id : ""
         var next = Listing.build({items: catalog.items, itemOrder: catalog.itemOrder, activeMenu: activeMenu,
                                   query: searchField.text, machines: virtualMachines.rows,
-                                  answers: {when: catalog.whenResults, checked: catalog.checkedResults, disabled: catalog.disabledResults}},
+                                  answers: catalog.answers},
                                  root.listingHelpers)
         results = next
         var index = resetSelection ? -1 : next.findIndex(function(result) { return result.id === selectedId })
@@ -174,7 +174,7 @@ Item {
             enterMenu(request.menu)
             return
         }
-        var broker = decodeURIComponent(Qt.resolvedUrl("command-broker.py").toString().replace(/^file:\/\//, ""))
+        var broker = catalog.broker
         close()
         if (request.type === "vm-open") {
             virtualMachines.lastRefresh = 0
