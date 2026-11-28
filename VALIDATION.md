@@ -1,5 +1,28 @@
 # Product validation
 
+## 1.6.9 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Nothing the launcher does changes: `MenuCatalog.refreshAppRows` is a rename of `mergeAppRows`, and the assignment removed from `startAppAvailability` repeated one a few lines above it, which nothing in between can clear.
+
+- VM search replies: two new catalog phases run the real `VirtualMachines` Process against the fake broker. A valid list is shown. Each of these replies is rejected whole, after a valid list, leaving no VM results:
+  - malformed JSON;
+  - a non-list;
+  - an empty string;
+  - more than 128 rows;
+  - a wrong kind;
+  - a non-string or too-long name;
+  - a bad UUID;
+  - another connection;
+  - a reply past 64 KiB whose first line alone is a valid list.
+- Mutation check: removing each validation condition in `VirtualMachines.qml` in turn makes the catalog checks fail. The conditions are the list check, the row limit, kind, name type, name length, UUID, connection, the overflow flag and the 64 KiB read limit. The original file was restored and its checksum confirmed.
+- Broker modes: a security test reads the modes from `command-broker.py` (action, app, apps-availability, guards, icons, menus, provider, url, vm-list, vm-open). It checks that none is a Provider name, and that four known modes are found, so a regex that stops matching cannot pass.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests and every QML phase (CatalogChecks now 16). `omarchy-plugin-validate` passes.
+- Code review against v1.6.8 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations and no missing spec. Fixed: an empty-string reply got past the tests when the list check was removed, because only the row count was compared. The tests now also require a list, with an empty-string case. The oversized-reply comment was also reworded.
+  - Round 2 found nothing new beyond the same comment wording, which was applied as both reviewers suggested.
+  - Left as they are: the test-local resolved-path line (the existing style), the test resetting `lastRefresh` to pass the 10-second throttle, and finding modes by a source regex, which the known-modes check guards.
+- The release commit was tagged before this entry was written, so the entry follows as a docs-only commit.
+
 ## 1.6.8 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The launcher's runtime files change only in their version strings.
