@@ -22,6 +22,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Nothing the launcher doe
   - Round 2 found nothing new beyond the same comment wording, which was applied as both reviewers suggested.
   - Left as they are: the test-local resolved-path line (the existing style), the test resetting `lastRefresh` to pass the 10-second throttle, and finding modes by a source regex, which the known-modes check guards.
 - The release commit was tagged before this entry was written, so the entry follows as a docs-only commit.
+- Live test: the owner upgraded the live installation to 1.6.9 and reported that it works well.
 
 ## 1.6.8 checks — 2026-11-28
 
