@@ -1,3 +1,13 @@
+# 1.6.2 — One provider table (2026-11-28)
+
+What each menu and search lists, and what selecting a row does, is unchanged.
+
+- Font rows now carry the font they set as data (their choice), not packed into their action text. The launcher builds them in `MenuModel.js`, which now holds the one table of providers. Their description comes from that table, no longer from a rule keyed by menu ID.
+- The broker keeps each provider's list, current and set commands in one table. It still checks that a choice appears in a freshly queried list.
+- Remove the power-profiles provider. Omarchy 4.5's menu has no row that uses it and the command policy trusts none, so it could never run. Omarchy now offers power profiles in its power panel.
+- A test checks that the broker, the launcher and the command policy name the same providers. Node tests build font rows with the real code, not a copy.
+- The glossary gains Provider and Choice.
+
 # 1.6.1 — One listing module (2026-11-27)
 
 What each menu and search lists is unchanged, except for one fix.

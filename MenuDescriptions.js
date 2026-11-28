@@ -318,10 +318,6 @@ function describe(entry) {
     var id = String(entry.id || "");
     var label = String(entry.label || id);
     if (descriptions[id]) return descriptions[id];
-    if (entry.providerMenu === "appearance.font" || entry.providerMenu === "style.font")
-        return "Use " + label.replace(/^✓\s*/, "") + " as the desktop font";
-    if (entry.providerMenu && entry.providerMenu.indexOf("power") >= 0)
-        return "Switch to the " + label + " power profile";
     if (id.indexOf("style.bar.position.") === 0)
         return "Move the menu bar to the " + label.toLowerCase() + " edge of the screen";
     var defaults = id.match(/^setup\.default\.(agent|browser|terminal|editor)\./);

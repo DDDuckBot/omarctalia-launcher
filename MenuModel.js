@@ -219,6 +219,48 @@ function swapProviderRows(items, itemOrder, menuId, rows) {
   return { items: nextItems, itemOrder: nextOrder }
 }
 
+// Providers: reviewed broker listings that fill a menu with Menu rows. The
+// broker holds each one's list, current and set commands; tests keep these
+// names equal to the broker's and to the providers CommandPolicy.json trusts.
+// `apps` is filled by the launcher itself and is not listed here.
+var providers = {
+  "fonts": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop font" }}
+}
+
+// The Menu rows a Provider's broker output fills `menuId` with: one
+// `label\tvalue\tcurrent` line per Choice. Each row carries its Choice as
+// data; selecting it asks the broker to set that value.
+function providerRows(output, menuId, providerKey) {
+  var spec = providers[providerKey]
+  if (!spec) return []
+  var lines = String(output || "").split("\n")
+  var rows = []
+  var takenIds = ({})
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim()
+    if (!line) continue
+    var parts = line.split("\t")
+    var label = parts[0] || ""
+    var value = parts[1] || parts[0] || ""
+    var current = parts[2] || ""
+    if (!label) continue
+    // Distinct values can slugify alike — Fira Code and Fira-Code both give
+    // fira-code — and a repeated id is dropped, which would silently lose a
+    // row from the list. Nudge it until it is the row's own.
+    var rowId = menuId + "." + slugify(value)
+    while (takenIds[rowId]) rowId += "-"
+    takenIds[rowId] = true
+    rows.push({
+      id: rowId, parent: menuId, kind: "action",
+      icon: (value === current) ? "✓" : (spec.icon || ""),
+      label: label, title: "", target: "", description: spec.describe(label),
+      action: "", choice: {provider: providerKey, value: value},
+      provider: "", aliases: [], when: "", checked: "", order: 0
+    })
+  }
+  return rows
+}
+
 function item(items, id) {
   return items && items[id] ? items[id] : null
 }
@@ -455,6 +497,8 @@ if (typeof module !== "undefined") {
     mergeMenuSources: mergeMenuSources,
     mergeAppRows: mergeAppRows,
     swapProviderRows: swapProviderRows,
+    providers: providers,
+    providerRows: providerRows,
     item: item,
     resolveRoute: resolveRoute,
     slugify: slugify,

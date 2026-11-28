@@ -66,9 +66,7 @@ function requestFor(result, destination) {
   if (result.kind === "vm") return {type: "vm-open", uri: result.uri, uuid: result.uuid}
   if (result.kind === "url") return {type: "broker", mode: "url", value: result.url}
   if (result.kind === "app") return {type: "broker", mode: "app", value: result.appId}
-  // Provider rows carry their choice as "<provider>:<value>" (see MenuCatalog.qml).
-  var provider = /^(fonts|power-profiles):/.exec(result.action || "")
-  if (provider) return {type: "broker", mode: provider[1], value: result.action.substring(provider[1].length + 1)}
+  if (result.choice) return {type: "broker", mode: result.choice.provider, value: result.choice.value}
   return {type: "broker", mode: "action", value: result.id}
 }
 
@@ -99,7 +97,7 @@ function build(input, helpers) {
     var disabled = isDisabled(row, answers.disabled)
     destinations[row.id] = destination.id
     results.push({id: row.id, name: model.labelFor(row, answers.checked, disabled), kind: row.kind, disabled: disabled,
-                  target: row.target, appId: row.appId || "", action: row.action,
+                  target: row.target, appId: row.appId || "", action: row.action, choice: row.choice,
                   icon: row.appIcon || "", glyph: row.icon || "", iconFont: row.iconFont || "",
                   comment: query ? [path, description].filter(function(v) { return v }).join(" · ") : description,
                   order: row.order || 0})

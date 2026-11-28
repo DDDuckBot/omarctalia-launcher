@@ -177,6 +177,12 @@ script="const c=require(process.argv[1]); console.log(JSON.stringify(c.CONDITION
 launcher_tags=json.loads(subprocess.run(['node','-e',script,str(root/'PolicyCheck.js')],capture_output=True,text=True,check=True).stdout)
 assert [list(pair) for pair in b.CONDITION_TAGS]==launcher_tags, (b.CONDITION_TAGS, launcher_tags)
 print('PASS: the broker and the launcher share condition answer tags')
+# One set of Providers: the broker's, the launcher's, and those the Command policy trusts (apps is the launcher's own).
+script="console.log(JSON.stringify(Object.keys(require(process.argv[1]).providers)))"
+launcher_providers=set(json.loads(subprocess.run(['node','-e',script,str(root/'MenuModel.js')],capture_output=True,text=True,check=True).stdout))
+trusted={e['provider'] for e in json.loads((root/'CommandPolicy.json').read_text()).values() if e['provider']}-{'apps'}
+assert set(b.PROVIDERS)==launcher_providers==trusted, (set(b.PROVIDERS), launcher_providers, trusted)
+print('PASS: the broker, the launcher and the Command policy name the same Providers')
 # The broker refuses a Disabled row's action itself, not only the launcher.
 row={'actionText':'run x','argv':['/usr/bin/true'],'when':None,'checked':None,'disabled':{'type':'exit','argv':['/usr/bin/a']}}
 for code,refused in [(0,True),(1,False)]:

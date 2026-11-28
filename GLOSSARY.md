@@ -36,6 +36,14 @@ _Avoid_: guard script, probe
 The single cause the **Policy check** gives for a **Blocked row**, such as a changed command or no **Command policy** entry.
 _Avoid_: error, mismatch
 
+**Provider**:
+A reviewed broker listing that fills a menu with **Menu rows**, paired with a reviewed command that sets the value chosen. The installed-apps menu is filled by the launcher itself and is not one.
+_Avoid_: enumerator, dynamic source
+
+**Choice**:
+The value a **Menu row** filled by a **Provider** sets when selected. It travels as data on the row, never inside its command.
+_Avoid_: option, provider value
+
 **Listing**:
 The ordered **Results** shown for the current menu and search: the **Menu rows** shown there, plus any matching apps, virtual machines, web address or calculation.
 _Avoid_: result list, display rows

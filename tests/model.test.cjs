@@ -52,9 +52,14 @@ test('dynamic rows replace stale entries without duplicating IDs',()=>{
  assert.equal(next.items['apps.x'],undefined); assert.ok(next.items['apps.y']); assert.ok(once.items['apps.x']);
 });
 
-test('font and bar position rows describe themselves under Appearance',()=>{
- const scope=vm.createContext({}); vm.runInContext(fs.readFileSync(require.resolve('../MenuDescriptions.js'),'utf8'),scope);
- assert.equal(scope.describe({id:'appearance.font.fira-code',label:'Fira Code',providerMenu:'appearance.font'}),'Use Fira Code as the desktop font');
+test('a Provider fills its menu with rows that carry their Choice as data',()=>{
+ const rows=m.providerRows('Fira Code\tFira Code\tFira-Code\nFira-Code\tFira-Code\tFira-Code\n\n','style.font','fonts');
+ assert.deepEqual(rows.map(r=>r.id),['style.font.fira-code','style.font.fira-code-']);
+ assert.deepEqual(rows.map(r=>r.icon),[m.providers.fonts.icon,'✓']);
+ assert.deepEqual(rows[1].choice,{provider:'fonts',value:'Fira-Code'});
+ assert.equal(rows[1].action,'');
+ assert.equal(rows[0].description,'Use Fira Code as the desktop font');
+ assert.deepEqual(m.providerRows('A\tA\tA','x','power-profiles'),[]);
 });
 
 test('the version shown in the launcher matches manifest.json',()=>{

@@ -24,11 +24,8 @@ function recordedState() {
   const app = (id, name) => ({id: 'apps.' + id, parent: 'apps', kind: 'app', icon: '', appIcon: '', appId: id, label: name, title: '',
                               target: '', description: '', action: '', provider: '', aliases: [], when: '', checked: '', order: 0});
   state = m.mergeAppRows(state.items, state.itemOrder, [app('chromium', 'Chromium'), app('kitty', 'Kitty')]);
-  const font = (value, current) => ({id: 'appearance.font.' + m.slugify(value), parent: 'appearance.font', kind: 'action',
-    icon: value === current ? '✓' : '', label: value, title: '', target: '', description: '', action: 'fonts:' + value,
-    provider: '', aliases: [], when: '', checked: '', order: 0});
   state = m.swapProviderRows(state.items, state.itemOrder, 'appearance.font',
-                             [font('Fira Code', 'JetBrains Mono'), font('JetBrains Mono', 'JetBrains Mono')]);
+    m.providerRows('Fira Code\tFira Code\tJetBrains Mono\nJetBrains Mono\tJetBrains Mono\tJetBrains Mono', 'appearance.font', 'fonts'));
   const answers = {when: {}, checked: {}, disabled: {}};
   for (const id of state.itemOrder) {
     const row = state.items[id];
@@ -123,10 +120,8 @@ test('a link\'s enter Request names the final menu, not the next link', () => {
 test('each Result asks for exactly one typed Request, and Disabled rows ask for nothing', () => {
   assert.equal(listing.requestFor({kind: 'action', id: 'x', disabled: true}), null);
   assert.equal(listing.requestFor({kind: 'calculator-error'}), null);
-  assert.deepEqual(listing.requestFor({kind: 'action', id: 'appearance.font.x', action: 'fonts:Fira Code'}),
+  assert.deepEqual(listing.requestFor({kind: 'action', id: 'appearance.font.x', action: '', choice: {provider: 'fonts', value: 'Fira Code'}}),
                    {type: 'broker', mode: 'fonts', value: 'Fira Code'});
-  assert.deepEqual(listing.requestFor({kind: 'action', id: 'power.x', action: 'power-profiles:balanced'}),
-                   {type: 'broker', mode: 'power-profiles', value: 'balanced'});
   assert.deepEqual(listing.requestFor({kind: 'action', id: 'system.reboot', action: 'omarchy-system reboot'}),
                    {type: 'broker', mode: 'action', value: 'system.reboot'});
   assert.deepEqual(listing.requestFor({kind: 'menu', id: 'learn'}, 'learn'), {type: 'enter', menu: 'learn'});

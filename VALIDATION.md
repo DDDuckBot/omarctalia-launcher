@@ -1,5 +1,18 @@
 # Product validation
 
+## 1.6.2 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Behaviour preserved: the listing snapshot test now builds its two font rows with the real `MenuModel.providerRows` instead of a hand-made copy, and every listing still matches. Only the font rows' `action` changed in the snapshot (to empty); every recorded request is unchanged, which a script checked when the snapshot was edited.
+- Power profiles: Omarchy 4.5.0-3's default menu (byte-identical to the test fixture) has no row using the `power-profiles` provider, and `CommandPolicy.json` trusted none, so the removed code could not run. Omarchy's power panel sets power profiles itself.
+- `tests/security_test.py` checks that the broker, `MenuModel.js` and the providers trusted by `CommandPolicy.json` (other than `apps`) name the same providers. Existing broker tests still cover font choices: a listed value only, no option prefix, no shell interpretation.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 33 Node tests, CatalogChecks (10) and UiChecks (15). `omarchy-plugin-validate` passes.
+- Code review against v1.6.1, standards and spec:
+  - Round 1 found no defects or hard violations. A guard in `mergeProviderRows` that looked redundant is needed (without it an unknown provider would empty its menu), so it gained a comment. `UPSTREAM.md` now records the new local `MenuModel.js` change.
+  - Round 2 found nothing new. Remaining judgement calls, left as they are: provider names live in three places (kept equal by the test above), the pre-existing `slugify` pass-through in `MenuCatalog.qml`, and the font description now living with its provider rather than in `MenuDescriptions.js`.
+- Not run: a live test in the running shell.
+
 ## 1.6.1 checks — 2026-11-27
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

@@ -209,10 +209,13 @@ def evaluate(spec, results=None):
     if kind=='output-contains': return spec['value'] in command_output(result)
     return result.returncode==0
 
+# Each Provider's reviewed commands: list its Choices, read the current one, and
+# set one (the Choice is appended). Names must match MenuModel.js `providers`.
+PROVIDERS={'fonts':{'list':['/usr/bin/omarchy-font-list'],'current':['/usr/bin/omarchy-font-current'],'set':['/usr/bin/omarchy-font-set']}}
+
 def provider(name):
-    commands={'fonts':(['/usr/bin/omarchy-font-list'],['/usr/bin/omarchy-font-current']), 'power-profiles':(['/usr/bin/omarchy-powerprofiles-list'],['/usr/bin/powerprofilesctl','get'])}
-    listing,current=commands[name]
-    rows=run(listing); selected=run(current)
+    spec=PROVIDERS[name]
+    rows=run(spec['list']); selected=run(spec['current'])
     if rows.returncode or selected.returncode: raise ValueError('Provider failed')
     return rows.stdout.splitlines(), selected.stdout.strip()
 
@@ -238,10 +241,10 @@ def action(mode, value):
     if mode=='app':
         if not value or value.startswith('-') or '/' in value or any(ord(c)<32 for c in value): raise ValueError('Invalid desktop ID')
         return ['/usr/bin/uwsm-app','--','/usr/bin/gtk-launch',value+'.desktop']
-    if mode in ('fonts','power-profiles'):
+    if mode in PROVIDERS:
         rows,_=provider(mode)
         if value not in rows or value.startswith('-') or any(ord(c)<32 for c in value): raise ValueError('Invalid provider choice')
-        return ['/usr/bin/omarchy-font-set',value] if mode=='fonts' else ['/usr/bin/omarchy-powerprofiles-set','autodetect',value]
+        return PROVIDERS[mode]['set']+[value]
     raise ValueError('Unknown operation')
 
 MENU_BYTES = 128 * 1024

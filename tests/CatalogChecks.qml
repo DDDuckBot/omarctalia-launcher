@@ -97,7 +97,7 @@ Item {
             catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code\nFira-Code\tFira-Code\tFira Code", "appearance.font", "fonts")
             var rows = catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "appearance.font" })
             compare(JSON.stringify(rows), JSON.stringify(["appearance.font.fira-code", "appearance.font.fira-code-"]))
-            compare(catalog.item(rows[1]).action, "fonts:Fira-Code")
+            compare(catalog.item(rows[1]).choice.value, "Fira-Code")
         }
         function test_description_override_allowed() {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)

@@ -1,5 +1,5 @@
 {
- "about": "Listings recorded from the v1.6.0 launcher (Launcher.qml rebuild) for tests/fixtures/omarchy-menu-4.5.0-3.jsonc, with the inputs set up in tests/listing.test.cjs. Every field but request is as recorded. request was derived from each recorded result by v1.6.0's launch() logic (ported, and checked against the request first stored here), then converted to 1.6.1's Request shapes: broker operations became {type: \"broker\", mode, value}, and enter names the final menu v1.6.0's enterMenu() reached after following links on this saved menu. Requests were not captured live.",
+ "about": "Listings recorded from the v1.6.0 launcher (Launcher.qml rebuild) for tests/fixtures/omarchy-menu-4.5.0-3.jsonc, with the inputs set up in tests/listing.test.cjs. Every field but request is as recorded. request was derived from each recorded result by v1.6.0's launch() logic (ported, and checked against the request first stored here), then converted to 1.6.1's Request shapes: broker operations became {type: \"broker\", mode, value}, and enter names the final menu v1.6.0's enterMenu() reached after following links on this saved menu. Requests were not captured live. In 1.6.2 font rows carry their Choice as data, so their action became empty; every request is unchanged.",
  "scenarios": [
   {
    "menu": "root",
@@ -2116,7 +2116,7 @@
      "iconFont": "",
      "target": "",
      "appId": "",
-     "action": "fonts:Fira Code",
+     "action": "",
      "url": "",
      "uuid": "",
      "uri": "",
@@ -2138,7 +2138,7 @@
      "iconFont": "",
      "target": "",
      "appId": "",
-     "action": "fonts:JetBrains Mono",
+     "action": "",
      "url": "",
      "uuid": "",
      "uri": "",
@@ -2482,7 +2482,7 @@
      "iconFont": "",
      "target": "",
      "appId": "",
-     "action": "fonts:Fira Code",
+     "action": "",
      "url": "",
      "uuid": "",
      "uri": "",
@@ -2504,7 +2504,7 @@
      "iconFont": "",
      "target": "",
      "appId": "",
-     "action": "fonts:JetBrains Mono",
+     "action": "",
      "url": "",
      "uuid": "",
      "uri": "",

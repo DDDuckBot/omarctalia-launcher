@@ -149,12 +149,6 @@ Item {
     }
   }
 
-  // Only these typed providers may enumerate dynamic rows.
-  readonly property var providers: ({
-    "fonts": {icon: "", volatile: true, actionFor: function(value) { return "fonts:" + value }},
-    "power-profiles": {icon: "󱐋", actionFor: function(value) { return "power-profiles:" + value }}
-  })
-
   function slugify(value) {
     return MenuModel.slugify(value)
   }
@@ -397,8 +391,7 @@ Item {
       root.mergeAppRows()
       return
     }
-    var spec = root.providers[entry.provider]
-    if (!spec) {
+    if (!MenuModel.providers[entry.provider]) {
       root.setIssue("provider:" + id, "This menu provider is not supported: " + entry.provider)
       return
     }
@@ -414,44 +407,9 @@ Item {
   }
 
   function mergeProviderRows(rows, menuId, providerKey) {
-    var spec = root.providers[providerKey]
-    if (!spec) return
-    var lines = String(rows || "").split("\n")
-    var providerRows = []
-    var takenIds = ({})
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim()
-      if (!line) continue
-      var parts = line.split("\t")
-      var label = parts[0] || ""
-      var value = parts[1] || parts[0] || ""
-      var current = parts[2] || ""
-      if (!label) continue
-      // Distinct values can slugify alike — Fira Code and Fira-Code both give
-      // fira-code — and a repeated id is dropped, which would silently lose a
-      // row from the list. Nudge it until it is the row's own.
-      var rowId = menuId + "." + root.slugify(value)
-      while (takenIds[rowId]) rowId += "-"
-      takenIds[rowId] = true
-
-      providerRows.push({
-        id: rowId,
-        parent: menuId,
-        kind: "action",
-        icon: (value === current) ? "✓" : (spec.icon || ""),
-        label: label,
-        title: "",
-        target: "",
-        description: "",
-        action: spec.actionFor(value),
-        provider: "",
-        aliases: [],
-        when: "",
-        checked: "",
-        order: 0
-      })
-    }
-    var merged = MenuModel.swapProviderRows(root.items, root.itemOrder, menuId, providerRows)
+    // Not redundant: an unknown provider gives no rows, and swapping in none would wipe the menu's rows.
+    if (!MenuModel.providers[providerKey]) return
+    var merged = MenuModel.swapProviderRows(root.items, root.itemOrder, menuId, MenuModel.providerRows(rows, menuId, providerKey))
     root.items = merged.items
     root.itemOrder = merged.itemOrder
     if (root.opened) root.rebuildDisplay()
@@ -475,7 +433,7 @@ Item {
   // invalidate, or every keystroke would restart the same enumeration.
   function invalidateVolatileProvider(id) {
     var entry = root.item(id)
-    var spec = entry && entry.provider ? root.providers[entry.provider] : null
+    var spec = entry && entry.provider ? MenuModel.providers[entry.provider] : null
     if (spec && spec.volatile) root.providersLoaded[id] = false
   }
 
