@@ -8,6 +8,7 @@ runs here offline, on the reviewed policy only, never on shared menu input.
 """
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,6 @@ def check_commands(spec):
 
 
 # The tools' condition table must match the launcher's (PolicyCheck.js).
-import subprocess
 script = "const c=require(process.argv[1]); console.log(JSON.stringify(c.CONDITIONS.map(x=>[x.field,x.key])))"
 launcher = json.loads(subprocess.run(['node', '-e', script, str(ROOT / 'PolicyCheck.js')], capture_output=True, text=True, check=True).stdout)
 assert [list(pair) for pair in rules.CONDITION_FIELDS] == launcher, (rules.CONDITION_FIELDS, launcher)

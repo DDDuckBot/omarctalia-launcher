@@ -29,199 +29,141 @@
             inspect(appList.currentItem)
             compare(found, 2)
         }
-        function test_application_search_priority() {
-            // A presentation-only description makes an approved action match the app's name.
-            verify(catalog.acceptSource('{"about":{"description":"Chromium details"}}', true))
+        // What is listed is tested in tests/listing.test.cjs. Here each kind of Request is
+        // carried out end to end once: the Request on the Result, then what launch() did.
+        // Dispatch is mocked by recordDispatch, so nothing runs.
+        function brokerArgv(tail) { return ["/usr/bin/python3", "-I", catalog.broker].concat(tail) }
+        function test_request_enter_follows_links_to_the_final_menu() {
             try {
-                searchField.text = "chromium"
-                verify(results.some(function(e) { return e.kind === "app" && e.appId === "chromium" }))
-                tryVerify(function() { return results.some(function(e) { return e.kind === "action" && e.id === "about" }) }, 4000)
-                compare(results[0].kind, "app")
-                compare(results[0].appId, "chromium")
-                compare(appList.currentIndex, 0)
+                verify(catalog.acceptSource('{"shortcut":{"label":"Shortcut","target":"shortcut2"},"shortcut2":{"label":"Shortcut Two","target":"learn"}}', true))
+                var before = JSON.stringify(lastDispatch)
+                compare(JSON.stringify(results[find("Shortcut")].request), JSON.stringify({type: "enter", menu: "learn"}))
+                root.launch(find("Shortcut"))
+                compare(root.activeMenu, "learn")
+                verify(root.opened)
+                compare(JSON.stringify(lastDispatch), before)
+                root.goBack()
+                compare(root.activeMenu, "root")
             } finally { catalog.acceptSource('{}', true) }
         }
-        function test_enter_during_app_revalidation() {
+        function test_request_copy_a_calculation() {
+            searchField.text = "(12 + 8) / 5"
+            compare(appList.currentIndex, 0)
+            compare(JSON.stringify(results[0].request), JSON.stringify({type: "copy", value: "4"}))
+            var before = JSON.stringify(lastDispatch)
+            keyClick(Qt.Key_Return)
+            compare(root.opened, false)
+            compare(JSON.stringify(lastDispatch), before)
+            calculatorClipboard.text = ""
+            calculatorClipboard.paste()
+            compare(calculatorClipboard.text, "4")
+        }
+        function test_request_broker_action() {
+            searchField.text = "reboot"
+            var reboot = results.findIndex(function(e) { return e.id === "system.reboot" })
+            verify(reboot >= 0)
+            compare(JSON.stringify(results[reboot].request), JSON.stringify({type: "broker", mode: "action", value: "system.reboot"}))
+            root.launch(reboot)
+            verify(!root.opened)
+            compare(JSON.stringify(lastDispatch), JSON.stringify(brokerArgv(["action", "system.reboot"])))
+        }
+        function test_request_broker_app_during_app_revalidation() {
             searchField.text = "Availability Revalidation Fixture"
             tryVerify(function() { return results.length && results[0].kind === "app" }, 4000)
             var expected = results[0].appId
             appList.currentIndex = 0
             catalog.mergeAppRows()
             verify(catalog.appsPending)
-            compare(results[0].appId, expected)
+            compare(JSON.stringify(results[0].request), JSON.stringify({type: "broker", mode: "app", value: expected}))
             keyClick(Qt.Key_Return)
-            compare(lastDispatch[3], "app")
-            compare(lastDispatch[4], expected)
             verify(!root.opened)
+            compare(JSON.stringify(lastDispatch), JSON.stringify(brokerArgv(["app", expected])))
         }
-        function test_calculator() {
-            searchField.text = "(12 + 8) / 5"
-            compare(results[0].kind, "calculator")
-            compare(results[0].name, "4")
-            compare(appList.currentIndex, 0)
-            var beforeDispatch = JSON.stringify(lastDispatch)
-            keyClick(Qt.Key_Return)
-            compare(root.opened, false)
-            compare(JSON.stringify(lastDispatch), beforeDispatch)
-            calculatorClipboard.text = ""
-            calculatorClipboard.paste()
-            compare(calculatorClipboard.text, "4")
-            openReady()
-            searchField.text = "1 / 0"
-            compare(results[0].kind, "calculator-error")
+        function test_request_broker_url() {
+            var url = "https://example.com/path?a=1&b=2#part"
+            searchField.text = url
+            compare(JSON.stringify(results[0].request), JSON.stringify({type: "broker", mode: "url", value: url}))
             root.launch(0)
-            verify(root.opened)
-            searchField.text = "chromium"
-            verify(!results.some(function(e) { return e.kind === "calculator" || e.kind === "calculator-error" }))
+            verify(!root.opened)
+            compare(JSON.stringify(lastDispatch), JSON.stringify(brokerArgv(["url", url])))
         }
-        function test_vm_search_and_dispatch() {
+        function test_request_broker_provider_choice() {
+            catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code", "appearance.font", "fonts")
+            searchField.text = "fira code"
+            var font = results.findIndex(function(e) { return e.id === "appearance.font.fira-code" })
+            verify(font >= 0)
+            compare(JSON.stringify(results[font].request), JSON.stringify({type: "broker", mode: "fonts", value: "Fira Code"}))
+            root.launch(font)
+            verify(!root.opened)
+            compare(JSON.stringify(lastDispatch), JSON.stringify(brokerArgv(["fonts", "Fira Code"])))
+        }
+        function test_request_vm_open() {
             var id = "12345678-1234-1234-1234-123456789abc"
             virtualMachines.rows = [{id:"vm:test:"+id,kind:"vm",name:"Test Guest",uuid:id,uri:"qemu:///system",state:"Stopped"}]
             try {
+                virtualMachines.lastRefresh = 1
                 searchField.text = "test guest"
-                compare(results[0].kind, "vm")
-                verify(results[0].comment.indexOf("Start and open console") >= 0)
+                compare(JSON.stringify(results[0].request), JSON.stringify({type: "vm-open", uri: "qemu:///system", uuid: id}))
                 root.launch(0)
-                compare(root.opened, false)
-                compare(lastDispatch[0], "/usr/bin/timeout")
-                compare(lastDispatch[6], "vm-open")
-                compare(lastDispatch[7], "qemu:///system")
-                compare(lastDispatch[8], id)
-                openReady()
-                searchField.text = "vm test"
-                compare(results[0].kind, "vm")
-                openReady()
-                root.enterMenu("learn")
-                searchField.text = "test guest"
-                verify(!results.some(function(e) { return e.kind === "vm" }))
+                verify(!root.opened)
+                compare(virtualMachines.lastRefresh, 0)
+                compare(JSON.stringify(lastDispatch), JSON.stringify(["/usr/bin/timeout", "--kill-after=1s", "20s", "/usr/bin/python3", "-I", catalog.broker, "vm-open", "qemu:///system", id]))
             } finally { virtualMachines.rows = [] }
         }
-        function test_url_search() {
-            searchField.text = "https://example.com/path?a=1&b=2#part"
-            compare(results[0].kind, "url")
-            root.launch(0)
-            compare(root.opened, false)
-            compare(lastDispatch[3], "url")
-            compare(lastDispatch[4], "https://example.com/path?a=1&b=2#part")
-            openReady()
-            searchField.text = "www.example.com"
-            compare(results[0].url, "https://www.example.com")
-            searchField.text = "file:///etc/passwd"
-            verify(!results.some(function(e) { return e.kind === "url" }))
+        function test_disabled_row_does_nothing_when_selected() {
+            // Omarchy 4.5's Install rows dim themselves once their software is present.
+            tryVerify(function() { return catalog.item("install.browser.chrome") !== null }, 4000)
+            catalog.disabledResults = {"install.browser.chrome": true}
+            try {
+                searchField.text = "chrome"
+                var index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
+                verify(index >= 0)
+                compare(results[index].request, null)
+                appList.currentIndex = index
+                wait(20)
+                compare(appList.currentItem.opacity, 0.45)
+                var before = JSON.stringify(lastDispatch)
+                keyClick(Qt.Key_Return)
+                verify(root.opened)
+                compare(JSON.stringify(lastDispatch), before)
+            } finally { catalog.disabledResults = ({}) }
         }
-        function test_menu() {
-
-            openReady()
-            check(find("Apps") >= 0 && find("Learn") >= 0 && find("Trigger") >= 0 && find("Appearance") >= 0 && find("Setup") >= 0, "Root categories")
-            console.log("TEST root categories:", results.map(function(e) { return e.name }).join(", "))
+        function test_navigation_history() {
             root.launch(find("Apps"))
-            check(root.opened && root.activeMenu === "apps" && results.length > 0, "Apps drilldown")
-            var app = results[0]
-            check(app.kind === "app", "Application row type")
+            compare(root.activeMenu, "apps")
+            verify(results.length > 0)
             root.moveSelection(99999)
-            check(appList.currentIndex === results.length - 1, "Navigation bottom")
+            compare(appList.currentIndex, results.length - 1)
             root.moveSelection(-99999)
-            check(appList.currentIndex === 0, "Navigation top")
+            compare(appList.currentIndex, 0)
             root.goBack()
-            check(root.activeMenu === "root" && results[appList.currentIndex].name === "Apps", "Back restores selection")
-            searchField.text = app.name.toUpperCase()
-            check(results.some(function(e) { return e.appId === app.appId && e.comment.indexOf("Apps") >= 0 }), "Global app search and breadcrumb")
-            root.launch(results.findIndex(function(e) { return e.appId === app.appId }))
-            check(!root.opened && lastDispatch[0] === "/usr/bin/python3" && lastDispatch[3] === "app" && lastDispatch[4] === app.appId, "App launch dispatch")
-            openReady()
+            compare(root.activeMenu, "root")
+            compare(results[appList.currentIndex].name, "Apps")
+            root.enterMenu("learn")
             searchField.text = "screenshot"
-            var screenshot = results.findIndex(function(e) { return e.id === "trigger.capture.screenshot" })
-            check(screenshot >= 0 && results[screenshot].comment.indexOf("Trigger › Capture") >= 0, "Nested action search")
-            root.launch(screenshot)
-            check(!root.opened && lastDispatch[3] === "action" && lastDispatch[4] === results[screenshot].id, "Action dispatch mocked")
-            openReady()
-            root.launch(find("Learn"))
-            searchField.text = "screenshot"
-            check(results.length === 0 && appList.currentIndex === -1, "Submenu search scope")
+            compare(results.length, 0)
+            compare(appList.currentIndex, -1)
             root.launch(-1)
-            check(root.opened, "No match Enter ignored")
+            verify(root.opened)
             root.goBack()
             searchField.text = "capture"
             root.launch(results.findIndex(function(e) { return e.id === "trigger.capture" }))
-            check(root.activeMenu === "trigger.capture", "Enter category from search")
+            compare(root.activeMenu, "trigger.capture")
             root.goBack()
-            check(searchField.text === "capture" && root.activeMenu === "root", "Search history restored")
-            catalog.whenResults = {"setup.security.fingerprint": true}
-            searchField.text = "fingerprint"
-            check(results.some(function(e) { return e.id === "setup.security.fingerprint" }), "Passing guard shows action")
-            catalog.whenResults = {"setup.security.fingerprint": false}
-            searchField.text = "fingerprint "
-            check(!results.some(function(e) { return e.id === "setup.security.fingerprint" }), "Guard hides action")
-            searchField.text = "reboot"
-            var reboot = results.findIndex(function(e) { return e.id === "system.reboot" })
-            check(reboot >= 0, "Reviewed Omarchy 4.5 session action visible")
-            root.launch(reboot)
-            check(!root.opened && lastDispatch[3] === "action" && lastDispatch[4] === "system.reboot", "Session action dispatches by ID")
-            openReady()
-            catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code\nFira-Code\tFira-Code\tFira Code", "appearance.font", "fonts")
-            check(catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "appearance.font" }).length === 2, "Provider collision preserves both fonts")
+            compare(searchField.text, "capture")
+            compare(root.activeMenu, "root")
             root.close()
             openReady()
-            check(root.activeMenu === "root" && searchField.text === "", "Reopen reset")
-            console.log("PASS category navigation, app/action search, scoped search, breadcrumbs, history, guard filtering, provider merge, safe dispatch and reset")
-            var covered = 0
-            for (var id of catalog.itemOrder) {
-                var entry = catalog.item(id)
-                if (id === "root" || entry.kind === "app") continue
-                var description = MenuDescriptions.describe(entry)
-                check(description && description !== "Run " + entry.label && description !== "Browse " + entry.label + " options", "Missing description: " + id)
-                covered++
-            }
-            check(MenuDescriptions.describe({id: "style.theme", description: "My own description"}) === "My own description", "User description takes priority")
-            check(MenuDescriptions.describe({id: "apps.example", kind: "app", description: "Original app description"}) === "Original app description", "App description preserved")
-            searchField.text = "community help"
-            check(results.some(function(e) { return e.id === "learn" }), "Search description words")
-            openReady()
-            check(results.find(function(e) { return e.id === "appearance" }).comment === MenuDescriptions.describe(catalog.item("appearance")), "Category subtitle shown")
-            console.log("PASS descriptions for", covered, "menu/provider entries, source precedence and description search")
+            compare(root.activeMenu, "root")
+            compare(searchField.text, "")
         }
         function test_version_in_header() {
             verify(root.version.length > 0)
-            compare(headerText.text.indexOf("Omarctalia Launcher " + root.version), 0)
+            compare(headerText.text, "Omarctalia Launcher " + root.version + "  ·  NORMAL")
         }
-        function test_disabled_rows() {
-            // Omarchy 4.5's Install rows dim themselves once their software is present.
-            tryVerify(function() { return catalog.item("install.browser.chrome") !== null }, 4000)
-            var row = catalog.item("install.browser.chrome")
-            verify(!row.policyBlocked)
-            verify(row.disabled.length > 0)
-            catalog.disabledResults = {"install.browser.chrome": true}
-            searchField.text = "chrome"
-            var index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
-            verify(index >= 0)
-            verify(results[index].disabled)
-            verify(results[index].name.slice(-2) === " ✓")
-            var before = JSON.stringify(lastDispatch)
-            root.launch(index)
-            verify(root.opened)
-            compare(JSON.stringify(lastDispatch), before)
-            // No answer yet counts as disabled; a false answer makes the row selectable.
-            catalog.disabledResults = ({})
-            searchField.text = "chrome "
-            verify(results.find(function(e) { return e.id === "install.browser.chrome" }).disabled)
-            catalog.disabledResults = {"install.browser.chrome": false}
-            searchField.text = "chrome"
-            index = results.findIndex(function(e) { return e.id === "install.browser.chrome" })
-            verify(!results[index].disabled)
-            root.launch(index)
-            verify(!root.opened)
-            compare(lastDispatch[3], "action")
-            compare(lastDispatch[4], "install.browser.chrome")
-            catalog.disabledResults = ({})
-        }
-        function test_link_navigation() {
-            try {
-            verify(catalog.acceptSource('{"shortcut":{"label":"Shortcut","target":"shortcut2"},"shortcut2":{"label":"Shortcut Two","target":"learn"}}', true))
-            root.launch(find("Shortcut"))
-            compare(root.activeMenu, "learn")
-            root.goBack()
-            compare(root.activeMenu, "root")
-            } finally { catalog.acceptSource('{}', true) }
+        function test_version_in_header_without_vi_mode() {
+            root.viModeEnabled = false
+            compare(headerText.text, "Omarctalia Launcher " + root.version)
         }
         function test_modes() {
             searchField.forceActiveFocus()

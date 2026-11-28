@@ -228,6 +228,12 @@ def action(mode, value):
     if mode=='action':
         argv=POLICY[value]['argv']
         if not argv: raise ValueError('Unsupported action')
+        # A Disabled row cannot run, here as in the launcher: its reviewed
+        # `disabled` check holding, or failing to answer, refuses the action.
+        if POLICY[value].get('disabled') is not None:
+            try: disabled=evaluate(POLICY[value]['disabled'])
+            except Unanswered: disabled=True
+            if disabled: raise ValueError('Row is disabled')
         return [expand(a) for a in argv]
     if mode=='app':
         if not value or value.startswith('-') or '/' in value or any(ord(c)<32 for c in value): raise ValueError('Invalid desktop ID')

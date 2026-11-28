@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.6.0**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.1**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -187,7 +187,7 @@ Live Wayland focus, multiple displays, suspend/resume, and login-session behavio
 
 ## Source layout
 
-- `Launcher.qml`: UI, keyboard handling and dispatch.
+- `Launcher.qml`: window, keyboard handling, drawing, and carrying out requests.
 - `MenuCatalog.qml`: menu files, app catalog and dynamic providers.
 - `MenuModel.js`: bundled parser/model with local fixes.
 - `MenuDescriptions.js`: editable menu descriptions.
@@ -195,6 +195,7 @@ Live Wayland focus, multiple displays, suspend/resume, and login-session behavio
 - `command-broker.py`: typed guards, providers, icon enumeration and selected action dispatch.
 - `CommandPolicy.json`: the reviewed command policy, read by both QML and the broker.
 - `PolicyCheck.js`: the policy check, which judges each menu row against the command policy.
+- `Listing.js`: the listing for the current menu and search, and the request each result makes when selected.
 - `tools/compatibility-report.cjs`: lists the rows a given Omarchy menu has blocked, and why (not installed).
 - `tools/policy_rules.py` and `tools/propose_policy.py`: the reviewed translation from menu text to policy entries, and a tool that drafts condition updates for review (not installed).
 - `install.py` and `tests/`: repeatable installation, rollback and validation.

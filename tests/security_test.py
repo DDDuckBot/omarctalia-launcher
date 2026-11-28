@@ -177,3 +177,16 @@ script="const c=require(process.argv[1]); console.log(JSON.stringify(c.CONDITION
 launcher_tags=json.loads(subprocess.run(['node','-e',script,str(root/'PolicyCheck.js')],capture_output=True,text=True,check=True).stdout)
 assert [list(pair) for pair in b.CONDITION_TAGS]==launcher_tags, (b.CONDITION_TAGS, launcher_tags)
 print('PASS: the broker and the launcher share condition answer tags')
+# The broker refuses a Disabled row's action itself, not only the launcher.
+row={'actionText':'run x','argv':['/usr/bin/true'],'when':None,'checked':None,'disabled':{'type':'exit','argv':['/usr/bin/a']}}
+for code,refused in [(0,True),(1,False)]:
+ with patch.object(b,'POLICY',{'x':row}), patch.object(b,'run',side_effect=lambda argv,**k: subprocess.CompletedProcess(argv,code,'','')):
+  try: argv=b.action('action','x')
+  except ValueError as error: assert refused and 'disabled' in str(error)
+  else: assert not refused and argv==['/usr/bin/true']
+with patch.object(b,'POLICY',{'x':row}), patch.object(b,'run',side_effect=subprocess.TimeoutExpired(['a'],8)):
+ try: b.action('action','x')
+ except ValueError: pass
+ else: raise AssertionError('An unanswered disabled check let the action run')
+with patch.object(b,'POLICY',{'x':dict(row,disabled=None)}): assert b.action('action','x')==['/usr/bin/true']
+print('PASS: the broker refuses actions of disabled rows, including when the check cannot answer')

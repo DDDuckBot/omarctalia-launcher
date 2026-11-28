@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "MenuModel.js" as MenuModel
 import "PolicyCheck.js" as PolicyCheck
+import "Listing.js" as Listing
 
 Item {
   id: root
@@ -528,18 +529,19 @@ Item {
     return MenuModel.childCount(root.items, root.itemOrder, id)
   }
 
-  // Guarded items are hidden when their `when:` evaluates false. Static
-  // submenus are also hidden when none of their descendants are visible;
-  // provider-backed menus stay visible because their rows load on demand.
+  // Whether a menu row is shown, by the listing's rule (Listing.isShown): its
+  // `when:` holds, a static submenu has something to show (provider menus load
+  // on demand), no menu above it is blocked or hidden, and a link leads to a
+  // menu that is shown. The launcher's Listing applies the same rule.
   function isVisible(entry) {
-    return !entry.policyBlocked && MenuModel.isVisible(root.items, root.itemOrder, root.whenResults, entry)
+    return Listing.isShown({model: MenuModel, items: root.items, itemOrder: root.itemOrder, when: root.whenResults}, entry)
   }
 
   // A disabled row stays listed but dimmed and cannot be selected, as in
   // Omarchy's menu: its `disabled:` condition holds (for example, the software
   // is installed). A row whose condition has no answer yet counts as disabled.
   function isDisabled(entry) {
-    return Boolean(entry && entry.disabled && root.disabledResults[entry.id] !== false)
+    return Listing.isDisabled(entry, root.disabledResults)
   }
 
   // Label with the ✓ marker baked in when `checked:` evaluated truthy, or the
@@ -674,8 +676,9 @@ Item {
     // belongs to the run in flight, so a second evaluation cannot overwrite
     // the first: it would throw away the lines already read and never start.
     // The surviving tail then lands as the whole answer, and every id lost
-    // with it goes back to showing, since a `when:` only hides on an explicit
-    // false. Wait for the run in flight and evaluate once it lands instead.
+    // with it loses its answer: its row hides, its checkmark goes, and a
+    // disabled row stays disabled. Wait for the run in flight and evaluate
+    // once it lands instead.
     if (guardProc.running) {
       root.guardsPending = true
       return

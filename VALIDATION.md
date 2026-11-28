@@ -1,5 +1,31 @@
 # Product validation
 
+## 1.6.1 checks — 2026-11-27
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Behaviour preserved:
+  - Before the change, `tests/record_listings.py` (an offscreen probe of the real `Launcher.qml`) recorded 29 listings from the 1.6.0 launcher, 272 results in all.
+  - Run again on the final 1.6.1 code, it produced byte-identical output.
+  - `tests/listing.test.cjs` rebuilds the same inputs in Node and matches those listings.
+  - Their requests were derived from 1.6.0's `launch()` and `enterMenu()` logic (ported) and converted to 1.6.1's request shapes.
+  - In review, an independent port of 1.6.0's listing and dispatch ran 19,500 cases across every menu, 26 searches, five sets of answers and several VM states. None differed except the link fix.
+- Link fix:
+  - Tests cover a link to a blocked menu, to a submenu of a blocked menu, and to a submenu of a menu hidden by `when`.
+  - The fix was incomplete when first reviewed: it missed links to submenus. With the destination check removed, the submenu tests fail.
+  - `enter` requests name the final menu, also for chains of links.
+- What is listed (search priority, scope, `when`, VMs, URLs, the calculator, disabled rows, descriptions) is now tested in Node. The UI tests check one end-to-end dispatch per request kind, comparing the whole argument list, and that selecting a disabled row does nothing.
+- The broker refuses actions for disabled rows. It does so when the row's `disabled` check holds and when it can't be answered, including after a timeout (`tests/security_test.py`).
+- The catalog's test of check answers runs against a fake broker with fixed answers, junk lines and an unanswered row. It fails if one condition's answers are dropped. Another test checks that every condition in `PolicyCheck.CONDITIONS` has a matching `<field>Results` property.
+- The installer's and the test runner's file lists must match. That test fails when `Listing.js` is left out of either.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 33 Node tests, CatalogChecks (10) and UiChecks (15). `omarchy-plugin-validate` passes.
+- Code review rounds:
+  - Round 1 found the incomplete link fix and seven judgement calls. The owner chose to fix them all, plus five items deferred from earlier releases.
+  - Round 2 found no defects. An independent v1.6.0 rebuild compared what 30,450 selections do and found no difference. Its three small judgement calls in `Listing.js` were fixed.
+  - Round 3 found no defects. An old-against-new comparison of `Listing.js` over 1,660 cases found no difference.
+  - Deferred to the next release: the test helpers `menuOf` and `loopMenu` in `tests/listing.test.cjs` still use the old name for the catalog value, and the comment in `MenuCatalog.qml` above `isVisible` writes "menu row" rather than the glossary's "Menu row".
+- Live check: the owner installed the release candidate and ran `omarchy-restart-shell`. The header showed "Omarctalia Launcher 1.6.1", and the shell log showed 113 blocked menu rows. All the checks passed: browsing the main menus, searching for chrome, kitty, reboot and 1+2 (copied), reapplying a font, launching an app, disabled Install rows, and Back with its restored selection.
+
 ## 1.6.0 checks — 2026-11-27
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

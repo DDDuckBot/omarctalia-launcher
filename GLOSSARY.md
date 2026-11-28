@@ -36,6 +36,18 @@ _Avoid_: guard script, probe
 The single cause the **Policy check** gives for a **Blocked row**, such as a changed command or no **Command policy** entry.
 _Avoid_: error, mismatch
 
+**Listing**:
+The ordered **Results** shown for the current menu and search: the **Menu rows** shown there, plus any matching apps, virtual machines, web address or calculation.
+_Avoid_: result list, display rows
+
+**Result**:
+One entry in a **Listing**. It is a **Menu row**, an installed app, a virtual machine, a web address or a calculation.
+_Avoid_: item, entry, hit
+
+**Request**:
+What selecting a **Result** asks for: entering a menu, copying a calculation, or a typed operation the broker checks and runs. A **Disabled row** has none.
+_Avoid_: action string, dispatch, command
+
 **Compatibility report**:
 A list of every **Blocked row** in a given Omarchy menu with its **Block reason**, made offline for a person to review.
 _Avoid_: drift report, audit

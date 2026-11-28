@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','PolicyCheck.js','manifest.json']
+RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','manifest.json']
 
 def replace_once(source, anchor, replacement):
     assert source.count(anchor) == 1, 'Fixture anchor must match exactly once: ' + repr(anchor)
@@ -19,6 +19,17 @@ def replace_once(source, anchor, replacement):
 def replace_present(source, anchor, replacement):
     assert anchor in source, 'Fixture anchor did not match: ' + repr(anchor)
     return source.replace(anchor, replacement)
+
+
+# The `guards` answers CatalogChecks.qml expects, one `<id>:<tag>:<0|1>` line each, as
+# command-broker.py prints them. Ids may hold colons; an unknown tag and a line that is
+# no answer are ignored; the id "unanswered" has no line at all.
+FAKE_GUARDS = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:1', 'not-an-answer']
+FAKE_BROKER = f'''import sys
+# A fake command-broker.py for CatalogChecks.qml: fixed guard answers, and nothing else runs.
+if sys.argv[1:] == ['guards']: print({chr(10).join(FAKE_GUARDS)!r})
+else: sys.exit(2)
+'''
 
 
 def qml_result(output):
@@ -49,6 +60,7 @@ def main():
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/policy_test.py')],check=True)
     subprocess.run(['node',str(ROOT/'tests/model.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/policy.test.cjs')],check=True)
+    subprocess.run(['node',str(ROOT/'tests/listing.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/calculator.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/url.test.cjs')],check=True)
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/vm_test.py')],check=True)
@@ -68,9 +80,19 @@ function test_expected_failure() { verify(false, "Intentional runner self-test")
 function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.stringify({failed:qtest_results.failCount,passed:qtest_results.passCount})); Qt.quit() }
 } }''')
         execute_qml(temp/'Sentinel.qml',env,True)
-        for name in ['CatalogChecks.qml','IconChecks.qml']:
-            (temp/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
-            execute_qml(temp/name,env)
+        name='IconChecks.qml'
+        (temp/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
+        execute_qml(temp/name,env)
+        # The catalog's guard answers come from a fake broker, so they do not depend on this machine.
+        faked=temp/'fake-broker'; faked.mkdir()
+        for name in RUNTIME:
+            if name!='command-broker.py': shutil.copy2(ROOT/name,faked/name)
+        (faked/'command-broker.py').write_text(FAKE_BROKER)
+        (faked/'Commons').symlink_to('/usr/share/omarchy/shell/Commons',target_is_directory=True)
+        name='CatalogChecks.qml'
+        source=replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin')
+        (faked/name).write_text(replace_once(source, 'import "../PolicyCheck.js"', 'import "PolicyCheck.js"'))
+        execute_qml(faked/name,env)
         # Without its command policy the catalog must hide every row with commands.
         unpoliced=temp/'no-policy'; unpoliced.mkdir()
         for name in RUNTIME:

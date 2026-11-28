@@ -7,6 +7,8 @@ import Quickshell
 import "MenuDescriptions.js" as MenuDescriptions
 import "Calculator.js" as Calculator
 import "UrlSearch.js" as UrlSearch
+import "MenuModel.js" as MenuModel
+import "Listing.js" as Listing
 import qs.Commons
 // Qt 6.12 adds its own QtQuick Color type, so theme colours use the qualified name.
 import qs.Commons as Commons
@@ -18,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.6.0"
+    readonly property string version: "1.6.1"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -101,6 +103,10 @@ Item {
 
     VirtualMachines { id: virtualMachines; onChanged: root.rebuild(false) }
 
+    // The helpers Listing.js needs, passed in so it also runs in Node tests.
+    readonly property var listingHelpers: ({model: MenuModel, describe: MenuDescriptions.describe,
+                                            calculate: Calculator.calculate, normalizeUrl: UrlSearch.normalize})
+
     function rebuild(resetSelection) {
         if (catalog.rowsLoaded && activeMenu !== "root" && !catalog.item(activeMenu)) {
             activeMenu = "root"
@@ -108,76 +114,20 @@ Item {
         }
         var previous = results[appList.currentIndex]
         var selectedId = previous ? previous.id : ""
-        var query = searchField.text.toLowerCase().trim()
-        var terms = query.split(/\s+/)
-        var next = []
-        for (var i = 0; i < catalog.itemOrder.length; i++) {
-            var entry = catalog.item(catalog.itemOrder[i])
-            if (!entry || entry.id === "root" || !catalog.isVisible(entry)) continue
-            // Hidden ancestors must also hide their descendants in search.
-            var parent = catalog.item(entry.parent)
-            var visible = true
-            for (var depth = 0; parent && parent.id !== "root" && depth < 32; depth++) {
-                if (!catalog.isVisible(parent)) { visible = false; break }
-                parent = catalog.item(parent.parent)
-            }
-            if (!visible) continue
-            if (!query && entry.parent !== activeMenu) continue
-            if (query && !catalog.isDescendantOf(entry.id, activeMenu)) continue
-            var description = MenuDescriptions.describe(entry)
-            var path = catalog.parentPathFor(entry.id)
-            var haystack = [entry.label, description, entry.id, path,
-                            (entry.aliases || []).join(" ")].join(" ").toLowerCase()
-            if (query && !terms.every(function(term) { return haystack.indexOf(term) !== -1 })) continue
-            next.push({id: entry.id, name: catalog.labelFor(entry), kind: entry.kind, disabled: catalog.isDisabled(entry),
-                       target: entry.target, appId: entry.appId || "", action: entry.action,
-                       icon: entry.appIcon || "", glyph: entry.icon || "", iconFont: entry.iconFont || "",
-                       comment: query ? [path, description].filter(function(v) { return v }).join(" · ") : description,
-                       order: entry.order || 0})
-        }
-        if (query && (activeMenu === "root" || activeMenu === "apps")) {
-            for (var machine of virtualMachines.rows) {
-                var machineText = (machine.name + " virtual machine vm").toLowerCase()
-                if (!terms.every(function(term) { return machineText.indexOf(term) !== -1 })) continue
-                var verb = machine.state === "Stopped" ? "Start and open console" : machine.state === "Paused" ? "Resume and open console" : "Open console"
-                next.push({id:machine.id, kind:"vm", name:machine.name, uuid:machine.uuid, uri:machine.uri,
-                           glyph:"▣", comment:"Virtual machine · " + machine.state + " · " + verb, order:0})
-            }
-        }
-        next.sort(function(a, b) {
-            if (query) {
-                var aLaunchable = a.kind === "app" || a.kind === "vm"
-                var bLaunchable = b.kind === "app" || b.kind === "vm"
-                if (aLaunchable !== bLaunchable) return aLaunchable ? -1 : 1
-                var aStarts = a.name.toLowerCase().indexOf(query) === 0
-                var bStarts = b.name.toLowerCase().indexOf(query) === 0
-                if (aStarts !== bStarts) return aStarts ? -1 : 1
-            }
-            if (a.kind === "app" && b.kind === "app") return a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
-            return a.order - b.order
-        })
-        var webUrl = UrlSearch.normalize(searchField.text)
-        if (webUrl) next.unshift({id:"web-url",kind:"url",name:"Open in browser",url:webUrl,
-                                 glyph:"↗",comment:webUrl})
-        var calculation = Calculator.calculate(searchField.text)
-        if (calculation) next.unshift({id: "calculator-result", kind: calculation.error ? "calculator-error" : "calculator",
-            name: calculation.error || calculation.value, value: calculation.value || "", glyph: "=",
-            comment: calculation.error ? "Calculator · + − × / ^ % and parentheses" : "Calculator · Enter or click to copy"})
+        var next = Listing.build({items: catalog.items, itemOrder: catalog.itemOrder, activeMenu: activeMenu,
+                                  query: searchField.text, machines: virtualMachines.rows,
+                                  answers: {when: catalog.whenResults, checked: catalog.checkedResults, disabled: catalog.disabledResults}},
+                                 root.listingHelpers)
         results = next
-        var index = resetSelection ? -1 : next.findIndex(function(entry) { return entry.id === selectedId })
+        var index = resetSelection ? -1 : next.findIndex(function(result) { return result.id === selectedId })
         appList.currentIndex = next.length ? Math.max(0, index) : -1
         if (appList.currentIndex >= 0) appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
     }
 
+    // Opens a menu. Links are already resolved: an `enter` Request names the menu itself.
     function enterMenu(id) {
-        var entry = catalog.item(id)
-        var visited = ({})
-        while (entry && entry.kind === "link" && !visited[entry.id]) {
-            visited[entry.id] = true
-            entry = catalog.item(entry.target)
-        }
-        if (!entry || entry.kind !== "menu") return
-        id = entry.id
+        var menuRow = catalog.item(id)
+        if (!menuRow || menuRow.kind !== "menu") return
         history = history.concat([{menu: activeMenu, query: searchField.text, selected: results[appList.currentIndex] ? results[appList.currentIndex].id : ""}])
         insertMode = false
         activeMenu = id
@@ -207,33 +157,29 @@ Item {
         appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
     }
 
+    // Carry out the selected Result's Request (see Listing.js). The broker checks
+    // every operation again and chooses the command it runs.
     function launch(index) {
         if (!opened || index < 0 || index >= results.length) return
-        var entry = results[index]
-        if (entry.kind === "calculator-error" || entry.disabled) return
-        if (entry.kind === "calculator") {
-            calculatorClipboard.text = entry.value
+        var request = results[index].request
+        if (!request) return
+        if (request.type === "copy") {
+            calculatorClipboard.text = request.value
             calculatorClipboard.selectAll()
             calculatorClipboard.copy()
             close()
             return
         }
-        if (entry.kind === "menu" || entry.kind === "link") {
-            enterMenu(entry.target || entry.id)
+        if (request.type === "enter") {
+            enterMenu(request.menu)
             return
-        }
-        var mode = entry.kind === "url" ? "url" : entry.kind === "app" ? "app" : "action"
-        var value = entry.kind === "url" ? entry.url : entry.kind === "app" ? entry.appId : entry.id
-        if (entry.action && /^(fonts|power-profiles):/.test(entry.action)) {
-            mode = entry.action.split(":")[0]
-            value = entry.action.substring(mode.length + 1)
         }
         var broker = decodeURIComponent(Qt.resolvedUrl("command-broker.py").toString().replace(/^file:\/\//, ""))
         close()
-        if (entry.kind === "vm") {
+        if (request.type === "vm-open") {
             virtualMachines.lastRefresh = 0
-            Quickshell.execDetached(["/usr/bin/timeout", "--kill-after=1s", "20s", "/usr/bin/python3", "-I", broker, "vm-open", entry.uri, entry.uuid])
-        } else Quickshell.execDetached(["/usr/bin/python3", "-I", broker, mode, value])
+            Quickshell.execDetached(["/usr/bin/timeout", "--kill-after=1s", "20s", "/usr/bin/python3", "-I", broker, "vm-open", request.uri, request.uuid])
+        } else Quickshell.execDetached(["/usr/bin/python3", "-I", broker, request.mode, request.value])
     }
 
     TextEdit { id: calculatorClipboard; visible: false; textFormat: TextEdit.PlainText }

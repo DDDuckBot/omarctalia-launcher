@@ -1,3 +1,15 @@
+# 1.6.1 — One listing module (2026-11-27)
+
+What each menu and search lists is unchanged, except for one fix.
+
+- Fix: a link is now hidden unless the menu it finally leads to is shown, including menus inside a blocked or hidden menu. Such links used to lead to an empty menu.
+- The broker now refuses an action for a disabled row itself, by evaluating that row's reviewed `disabled` check, so the launcher is no longer the only safeguard.
+- `Listing.js` now decides what a menu and search list: which rows are shown, search scope and order, and the app, virtual machine, web address and calculator results. Each result also carries the request selecting it makes: entering a menu (links already resolved), copying a calculation, opening a virtual machine, or a broker operation with its value. The launcher now only draws results and carries out requests.
+- A blocked or hidden menu hides everything beneath it everywhere, not only in search.
+- Node tests check every listing against a snapshot recorded from the 1.6.0 launcher, with no QML needed. Tests of what is listed moved from the UI tests to Node, and the UI tests now check one end-to-end dispatch for each kind of request.
+- The catalog's test of check answers uses a fake broker instead of this machine's state.
+- A test checks that the installer and the test runner list the same runtime files.
+
 # 1.6.0 — Omarchy 4.5 conditions and disabled rows (2026-11-27)
 
 Requires Omarchy 4.5 or later. On Omarchy 4.5.0-3, 245 rows are trusted and 113 blocked (161 and 197 in 1.5.3).

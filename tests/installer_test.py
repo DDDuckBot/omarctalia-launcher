@@ -115,15 +115,21 @@ HISTORICAL={
     '1.2.0-1.2.1':V1_1+['Calculator.js'],
     '1.3.0':V1_1+['Calculator.js','VirtualMachines.qml'],
     '1.4.0-1.5.1':V1_1+['Calculator.js','VirtualMachines.qml','UrlSearch.js'],
-    # From 1.5.2 onward (no later release changed the file list), a backup also
-    # lists retired files, recorded as absent after the install.
-    '1.5.2-onward':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+    # From 1.5.2 a backup also lists retired files, recorded as absent after the install.
+    '1.5.2-1.6.0':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
               'command-broker.py','CommandPolicy.json','PolicyCheck.js','MenuCatalog.qml','Launcher.qml','manifest.json',
+              'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
+    '1.6.1-onward':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+              'command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','MenuCatalog.qml','Launcher.qml','manifest.json',
               'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }
 # A changed file list must be recorded as a new set, or its backups could not be restored.
 assert set(installer.MANAGED) in [set(names) for names in HISTORICAL.values()], 'Record the new installer file set'
 assert sorted(map(sorted, HISTORICAL.values()))==sorted(map(sorted, installer.RELEASED_FILE_SETS.values())), 'install.py and this test disagree on released file sets'
+# The test runner copies exactly the plugin's runtime files (licenses and notes aside).
+spec_run=importlib.util.spec_from_file_location('runner',Path(__file__).resolve().parent/'run.py')
+runner=importlib.util.module_from_spec(spec_run); spec_run.loader.exec_module(runner)
+assert set(runner.RUNTIME)==set(installer.FILES)-{'LICENSE','LICENSE-OMARCHY','UPSTREAM.md'}, (sorted(runner.RUNTIME), sorted(installer.FILES))
 for release,names in HISTORICAL.items():
     with tempfile.TemporaryDirectory(prefix='omarctalia-historical-') as d:
         root=Path(d); target=root/'plugin'; target.mkdir(); backup=root/'backup'; backup.mkdir(mode=0o700)
