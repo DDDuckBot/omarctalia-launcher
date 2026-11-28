@@ -1,3 +1,7 @@
+# 1.6.7 — Escape goes back a level (2026-11-28)
+
+- Escape now goes back one level, to the menu you came from with its search and selection, and closes the launcher only at the top level. Inside a menu, a typed search is cleared first, as in Omarchy's menu. With vi controls on, Escape while typing still returns to normal mode first. Before, Escape closed the launcher from any menu.
+
 # 1.6.6 — Safer Provider loading and an honest icon resolver (2026-11-28)
 
 What each menu and search lists, and what selecting a row does, are unchanged.

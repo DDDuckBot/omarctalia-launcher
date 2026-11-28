@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.6.6**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.7**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -27,7 +27,7 @@ Home presents Omarchy's categories. Typing searches descendants of the current c
 | Enter | Open selection | Open selection |
 | Alt+Left | Back | Back |
 | Backspace | Back | Edit text |
-| Escape | Close | Return to normal mode; keep query |
+| Escape | In a menu, clear the search, then go back; close at the top level | Return to normal mode; keep query |
 | `q` | Close | Type text |
 
 Clicking an item opens it. Clicking outside closes the launcher. Opening a category returns to normal mode when vi controls are enabled.
@@ -74,7 +74,7 @@ To disable vi controls, set this near the top of the **installed** `Launcher.qml
 property bool viModeEnabled: false
 ```
 
-Typing then searches immediately, and Escape closes directly. The installer preserves this setting. Other source edits are backed up but not automatically merged during upgrades.
+Typing then searches immediately. Inside a menu, Escape clears the search, then goes back a level; at the top level it closes the launcher. The installer preserves this setting. Other source edits are backed up but not automatically merged during upgrades.
 
 ## Dotfiles-managed custom menus
 

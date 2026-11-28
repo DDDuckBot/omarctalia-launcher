@@ -158,6 +158,61 @@
             compare(root.activeMenu, "root")
             compare(searchField.text, "")
         }
+        function test_escape_goes_back_a_level_and_closes_at_the_top() {
+            searchField.forceActiveFocus()
+            wait(100)
+            root.launch(find("Apps"))
+            compare(root.activeMenu, "apps")
+            keyClick(Qt.Key_I)
+            keyClick(Qt.Key_Escape)
+            compare(root.insertMode, false)
+            compare(root.activeMenu, "apps")
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "root")
+            verify(root.opened)
+            keyClick(Qt.Key_Escape)
+            compare(root.opened, false)
+        }
+        function test_escape_clears_a_search_in_a_menu_before_going_back() {
+            root.viModeEnabled = false
+            searchField.forceActiveFocus()
+            wait(100)
+            root.enterMenu("learn")
+            searchField.text = "manual"
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "learn")
+            compare(searchField.text, "")
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "root")
+            verify(root.opened)
+            keyClick(Qt.Key_Escape)
+            compare(root.opened, false)
+        }
+        function test_escape_goes_back_one_level_at_a_time() {
+            searchField.forceActiveFocus()
+            wait(100)
+            root.enterMenu("trigger")
+            root.enterMenu("trigger.capture")
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "trigger")
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "root")
+            verify(root.opened)
+        }
+        function test_escape_returns_to_the_search_a_menu_was_opened_from() {
+            root.viModeEnabled = false
+            searchField.forceActiveFocus()
+            wait(100)
+            searchField.text = "capture"
+            root.launch(results.findIndex(function(e) { return e.id === "trigger.capture" }))
+            compare(root.activeMenu, "trigger.capture")
+            keyClick(Qt.Key_Escape)
+            compare(root.activeMenu, "root")
+            compare(searchField.text, "capture")
+            compare(results[appList.currentIndex].id, "trigger.capture")
+            keyClick(Qt.Key_Escape)
+            compare(root.opened, false)
+        }
         function test_version_in_header() {
             verify(root.version.length > 0)
             compare(headerText.text, "Omarctalia Launcher " + root.version + "  ·  NORMAL")

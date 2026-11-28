@@ -1,5 +1,18 @@
 # Product validation
 
+## 1.6.7 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Background: the owner remembered Escape going back a level. Every release from 1.0.0 to 1.6.6 closed the launcher on Escape (in vi normal mode) or left insert mode; Omarchy's own menu clears its search on Escape and otherwise closes. The new behaviour was the owner's request.
+- Four new UI tests send real Escape key presses through the search field: from Apps with vi on (insert mode first, then back to the top, then close); a search typed in a menu is cleared before going back; two levels back one at a time; and returning to the search a menu was opened from, with its query and selection restored, before closing. Removing the go-back line made two of them fail, and removing the clear-first line made one fail. Existing Escape tests at the top level pass unchanged.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests, CatalogChecks (14) and UiChecks (19). `omarchy-plugin-validate` passes.
+- Code review against v1.6.6 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations and no defects. It asked what Escape should do to a search typed in a menu; the owner chose to clear it first, like Omarchy's menu. It also noted untested cases (several levels, a menu opened from search), which now have tests.
+  - Round 2 found nothing new.
+  - Left as is: two branches of the Escape handler test for the top level, as `goBack()` also does; the chain reads top to bottom.
+- Not run: a live test in the running shell.
+
 ## 1.6.6 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

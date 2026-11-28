@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.6.6"
+    readonly property string version: "1.6.7"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -53,7 +53,10 @@ Item {
         if (!opened) return
         if (event.key === Qt.Key_Escape) {
             if (!event.isAutoRepeat) {
+                // Inside a menu: clear a typed search first, then go back a level.
                 if (viModeEnabled && insertMode) setInsertMode(false)
+                else if (activeMenu !== "root" && searchField.text) searchField.text = ""
+                else if (activeMenu !== "root") goBack()
                 else close()
             }
         } else if (event.key === Qt.Key_Up) {
