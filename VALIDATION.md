@@ -11,6 +11,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only names and comments 
   - Round 1 found no hard violations and no missing spec. It found the wrong Provider comment and lowercase terms in `PolicyCheck.js`, and both were fixed.
   - Round 2 found nothing that blocks the release. The changelog heading was corrected, and the comment now says "App rows".
   - Left for a later sweep: other lowercase glossary terms in comments elsewhere in `PolicyCheck.js` and `MenuCatalog.qml`, and in `README.md` and `SECURITY.md`. The log line "blocked menu rows" stays as it is, because this file quotes its output as evidence.
+- Live test: the owner upgraded the live installation to 1.6.10 and reported that the live test passed.
 
 ## 1.6.9 checks — 2026-11-28
 
