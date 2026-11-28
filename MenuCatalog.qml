@@ -133,7 +133,7 @@ Item {
     }
   }
 
-  // The apps provider is QML-native: rows come from the shared AppLibrary
+  // Apps is not a Provider: its App rows come from the shared AppLibrary
   // (DesktopEntries) instead of a bash enumeration, so they carry image
   // icons, launch feedback, and uninstall support like the launcher.
   function refreshAppRows() {
@@ -377,8 +377,8 @@ Item {
     return MenuModel.isDescendantOf(root.items, id, ancestorId)
   }
 
-  // Whether a menu row is shown, by the listing's rule (Listing.isShown): its
-  // `when:` holds, a static submenu has something to show (provider menus load
+  // Whether a Menu row is shown, by the listing's rule (Listing.isShown): its
+  // `when:` holds, a static submenu has something to show (Provider menus load
   // on demand), no menu above it is blocked or hidden, and a link leads to a
   // menu that is shown. The launcher's Listing applies the same rule.
   function isVisible(entry) {

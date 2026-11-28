@@ -1,5 +1,17 @@
 # Product validation
 
+## 1.6.10 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only names and comments change, so the launcher behaves exactly as in 1.6.9.
+
+- This settles the item deferred in 1.6.1. The listing tests' helpers are now `catalogOf` and `loopCatalog`, after the `catalog` parameter of `Listing.js`, and no old name remains. The comment above `MenuCatalog.isVisible` writes "Menu row" and "Provider".
+- Also in comments: `PolicyCheck.js` writes "Policy check", "Command policy" and "Menu row" at the top of the file and in two other comments. The comment above `MenuCatalog.refreshAppRows` said Apps was a Provider. It now says Apps is not one, as the glossary does.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- Code review against v1.6.9 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations and no missing spec. It found the wrong Provider comment and lowercase terms in `PolicyCheck.js`, and both were fixed.
+  - Round 2 found nothing that blocks the release. The changelog heading was corrected, and the comment now says "App rows".
+  - Left for a later sweep: other lowercase glossary terms in comments elsewhere in `PolicyCheck.js` and `MenuCatalog.qml`, and in `README.md` and `SECURITY.md`. The log line "blocked menu rows" stays as it is, because this file quotes its output as evidence.
+
 ## 1.6.9 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Nothing the launcher does changes: `MenuCatalog.refreshAppRows` is a rename of `mergeAppRows`, and the assignment removed from `startAppAvailability` repeated one a few lines above it, which nothing in between can clear.

@@ -38,8 +38,8 @@ function recordedState() {
 }
 const list = (state, menu, query) => listing.build(Object.assign({}, state, {activeMenu: menu, query}), helpers);
 const ids = (state, menu, query) => list(state, menu, query).map(r => r.id);
-const menuOf = state => ({model: m, items: state.items, itemOrder: state.itemOrder, when: state.answers.when});
-const shown = (state, id) => listing.isShown(menuOf(state), state.items[id]);
+const catalogOf = state => ({model: m, items: state.items, itemOrder: state.itemOrder, when: state.answers.when});
+const shown = (state, id) => listing.isShown(catalogOf(state), state.items[id]);
 const withAnswers = (state, kind, values) => Object.assign({}, state, {answers: Object.assign({}, state.answers, {[kind]: values})});
 
 const FIELDS = ['id', 'name', 'kind', 'comment', 'glyph', 'icon', 'iconFont', 'target', 'appId', 'action', 'url', 'uuid', 'uri', 'value'];
@@ -86,7 +86,7 @@ test('a link to a submenu of a blocked menu is hidden', () => {
                 go: {label: 'Go', target: 'blk.sub'}, hop: {label: 'Hop', target: 'go'}};
   const state = stateFor(rows, ['blk.sub.x']);
   assert.equal(state.items['blk.sub'].policyBlocked, false);
-  assert.equal(listing.visibleHere(menuOf(state), state.items['blk.sub']), true);
+  assert.equal(listing.visibleHere(catalogOf(state), state.items['blk.sub']), true);
   for (const id of ['blk.sub', 'go', 'hop']) assert.equal(shown(state, id), false, id);
   assert.deepEqual(ids(state, 'root', ''), []);
   assert.deepEqual(ids(state, 'root', 'go'), []);
@@ -107,14 +107,14 @@ test('a link to a submenu of a menu hidden by its when condition is hidden, and 
 test('a link\'s enter Request names the final menu, not the next link', () => {
   const rows = {ok: {label: 'Ok'}, 'ok.x': {label: 'X', action: 'run ok.x'}, go: {label: 'Go', target: 'ok'}, hop: {label: 'Hop', target: 'go'}};
   const state = stateFor(rows, ['ok.x']);
-  assert.equal(listing.linkDestination(menuOf(state), state.items.hop).id, 'ok');
+  assert.equal(listing.linkDestination(catalogOf(state), state.items.hop).id, 'ok');
   const requests = Object.fromEntries(list(state, 'root', '').map(r => [r.id, r.request]));
   assert.deepEqual(requests, {ok: {type: 'enter', menu: 'ok'}, go: {type: 'enter', menu: 'ok'}, hop: {type: 'enter', menu: 'ok'}});
   // Saved menus with link cycles are rejected on load; a cycle still leads nowhere here.
   const loop = {a: {id: 'a', parent: 'root', kind: 'link', target: 'b'}, b: {id: 'b', parent: 'root', kind: 'link', target: 'a'}};
-  const loopMenu = {model: m, items: loop, itemOrder: ['a', 'b'], when: {}};
-  assert.equal(listing.linkDestination(loopMenu, loop.a), null);
-  assert.equal(listing.isShown(loopMenu, loop.a), false);
+  const loopCatalog = {model: m, items: loop, itemOrder: ['a', 'b'], when: {}};
+  assert.equal(listing.linkDestination(loopCatalog, loop.a), null);
+  assert.equal(listing.isShown(loopCatalog, loop.a), false);
 });
 
 test('a chain of links is visible only while the `when` of the menu it reaches holds', () => {

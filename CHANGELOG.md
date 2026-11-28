@@ -1,3 +1,10 @@
+# 1.6.10 — Glossary names in a test and comments (2026-11-28)
+
+Nothing the launcher does changes.
+
+- The listing tests' helpers `menuOf` and `loopMenu` are renamed `catalogOf` and `loopCatalog`, after the `catalog` parameter of `Listing.js` they build. This finishes an item deferred in 1.6.1.
+- Comments write "Menu row", "Provider", "Policy check" and "Command policy" as the glossary defines them: above `MenuCatalog.isVisible`, and in three comments in `PolicyCheck.js`. The comment above `MenuCatalog.refreshAppRows` no longer calls Apps a Provider, which the glossary says it is not.
+
 # 1.6.9 — Tests for VM search replies and broker mode names (2026-11-28)
 
 Nothing the launcher does changes.

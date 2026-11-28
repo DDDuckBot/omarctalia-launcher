@@ -1,5 +1,5 @@
-// Omarctalia policy check: judges each merged menu row against the reviewed
-// command policy (CommandPolicy.json). Pure logic with no QML or I/O, shared
+// Omarctalia Policy check: judges each merged Menu row against the reviewed
+// Command policy (CommandPolicy.json). Pure logic with no QML or I/O, shared
 // by MenuCatalog.qml, the tests and tools/compatibility-report.cjs.
 // Shared menu text is only compared here, never parsed or executed.
 
@@ -7,7 +7,7 @@
 var BLOCK_REASONS = ["not-in-policy", "action-changed", "action-unsupported", "when-changed",
                      "checked-changed", "disabled-changed", "provider-changed"]
 
-// The conditions a menu row can carry: the row field, the policy entry key
+// The conditions a Menu row can carry: the row field, the policy entry key
 // holding its reviewed text, and the tag the broker's `guards` output uses for
 // its answer. command-broker.py keeps a copy of the tags; a test compares them.
 var CONDITIONS = [{field: "when", key: "whenText", tag: "w"},
@@ -42,7 +42,7 @@ function parseAnswers(text) {
   return answers
 }
 
-// Each menu row field the command policy controls, with the policy entry key
+// Each Menu row field the Command policy controls, with the policy entry key
 // holding its reviewed text. Every other field is presentation only.
 var POLICY_FIELDS = [["action", "actionText"]].concat(
   CONDITIONS.map(function(condition) { return [condition.field, condition.key] }), [["provider", "provider"]])
