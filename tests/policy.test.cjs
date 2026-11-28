@@ -126,3 +126,10 @@ test('the compatibility report has a heading for every block reason', () => {
   assert.deepEqual(Object.keys(report.TITLES).sort(), [...check.BLOCK_REASONS].sort());
   for (const condition of check.CONDITIONS) assert.ok(check.BLOCK_REASONS.includes(condition.field + '-changed'), condition.field);
 });
+
+test('check answers parse into one map per condition; ids may hold colons, and other lines are ignored', () => {
+  const lines = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:1', 'not-an-answer', '', '  x:c:1  '];
+  assert.deepEqual(check.parseAnswers(lines.join('\n')),
+                   {when: {x: true, 'odd:id': false}, checked: {x: true, y: false}, disabled: {z: true, ok: false}});
+  assert.deepEqual(check.parseAnswers(''), {when: {}, checked: {}, disabled: {}});
+});

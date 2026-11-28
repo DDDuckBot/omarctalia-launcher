@@ -1,3 +1,14 @@
+# 1.6.3 — Catalog logic out of QML (2026-11-28)
+
+What each menu and search lists, which apps are shown, and what selecting a row does are unchanged.
+
+- New `AppCatalog.js` holds the pure part of checking installed apps: copying their metadata, packing the IDs into bounded batches, validating the broker's replies, and choosing which app rows to list and what to warn about. `MenuCatalog.qml` keeps the queries, the watchdog and the state between them.
+- `PolicyCheck.parseAnswers` turns the broker's check answers into the `when`, `checked` and `disabled` maps, next to the table of condition tags it reads.
+- The two copies of the first-load menu recovery are now one function.
+- Node tests cover answer parsing, the batch limits and reply budget, reply validation (including an app ID of `__proto__`) and which app rows are listed. The listing tests build their app rows with the real code. Every QML test is kept.
+- The installer adds `AppCatalog.js` and records the new file set, so older backups still restore.
+- The glossary gains App row.
+
 # 1.6.2 — One provider table (2026-11-28)
 
 What each menu and search lists, and what selecting a row does, is unchanged.

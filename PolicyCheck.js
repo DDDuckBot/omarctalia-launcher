@@ -14,6 +14,34 @@ var CONDITIONS = [{field: "when", key: "whenText", tag: "w"},
                   {field: "checked", key: "checkedText", tag: "c"},
                   {field: "disabled", key: "disabledText", tag: "d"}]
 
+// The broker's `guards` output as one answer map per condition field
+// ({when, checked, disabled}): one `<id>:<tag>:<0|1>` line per answer. Ids may
+// hold colons, so the tag and value are the last two parts. A row with no line
+// has no answer; unknown tags and lines that are no answer are ignored.
+function parseAnswers(text) {
+  var answers = ({})
+  var fieldForTag = ({})
+  for (var c = 0; c < CONDITIONS.length; c++) {
+    answers[CONDITIONS[c].field] = ({})
+    fieldForTag[CONDITIONS[c].tag] = CONDITIONS[c].field
+  }
+  var lines = text.split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim()
+    if (!line) continue
+    var colon = line.lastIndexOf(":")
+    if (colon < 0) continue
+    var value = line.substring(colon + 1) === "1"
+    var rest = line.substring(0, colon)
+    var tagAt = rest.lastIndexOf(":")
+    if (tagAt < 0) continue
+    var id = rest.substring(0, tagAt)
+    var tag = rest.substring(tagAt + 1)
+    if (Object.prototype.hasOwnProperty.call(fieldForTag, tag)) answers[fieldForTag[tag]][id] = value
+  }
+  return answers
+}
+
 // Each menu row field the command policy controls, with the policy entry key
 // holding its reviewed text. Every other field is presentation only.
 var POLICY_FIELDS = [["action", "actionText"]].concat(
@@ -102,6 +130,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     BLOCK_REASONS: BLOCK_REASONS,
     CONDITIONS: CONDITIONS,
+    parseAnswers: parseAnswers,
     POLICY_FIELDS: POLICY_FIELDS,
     usesNativeApps: usesNativeApps,
     effectiveRow: effectiveRow,

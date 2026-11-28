@@ -1,5 +1,20 @@
 # Product validation
 
+## 1.6.3 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Behaviour preserved: every QML test is kept and passes unchanged. That includes the 16 app-availability phases against the real broker (races, the watchdog, batch limits, Unicode IDs, invalid replies, a `__proto__` app) and the check-answer phase against the fake broker. The listing snapshot still matches, now with its app rows built by `AppCatalog.rows`.
+- New Node tests: check-answer parsing (IDs with colons, unknown tags, junk lines), batch limits and the reply byte budget (measured as the broker's ASCII-escaped JSON), reply validation, failed batches with a `__proto__` ID, and which app rows are listed with which warning.
+- The installer records the new 1.6.3 file set, and older backups still restore. The installer and test-runner file lists match.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests, AppAvailabilityChecks (16), CatalogChecks (10) and UiChecks (15). `omarchy-plugin-validate` passes.
+- Code review against v1.6.2, standards and spec:
+  - Round 1 found no defects. Its small findings were fixed: two input fallbacks nobody asked for were dropped, tests use the exported limits and measure the real reply size, `withUnchecked` got its own test, a local was renamed, an unused export was dropped, and the App row glossary entry was reworded.
+  - Round 2 found nothing new. One round-1 fix was then reverted: sharing one set of app rows between two publishes would let the merge write `order` into rows the catalog already held, and would skip a redraw that 1.6.2 did. Each publish builds its own rows again, with a comment saying why.
+  - Round 3 reviewed that revert and found no remaining or new findings on either axis.
+  - Kept as is: `appAvailability` is reset to a plain object; only the null-prototype copies are ever read.
+- Not run: a live test in the running shell.
+
 ## 1.6.2 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

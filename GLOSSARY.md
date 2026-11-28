@@ -52,6 +52,10 @@ _Avoid_: result list, display rows
 One entry in a **Listing**. It is a **Menu row**, an installed app, a virtual machine, a web address or a calculation.
 _Avoid_: item, entry, hit
 
+**App row**:
+The **Menu row** under Apps for an installed application, built from its desktop entry and listed only when its availability check doesn't rule it out.
+_Avoid_: app entry
+
 **Request**:
 What selecting a **Result** asks for: entering a menu, copying a calculation, or a typed operation the broker checks and runs. A **Disabled row** has none.
 _Avoid_: action string, dispatch, command

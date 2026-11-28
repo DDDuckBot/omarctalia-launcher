@@ -21,9 +21,9 @@ const GUEST = '12345678-1234-1234-1234-123456789abc';
 function recordedState() {
   const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(require.resolve('./fixtures/omarchy-menu-4.5.0-3.jsonc'), 'utf8')), [], check.effectiveRow);
   let state = check.checkMenu(merged.items, merged.itemOrder, policy);
-  const app = (id, name) => ({id: 'apps.' + id, parent: 'apps', kind: 'app', icon: '', appIcon: '', appId: id, label: name, title: '',
-                              target: '', description: '', action: '', provider: '', aliases: [], when: '', checked: '', order: 0});
-  state = m.mergeAppRows(state.items, state.itemOrder, [app('chromium', 'Chromium'), app('kitty', 'Kitty')]);
+  const apps = require('../AppCatalog.js');
+  const appRows = apps.rows(apps.plan([{entry: {id: 'chromium', name: 'Chromium'}}, {entry: {id: 'kitty', name: 'Kitty'}}]).candidates, null).rows;
+  state = m.mergeAppRows(state.items, state.itemOrder, appRows);
   state = m.swapProviderRows(state.items, state.itemOrder, 'appearance.font',
     m.providerRows('Fira Code\tFira Code\tJetBrains Mono\nJetBrains Mono\tJetBrains Mono\tJetBrains Mono', 'appearance.font', 'fonts'));
   const answers = {when: {}, checked: {}, disabled: {}};

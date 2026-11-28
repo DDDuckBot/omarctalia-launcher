@@ -119,9 +119,12 @@ HISTORICAL={
     '1.5.2-1.6.0':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
               'command-broker.py','CommandPolicy.json','PolicyCheck.js','MenuCatalog.qml','Launcher.qml','manifest.json',
               'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
-    '1.6.1-onward':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+    '1.6.1-1.6.2':['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
               'command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','MenuCatalog.qml','Launcher.qml','manifest.json',
               'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
+    '1.6.3': ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+              'command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','AppCatalog.js','MenuCatalog.qml','Launcher.qml',
+              'manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }
 # A changed file list must be recorded as a new set, or its backups could not be restored.
 assert set(installer.MANAGED) in [set(names) for names in HISTORICAL.values()], 'Record the new installer file set'

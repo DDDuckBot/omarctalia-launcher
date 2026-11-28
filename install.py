@@ -14,7 +14,7 @@ import stat
 ROOT = Path(os.path.abspath(__file__)).parent
 MAX_FILE = 2 * 1024 * 1024
 FILES = ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml','command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js',
-         'MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
+         'AppCatalog.js','MenuCatalog.qml','Launcher.qml','manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md']
 # Files earlier versions installed that this one removes. An upgrade keeps them in its backup.
 RETIRED = ['CommandPolicy.js']
 MANAGED = FILES + RETIRED
@@ -37,7 +37,10 @@ RELEASED_FILE_SETS = {
               'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
     '1.6.1': ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
               'command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','MenuCatalog.qml','Launcher.qml','manifest.json',
-              'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
+              'LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],  # through 1.6.2
+    '1.6.3': ['MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','IconResolver.qml',
+              'command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','AppCatalog.js','MenuCatalog.qml','Launcher.qml',
+              'manifest.json','LICENSE','LICENSE-OMARCHY','UPSTREAM.md','CommandPolicy.js'],
 }
 KNOWN_NAMES = {name for names in RELEASED_FILE_SETS.values() for name in names}
 

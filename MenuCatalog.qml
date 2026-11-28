@@ -5,6 +5,7 @@ import Quickshell.Io
 import "MenuModel.js" as MenuModel
 import "PolicyCheck.js" as PolicyCheck
 import "Listing.js" as Listing
+import "AppCatalog.js" as AppCatalog
 
 Item {
   id: root
@@ -48,13 +49,7 @@ Item {
       else defaultMenuItems = previous
       console.warn("Omarctalia menu parse:", String(error))
       setIssue(key, "Could not load " + (user ? "custom" : "default") + " menu changes; keeping the working menu.")
-      if (!rowsLoaded && defaultReady && userReady) {
-        try { rebuildItemsFromSources() } catch (fallbackError) {
-          userMenuItems = []
-          rebuildItemsFromSources()
-          setIssue("user-menu", "Custom menu could not be loaded; showing the default menu.")
-        }
-      }
+      loadFirstMenu()
       return false
     }
   }
@@ -64,13 +59,18 @@ Item {
     if (user) userReady = true
     else defaultReady = true
     setIssue(user ? "user-menu" : "default-menu", "Could not read " + (user ? "custom" : "default") + " menu; keeping the working menu.")
-    if (!rowsLoaded && defaultReady && userReady) {
-        try { rebuildItemsFromSources() } catch (fallbackError) {
-          userMenuItems = []
-          rebuildItemsFromSources()
-          setIssue("user-menu", "Custom menu could not be loaded; showing the default menu.")
-        }
-      }
+    loadFirstMenu()
+  }
+
+  // When a source fails before any menu has loaded, show what there is,
+  // falling back to the default menu alone if the custom one breaks the merge.
+  function loadFirstMenu() {
+    if (rowsLoaded || !defaultReady || !userReady) return
+    try { rebuildItemsFromSources() } catch (fallbackError) {
+      userMenuItems = []
+      rebuildItemsFromSources()
+      setIssue("user-menu", "Custom menu could not be loaded; showing the default menu.")
+    }
   }
   property var userMenuItems: []
   property var items: ({})
@@ -176,58 +176,27 @@ Item {
   readonly property bool appsPending: root.appsRefreshing
 
   function refreshAppCandidates(rows) {
-    // Quickshell may replace/destroy metadata objects during a refresh. Keep
-    // inert values so this generation and the published snapshot remain stable.
-    rows = rows.filter(function(row) { return row && row.entry }).map(function(row) {
-      var e = row.entry
-      return {entry: {id: String(e.id || ""), name: String(e.name || e.id || ""),
-        genericName: String(e.genericName || ""), keywords: e.keywords ? Array.prototype.slice.call(e.keywords) : [],
-        icon: String(e.icon || ""), comment: String(e.comment || "")}}
-    })
+    var checks = AppCatalog.plan(rows)
     // Coalesce duplicate model notifications while the same snapshot is being
     // checked. A later open still rechecks executable availability.
-    var signature = JSON.stringify(rows.map(function(row) {
-      var e = row.entry
-      return [e.id, e.name, e.genericName, e.keywords, e.icon, e.comment]
-    }))
-    if (root.appsRefreshing && signature === root.appCandidateSignature) return
+    if (root.appsRefreshing && checks.signature === root.appCandidateSignature) return
     root.appsRefreshing = true // before any queue/candidate notifications
-    root.appCandidateSignature = signature
+    root.appCandidateSignature = checks.signature
     root.appsGeneration += 1
-    root.appCandidates = rows
+    root.appCandidates = checks.candidates
     root.appAvailability = ({})
     root.appAvailabilityQueue = []
-    if (!root.hasPublishedApps) root.publishAppRows(rows)
-    var ids = []
-    var seen = ({})
-    for (var row of rows) {
-      var id = String(row.entry.id || "")
-      if (id && !Object.prototype.hasOwnProperty.call(seen, id)) {
-        Object.defineProperty(seen, id, {value: true, enumerable: true})
-        ids.push(id)
-      }
-    }
-    if (ids.length > 4096) {
-      root.publishAppRows(rows)
+    // Each publish gets rows of its own: merging writes their `order`, so rows
+    // shared between publishes would be written while the catalog holds them.
+    if (!root.hasPublishedApps) root.publishAppRows(AppCatalog.rows(checks.candidates, null).rows)
+    if (!checks.batches) {
+      root.publishAppRows(AppCatalog.rows(checks.candidates, null).rows)
       root.setIssue("apps-availability", "Application catalog exceeds its availability-check limit; showing unchecked apps.")
       root.appsRefreshing = false
       return
     }
-    var queue = []
-    var batch = []
-    var size = 2
-    for (var id of ids) {
-      // Bound both UTF-8 input and ensure_ascii output, including long nested
-      // IDs. Six bytes per JS character plus record overhead is conservative.
-      var estimate = JSON.stringify(id).length * 6 + 64
-      if (batch.length && (batch.length >= 128 || size + estimate > 65536)) {
-        queue.push(batch); batch = []; size = 2
-      }
-      batch.push(id); size += estimate
-    }
-    if (batch.length) queue.push(batch)
-    root.appAvailabilityQueue = queue
-    if (!ids.length) { root.publishAvailableApps(); return }
+    root.appAvailabilityQueue = checks.batches
+    if (!checks.batches.length) { root.publishAvailableApps(); return }
     root.startAppAvailability()
   }
 
@@ -254,73 +223,23 @@ Item {
 
   function acceptAppAvailability(generation, ids, records) {
     if (generation !== root.appsGeneration) return false
-    if (!Array.isArray(records) || records.length !== ids.length) throw new Error("Incomplete availability reply")
-    var statuses = ["no-requirement", "available", "unavailable", "masked", "missing-definition", "unverifiable"]
-    var next = Object.assign(Object.create(null), root.appAvailability)
-    for (var i = 0; i < ids.length; i++) {
-      var record = records[i]
-      if (!record || record.id !== ids[i] || statuses.indexOf(record.status) < 0 || Object.keys(record).length !== 2)
-        throw new Error("Invalid availability reply")
-      Object.defineProperty(next, record.id, {value: record.status, enumerable: true, configurable: true, writable: true})
-    }
-    root.appAvailability = next
+    root.appAvailability = AppCatalog.withReply(root.appAvailability, ids, records)
     return true
   }
 
   function failAppBatch(ids) {
-    var next = Object.assign(Object.create(null), root.appAvailability)
-    for (var id of ids) Object.defineProperty(next, id, {value: "unchecked", enumerable: true, configurable: true, writable: true})
-    root.appAvailability = next
+    root.appAvailability = AppCatalog.withUnchecked(root.appAvailability, ids)
   }
 
   function publishAvailableApps() {
-    var uncertain = false
-    var unchecked = false
-    var rows = root.appCandidates.filter(function(row) {
-      var status = root.appAvailability[String(row.entry.id || "")]
-      if (status === "unverifiable" || status === "missing-definition") uncertain = true
-      if (!status || status === "unchecked") unchecked = true
-      return !status || status === "unchecked" || status === "no-requirement" || status === "available"
-    })
-    root.publishAppRows(rows)
-    // Ordinary unavailable TryExec targets are quiet. Permanent per-ID
-    // uncertainty is distinct from a failed advisory query's compatibility fallback.
-    root.setIssue("apps-availability", (unchecked ? "Application availability query failed; showing unchecked apps. " : "") +
-        (uncertain ? "Some application definitions are invalid or unverifiable and were omitted." : ""))
+    var listed = AppCatalog.rows(root.appCandidates, root.appAvailability)
+    root.publishAppRows(listed.rows)
+    root.setIssue("apps-availability", listed.issue)
     root.appsRefreshing = false
   }
 
-  function publishAppRows(rows) {
-    var appRows = []
-    for (var j = 0; j < rows.length; j++) {
-      var entry = rows[j].entry
-      var appId = String(entry.id || "")
-      if (!appId) continue
-      var subtext = (entry.genericName || "")
-      var aliases = subtext ? [subtext] : []
-      try {
-        if (entry.keywords && typeof entry.keywords.join === "function") aliases = aliases.concat(entry.keywords)
-      } catch (e) { }
-      appRows.push({
-        id: "apps." + appId,
-        parent: "apps",
-        kind: "app",
-        icon: "",
-        appIcon: String(entry.icon || ""),
-        appId: appId,
-        label: (entry.name || entry.id),
-        title: "",
-        target: "",
-        description: entry.comment || subtext,
-        action: "",
-        provider: "",
-        aliases: aliases,
-        when: "",
-        checked: "",
-        order: 0
-      })
-    }
-
+  // Lists these App rows under Apps, redrawing only when they changed.
+  function publishAppRows(appRows) {
     var unchanged = root.hasPublishedApps && JSON.stringify(root.publishedAppSnapshot) === JSON.stringify(appRows)
     root.publishedAppSnapshot = appRows
     root.hasPublishedApps = true
@@ -676,28 +595,9 @@ Item {
         return
       }
 
-      // One answer map per condition, keyed by row field and published as
-      // `<field>Results` (whenResults, checkedResults, disabledResults).
-      var answersByField = ({})
-      var fieldForTag = ({})
-      for (var c = 0; c < PolicyCheck.CONDITIONS.length; c++) {
-        answersByField[PolicyCheck.CONDITIONS[c].field] = ({})
-        fieldForTag[PolicyCheck.CONDITIONS[c].tag] = PolicyCheck.CONDITIONS[c].field
-      }
-      var lines = guardProc.collected.split("\n")
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].trim()
-        if (!line) continue
-        var colon = line.lastIndexOf(":")
-        if (colon < 0) continue
-        var value = line.substring(colon + 1) === "1"
-        var rest = line.substring(0, colon)
-        var tagAt = rest.lastIndexOf(":")
-        if (tagAt < 0) continue
-        var id = rest.substring(0, tagAt)
-        var tag = rest.substring(tagAt + 1)
-        if (Object.prototype.hasOwnProperty.call(fieldForTag, tag)) answersByField[fieldForTag[tag]][id] = value
-      }
+      // One answer map per condition, published as `<field>Results`
+      // (whenResults, checkedResults, disabledResults).
+      var answersByField = PolicyCheck.parseAnswers(guardProc.collected)
       root.setIssue("guards", "")
       for (var field in answersByField) root[field + "Results"] = answersByField[field]
       if (root.opened) root.rebuildDisplay()

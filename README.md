@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.6.2**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.3**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
@@ -188,7 +188,8 @@ Live Wayland focus, multiple displays, suspend/resume, and login-session behavio
 ## Source layout
 
 - `Launcher.qml`: window, keyboard handling, drawing, and carrying out requests.
-- `MenuCatalog.qml`: menu files, app catalog and dynamic providers.
+- `MenuCatalog.qml`: menu files, the broker queries for check answers, app availability and providers, and the state between them.
+- `AppCatalog.js`: the app rows listed under Apps, and the availability checks that decide which apps they include.
 - `MenuModel.js`: bundled parser/model with local fixes.
 - `MenuDescriptions.js`: editable menu descriptions.
 - `IconResolver.qml`: icon lookup and cached fallback.

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','manifest.json']
+RUNTIME = ['Launcher.qml','MenuCatalog.qml','IconResolver.qml','MenuModel.js','VirtualMachines.qml','MenuDescriptions.js','Calculator.js','UrlSearch.js','command-broker.py','CommandPolicy.json','PolicyCheck.js','Listing.js','AppCatalog.js','manifest.json']
 
 def replace_once(source, anchor, replacement):
     assert source.count(anchor) == 1, 'Fixture anchor must match exactly once: ' + repr(anchor)
@@ -61,6 +61,7 @@ def main():
     subprocess.run(['node',str(ROOT/'tests/model.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/policy.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/listing.test.cjs')],check=True)
+    subprocess.run(['node',str(ROOT/'tests/app_catalog.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/calculator.test.cjs')],check=True)
     subprocess.run(['node',str(ROOT/'tests/url.test.cjs')],check=True)
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/vm_test.py')],check=True)
