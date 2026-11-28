@@ -18,6 +18,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only comments, docstring
 - Code review against v1.6.10 (`/mattpocock-skills:code-review`, standards and spec):
   - Round 1 found no hard violations and no wrong edits. It found three missed terms in `SECURITY.md` and `README.md`, and one wrong capital ("an unknown Provider"). All four were fixed.
   - Round 2 found nothing new.
+- Live test: the owner upgraded the live installation to 1.6.11 and reported that the tests passed.
 
 ## 1.6.10 checks — 2026-11-28
 
