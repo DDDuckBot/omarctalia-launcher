@@ -13,7 +13,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
   - Round 2 found nothing new. One round-1 fix was then reverted: sharing one set of app rows between two publishes would let the merge write `order` into rows the catalog already held, and would skip a redraw that 1.6.2 did. Each publish builds its own rows again, with a comment saying why.
   - Round 3 reviewed that revert and found no remaining or new findings on either axis.
   - Kept as is: `appAvailability` is reset to a plain object; only the null-prototype copies are ever read.
-- Not run: a live test in the running shell.
+- Live test: after installing 1.6.3 and restarting the shell, the owner reported that the live test passed.
 
 ## 1.6.2 checks — 2026-11-28
 
