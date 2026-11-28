@@ -14,7 +14,7 @@ function catalogRow(catalog, id) {
 
 // Whether a Menu row's own conditions allow it here: not a Blocked row, its
 // `when` holds, and a menu, or the menu a link leads to (through any `when` on
-// the way), has something to show. A provider menu fills on demand, so it
+// the way), has something to show. A Provider menu fills on demand, so it
 // counts as having something. `depth` bounds the search below a menu.
 function visibleHere(catalog, row, depth) {
   if (!row || row.policyBlocked) return false
@@ -97,7 +97,7 @@ function requestFor(result, destination) {
 }
 
 // The Listing for one menu and search. `input` holds the catalog's items and
-// itemOrder (with app rows merged in), the activeMenu, the raw search text,
+// itemOrder (with App rows merged in), the activeMenu, the raw search text,
 // the condition answers ({when, checked, disabled}) and the virtual machines.
 function build(input, helpers) {
   var model = helpers.model

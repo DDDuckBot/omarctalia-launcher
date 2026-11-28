@@ -62,7 +62,7 @@ function effectiveRow(row) {
   return copy
 }
 
-// Whether the row has anything the command policy must approve.
+// Whether the row has anything the Command policy must approve.
 function hasExecutableFields(row) {
   for (var i = 0; i < POLICY_FIELDS.length; i++)
     if (row[POLICY_FIELDS[i][0]]) return true
@@ -74,8 +74,8 @@ function ownValue(map, key) {
   return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null
 }
 
-// The block reason for one row, or "" for a trusted row. `entry` is the
-// row's command policy entry, if any.
+// The Block reason for one row, or "" for a Trusted row. `entry` is the
+// row's Command policy entry, if any.
 function blockReason(row, entry) {
   var effective = effectiveRow(row)
   if (!hasExecutableFields(effective)) return ""
@@ -110,7 +110,7 @@ function checkMenu(items, itemOrder, policy) {
   return {items: nextItems, itemOrder: itemOrder.slice(), blockedCount: blockedCount}
 }
 
-// Parses the command policy file. Anything malformed yields null, so callers
+// Parses the Command policy file. Anything malformed yields null, so callers
 // can fail closed.
 function parsePolicy(raw) {
   try {

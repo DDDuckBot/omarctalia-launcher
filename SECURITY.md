@@ -2,15 +2,15 @@
 
 The marketplace review for submission #6377 identified automatic shell evaluation of shared menu data, ambient executable lookup, and arbitrary selected action strings. Version 1.1.0 removes these paths.
 
-`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. QML reads the same file and judges each menu row with `PolicyCheck.js`. If the file is missing or malformed, every row with commands, conditions or a provider stays hidden. Incoming executable fields (`action`, `when`, `checked`, `provider`, and Omarchy 4.5's `disabled`) must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. The policy is never regenerated from shared menu input. `tools/policy_rules.py` holds the reviewed translation from menu text to argument lists and typed checks. `tests/policy_test.py` checks offline that every entry matches it.
+`CommandPolicy.json` contains fixed executable/argument lists and typed guards derived from the installed Omarchy 4.0.3 menu snapshot, with individually reviewed Omarchy 4.5 updates. QML reads the same file and judges each Menu row with `PolicyCheck.js`. If the file is missing or malformed, every row with commands, conditions or a Provider stays hidden. Incoming executable fields (`action`, `when`, `checked`, `provider`, and Omarchy 4.5's `disabled`) must exactly match the policy for their item ID; no tokenization or shell interpretation of incoming menu data occurs. Presentation-only overrides remain supported. The policy is never regenerated from shared menu input. `tools/policy_rules.py` holds the reviewed translation from menu text to argument lists and typed checks. `tests/policy_test.py` checks offline that every entry matches it.
 
-The broker accepts operation names and identifiers, not command strings. It looks up fixed argument lists itself. Only font choices, the one remaining provider, can parameterize those operations; values must appear in a freshly queried list and cannot start with an option prefix or contain control characters. Desktop application IDs are checked for option/path/control-character abuse and only launch after selection.
+The broker accepts operation names and identifiers, not command strings. It looks up fixed argument lists itself. Only font choices, the one remaining Provider, can parameterize those operations; values must appear in a freshly queried list and cannot start with an option prefix or contain control characters. Desktop application IDs are checked for option/path/control-character abuse and only launch after selection.
 
 QML invokes `/usr/bin/python3 -I` and `/usr/bin/timeout`. The broker invokes absolute `/usr/bin` executables with PATH fixed to `/usr/bin` and shell/Python startup hooks removed from the child environment. Some installed Omarchy commands internally use shells or request privileges; those remain trusted system programs and are only selected through the fixed policy. Terminal-wrapper command arguments are fixed, quoted strings from the policy, not shared menu text. This is not a sandbox for system commands or installed desktop applications.
 
 Only typed availability checks run automatically. They read state, apart from the one reviewed exception described below. A typed check is one of these:
 - a package, command or path test;
-- the exit status of a fixed check command;
+- the exit status of a fixed Check command;
 - a comparison of that command's output with a literal value;
 - `not`, `all` or `any` of other checks.
 
@@ -42,7 +42,7 @@ Rows with a `disabled` condition (for example, Install rows for software already
 
 Held after review: Install PHP, Laravel and Symfony (`install.development.php.*`). Omarchy 4.5 installs PHP from prebuilt binaries in a third-party GitHub repository (`github:nunomaduro/static-php-builds`) instead of Arch packages. They are listed in `HELD_ROWS` in `tools/policy_rules.py`. About 110 other rows stay hidden, most with commands that have never been reviewed.
 
-Future command/guard changes require an explicit reviewed policy update. Run `node tools/compatibility-report.cjs` to list blocked rows and their reasons. Then run `python3 tools/propose_policy.py [menu]` to draft condition updates for rows whose command is already approved. It never approves a new command or check command. Update `CommandPolicy.json` and `tests/fixtures/trusted-rows-*.txt` in the same change, so the diff shows which rows become visible. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
+Future command/guard changes require an explicit reviewed policy update. Run `node tools/compatibility-report.cjs` to list Blocked rows and their Block reasons. Then run `python3 tools/propose_policy.py [menu]` to draft condition updates for rows whose command is already approved. It never approves a new command or Check command. Update `CommandPolicy.json` and `tests/fixtures/trusted-rows-*.txt` in the same change, so the diff shows which rows become visible. Do not resolve incompatibilities by restoring evaluation of menu strings. Tests cover malicious executable-field overrides and typed dispatch; real applications are not launched during tests.
 
 ## Desktop application availability
 

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Each command policy entry must run what its reviewed menu text says.
+"""Each Command policy entry must run what its reviewed menu text says.
 
 Every entry stores the shared menu text it must match (actionText, whenText,
 checkedText, disabledText) beside the typed form the broker runs (argv, when,

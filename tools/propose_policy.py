@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Draft command policy updates from an Omarchy menu, for a person to review.
+"""Draft Command policy updates from an Omarchy menu, for a person to review.
 
     python3 tools/propose_policy.py [menu.jsonc] [--write]
 

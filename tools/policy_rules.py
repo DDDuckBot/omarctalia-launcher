@@ -1,4 +1,4 @@
-"""Reviewed rules that translate Omarchy menu text into command policy entries.
+"""Reviewed rules that translate Omarchy menu text into Command policy entries.
 
 These rules run offline only: tests/policy_test.py checks every policy entry
 against them, and tools/propose_policy.py uses them to draft entries for a
@@ -9,7 +9,7 @@ Actions become fixed argument lists. Conditions (`when`, `checked`,
 
   pkg / cmd          omarchy-pkg-present NAME, omarchy-cmd-present NAME
   path               [[ -d|-f|-x PATH ]], optionally negated inside the test
-  exit               a reviewed check command succeeds
+  exit               a reviewed Check command succeeds
   equals             [[ "$(COMMAND)" == "VALUE" ]] in the original 1.1 form:
                      the command must succeed and its trimmed output match
   output-equals      [[ $(COMMAND) == VALUE ]]    } as in bash: only trailing

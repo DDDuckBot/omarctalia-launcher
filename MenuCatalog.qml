@@ -385,7 +385,7 @@ Item {
     return Listing.isShown({model: MenuModel, items: root.items, itemOrder: root.itemOrder, when: root.answers.when}, entry)
   }
 
-  // A disabled row stays listed but dimmed and cannot be selected, as in
+  // A Disabled row stays listed but dimmed and cannot be selected, as in
   // Omarchy's menu: its `disabled:` condition holds (for example, the software
   // is installed). A row whose condition has no answer yet counts as disabled.
   function isDisabled(entry) {
@@ -431,7 +431,7 @@ Item {
     }
   }
 
-  // The reviewed command policy is the plugin's own file, as trusted as this
+  // The reviewed Command policy is the plugin's own file, as trusted as this
   // QML, so it is read directly. Blocking makes it available before any row is
   // judged; if it is missing or malformed every row with commands stays hidden.
   readonly property var commandPolicy: PolicyCheck.parsePolicy(policyFile.text())
@@ -518,7 +518,7 @@ Item {
     // the first: it would throw away the lines already read and never start.
     // The surviving tail then lands as the whole answer, and every id lost
     // with it loses its answer: its row hides, its checkmark goes, and a
-    // disabled row stays disabled. Wait for the run in flight and evaluate
+    // Disabled row stays disabled. Wait for the run in flight and evaluate
     // once it lands instead.
     if (guardProc.running) {
       root.guardsPending = true

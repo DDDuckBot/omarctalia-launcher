@@ -74,7 +74,7 @@ function normalizeItem(id, raw) {
     aliases: aliases,
     when: value.when || "",
     checked: value.checked || "",
-    // Kept so the policy check can see it; see PolicyCheck.js.
+    // Kept so the Policy check can see it; see PolicyCheck.js.
     disabled: value.disabled || ""
   }
 }
@@ -158,7 +158,7 @@ function mergeMenuSources(defaultItems, userItems, toEffectiveRow) {
 // the next merge then kept that orphan and appended a second row for the same
 // app, so the launcher listed it twice (and again on every later rescan).
 
-// Swaps every app row for the current set. Rows keep the order they arrive in;
+// Swaps every App row for the current set. Rows keep the order they arrive in;
 // ids already claimed (including duplicate desktop ids) are listed once.
 function mergeAppRows(items, itemOrder, appRows) {
   var source = items || ({})
@@ -188,8 +188,8 @@ function mergeAppRows(items, itemOrder, appRows) {
   return { items: nextItems, itemOrder: nextOrder }
 }
 
-// Swaps the rows one provider contributed, leaving every other item untouched.
-// Rows carry the id of the submenu that produced them, so a provider that runs
+// Swaps the rows one Provider contributed, leaving every other item untouched.
+// Rows carry the id of the submenu that produced them, so a Provider that runs
 // again drops its previous batch — a plugin that was just enabled disappears
 // from the Enable list — without disturbing static children declared in JSONC.
 function swapProviderRows(items, itemOrder, menuId, rows) {
@@ -221,7 +221,7 @@ function swapProviderRows(items, itemOrder, menuId, rows) {
 
 // Providers: reviewed broker listings that fill a menu with Menu rows. The
 // broker holds each one's list, current and set commands; tests keep these
-// names equal to the broker's and to the providers CommandPolicy.json trusts.
+// names equal to the broker's and to the Providers CommandPolicy.json trusts.
 // `apps` is filled by the launcher itself and is not listed here.
 var providers = {
   "fonts": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop font" }}
@@ -303,7 +303,7 @@ function isDescendantOf(items, id, ancestorId) {
   return false
 }
 
-// `ticked` adds the ✓ regardless of `checked:`; disabled rows are ticked, as in Omarchy's menu.
+// `ticked` adds the ✓ regardless of `checked:`; Disabled rows are ticked, as in Omarchy's menu.
 function labelFor(entry, checkedAnswers, ticked) {
   if (!entry) return ""
   if (ticked || (entry.checked && checkedAnswers && checkedAnswers[entry.id])) return entry.label + " ✓"

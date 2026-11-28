@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Compatibility report: lists every blocked row of an Omarchy menu with its
-// block reason and the values that differ from the command policy, for a person
+// Compatibility report: lists every Blocked row of an Omarchy menu with its
+// Block reason and the values that differ from the Command policy, for a person
 // to review before a policy update. It reads files only and runs nothing.
 //
 //   node tools/compatibility-report.cjs [menu.jsonc] [custom-menu.jsonc]
@@ -15,7 +15,7 @@ const check = require('../PolicyCheck.js');
 const ROOT = path.resolve(__dirname, '..');
 const menuPath = process.argv[2] || '/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc';
 const customPath = process.argv[3] || '';
-// A heading for every block reason; tests/policy.test.cjs checks none is missing.
+// A heading for every Block reason; tests/policy.test.cjs checks none is missing.
 const TITLES = {
   'not-in-policy': 'No command policy entry',
   'action-changed': 'Command changed',

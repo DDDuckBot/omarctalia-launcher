@@ -1,5 +1,24 @@
 # Product validation
 
+## 1.6.11 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only comments, docstrings and documentation change, apart from the version strings, so the launcher behaves exactly as in 1.6.10.
+
+- This settles the sweep left in 1.6.10. Comments, docstrings, the README, `SECURITY.md` and `UPSTREAM.md` now capitalise these glossary terms wherever they mean the concept: Menu row, Command policy, Policy check, Trusted row, Blocked row, Disabled row, Check command, Block reason, App row and Provider. Each replacement was applied as an exact match that had to occur once.
+- A diff check confirmed that no executable line changed except the version strings.
+- Left lowercase on purpose:
+  - Printed text: the "blocked menu rows" log line this file quotes, report headings, test names, PASS messages and errors.
+  - Identifiers and the `provider` field.
+  - "a typed policy check" in `command-broker.py`, which means a guard's check.
+  - "an unknown provider", because a name nobody reviewed is not a Provider.
+  - The Apps provider row, because Apps is not a Provider.
+  - The DNS provider.
+  - Single-word everyday terms such as answer, result, request, choice and listing.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- Code review against v1.6.10 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations and no wrong edits. It found three missed terms in `SECURITY.md` and `README.md`, and one wrong capital ("an unknown Provider"). All four were fixed.
+  - Round 2 found nothing new.
+
 ## 1.6.10 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only names and comments change, so the launcher behaves exactly as in 1.6.9.

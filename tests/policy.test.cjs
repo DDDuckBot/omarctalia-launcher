@@ -83,7 +83,7 @@ test('a link to the native Apps row is a link to a menu', () => {
   const merged = m.mergeMenuSources(upstream, parse({'my-apps': {label: 'My Apps', target: 'apps'}}), check.effectiveRow);
   assert.equal(merged.items['my-apps'].kind, 'link');
   assert.equal(merged.items.apps.kind, 'menu');
-  // Without the policy check's view of the row, Apps is an action and the link is refused.
+  // Without the Policy check's view of the row, Apps is an action and the link is refused.
   assert.throws(() => m.mergeMenuSources(upstream, parse({'my-apps': {target: 'apps'}})), /target a menu/);
 });
 

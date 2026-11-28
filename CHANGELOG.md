@@ -1,3 +1,10 @@
+# 1.6.11 — Glossary terms throughout comments and docs (2026-11-28)
+
+Nothing the launcher does changes; only comments, docstrings and documentation do.
+
+- Comments, docstrings, the README, `SECURITY.md` and `UPSTREAM.md` write the glossary's terms as it defines them: Menu row, Command policy, Policy check, Trusted row, Blocked row, Disabled row, Check command, Block reason, App row and Provider.
+- Text the launcher, broker, tests or tools print is unchanged, including the "blocked menu rows" log line that `VALIDATION.md` quotes. Where "policy check" means a guard's typed check rather than the glossary's Policy check, it is left lowercase, as is the DNS provider.
+
 # 1.6.10 — Glossary names in a test and comments (2026-11-28)
 
 Nothing the launcher does changes.

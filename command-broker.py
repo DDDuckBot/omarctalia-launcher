@@ -173,7 +173,7 @@ class Unanswered(Exception):
     """A condition the broker cannot answer; the launcher treats it as unknown."""
 
 def run_once(argv, results):
-    """Run a reviewed check command once per evaluation, reusing its result or failure."""
+    """Run a reviewed Check command once per evaluation, reusing its result or failure."""
     key=tuple(argv)
     if key not in results:
         try: results[key]=run(argv)

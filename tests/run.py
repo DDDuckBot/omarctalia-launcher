@@ -106,7 +106,7 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
         source=replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin')
         (faked/name).write_text(replace_once(source, 'import "../PolicyCheck.js"', 'import "PolicyCheck.js"'))
         execute_qml(faked/name,env)
-        # Without its command policy the catalog must hide every row with commands.
+        # Without its Command policy the catalog must hide every row with commands.
         unpoliced=temp/'no-policy'; unpoliced.mkdir()
         for name in RUNTIME:
             if name!='CommandPolicy.json': shutil.copy2(ROOT/name,unpoliced/name)
