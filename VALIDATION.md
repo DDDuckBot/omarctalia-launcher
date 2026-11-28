@@ -11,7 +11,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
   - Round 1 found no hard violations and no defects. It asked what Escape should do to a search typed in a menu; the owner chose to clear it first, like Omarchy's menu. It also noted untested cases (several levels, a menu opened from search), which now have tests.
   - Round 2 found nothing new.
   - Left as is: two branches of the Escape handler test for the top level, as `goBack()` also does; the chain reads top to bottom.
-- Not run: a live test in the running shell.
+- Live test: after installing 1.6.7 and restarting the shell, the owner checked that Escape from Setup › Defaults goes back two levels and then closes, that in Learn Escape leaves insert mode, clears the search and then goes back, and that Escape from a menu opened from a search for `capture` returns to that search with its row selected. All passed.
 
 ## 1.6.6 checks — 2026-11-28
 
