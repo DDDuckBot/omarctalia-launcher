@@ -1,5 +1,19 @@
 # Product validation
 
+## 1.5.1 checks — 2026-11-27
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- `/usr/bin/python3 -B tests/run.py` passes every suite: 52 availability tests, 9 model tests, broker/security, calculator, URL, VM and installer tests, and the CatalogChecks (6), IconChecks (2), AppAvailabilityChecks (16), IconFailureChecks (2) and UiChecks (11) QML phases.
+- The installed Omarchy 4.5 default menu now has descriptions for every row, and the model test passes on this host again.
+- New tests: the Apps row stays visible with Omarchy 4.5's dock action and ignores user-supplied actions there. QML and broker policy copies are identical. Reviewed rows have exact argument lists. Session actions dispatch by ID.
+- Before the colour fix, UI tests on Qt 6.12 resolved `Color` to Qt's own type and logged 22 binding errors. Qualified `Commons.Color` bindings log none, and the theme-switching assertions pass.
+- `omarchy-plugin-validate` passes.
+- The scripts behind each approved row were read: `omarchy-system` (it accepts only logout/reboot/shutdown), `omarchy-bar position` (it validates the edge), `omarchy-branding-about`, `omarchy-branding-screensaver` and the fonts provider scripts. This is not a security audit.
+- With the reviewed policy, 197 of 358 executable rows in the installed default menu remain blocked (212 before). Apps and Appearance are visible with or without the personal override.
+
+Not yet checked: the installed plugin has not been updated, and the release has not been tried in the live shell.
+
 ## Revised unreleased TryExec candidate — 2026-10-08
 
 Prepared against `15853b0e8a0aa953face324e69b3b822cb91a398` (v1.4.1),

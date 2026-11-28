@@ -125,3 +125,8 @@ for invalid in ['file:///etc/passwd','javascript:alert(1)','https://user:pass@ex
  except ValueError:pass
  else:raise AssertionError('Invalid URL accepted')
 print('PASS: URL broker passes one literal argument and rejects unsupported inputs')
+for verb in ['logout','reboot','shutdown']:
+ assert b.action('action','system.'+verb)==['/usr/bin/omarchy-system',verb]
+assert b.action('action','appearance.top-bar.position.left')==['/usr/bin/omarchy-bar','position','left']
+assert b.action('action','appearance.branding.about.default')==['/usr/bin/omarchy-branding-about','reset']
+print('PASS: reviewed session and appearance actions use fixed argument lists')

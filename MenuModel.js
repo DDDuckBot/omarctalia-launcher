@@ -57,7 +57,10 @@ function normalizeItem(id, raw) {
     parent = id.indexOf(".") >= 0 ? id.split(".").slice(0, -1).join(".") : "root"
   if (id === "root") parent = ""
 
-  var kind = value.action ? "action" : (value.target ? "link" : "menu")
+  // This launcher lists applications itself, so an action on its Apps provider
+  // (Omarchy 4.5 opens the dock there) is dropped and can never be dispatched.
+  var action = id === "apps" && value.provider === "apps" ? "" : (value.action || "")
+  var kind = action ? "action" : (value.target ? "link" : "menu")
 
   return {
     id: id,
@@ -69,7 +72,7 @@ function normalizeItem(id, raw) {
     title: value.title || "",
     target: value.target || "",
     description: value.description || "",
-    action: value.action || "",
+    action: action,
     provider: value.provider || "",
     aliases: aliases,
     when: value.when || "",

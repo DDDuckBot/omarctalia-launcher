@@ -154,34 +154,37 @@ var entries = {
     "checked": null
   },
   "system.logout": {
-    "actionText": "omarchy-system-logout",
+    "actionText": "omarchy-system logout",
     "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
-      "/usr/bin/omarchy-system-logout"
+      "/usr/bin/omarchy-system",
+      "logout"
     ],
     "when": null,
     "checked": null
   },
   "system.reboot": {
-    "actionText": "omarchy-system-reboot",
+    "actionText": "omarchy-system reboot",
     "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
-      "/usr/bin/omarchy-system-reboot"
+      "/usr/bin/omarchy-system",
+      "reboot"
     ],
     "when": null,
     "checked": null
   },
   "system.shutdown": {
-    "actionText": "omarchy-system-shutdown",
+    "actionText": "omarchy-system shutdown",
     "whenText": "",
     "checkedText": "",
     "provider": "",
     "argv": [
-      "/usr/bin/omarchy-system-shutdown"
+      "/usr/bin/omarchy-system",
+      "shutdown"
     ],
     "when": null,
     "checked": null
@@ -4778,6 +4781,139 @@ var entries = {
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/passwd"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.font": {
+    "actionText": "",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "fonts",
+    "argv": null,
+    "when": null,
+    "checked": null
+  },
+  "appearance.top-bar.position.top": {
+    "actionText": "omarchy-bar position top",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "position",
+      "top"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.top-bar.position.bottom": {
+    "actionText": "omarchy-bar position bottom",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "position",
+      "bottom"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.top-bar.position.left": {
+    "actionText": "omarchy-bar position left",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "position",
+      "left"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.top-bar.position.right": {
+    "actionText": "omarchy-bar position right",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "position",
+      "right"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.about.text": {
+    "actionText": "omarchy-branding-about text",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-about",
+      "text"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.about.image": {
+    "actionText": "omarchy-branding-about image",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-about",
+      "image"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.about.default": {
+    "actionText": "omarchy-branding-about reset",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-about",
+      "reset"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.screensaver.text": {
+    "actionText": "omarchy-branding-screensaver text",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-screensaver",
+      "text"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.screensaver.image": {
+    "actionText": "omarchy-branding-screensaver image",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-screensaver",
+      "image"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "appearance.branding.screensaver.default": {
+    "actionText": "omarchy-branding-screensaver reset",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-branding-screensaver",
+      "reset"
     ],
     "when": null,
     "checked": null

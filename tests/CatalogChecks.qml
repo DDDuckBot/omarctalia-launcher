@@ -46,6 +46,16 @@ Item {
             verify(!catalog.isVisible(catalog.item('custom')))
             verify(!catalog.issues.policy)
         }
+        function test_apps_dock_action_stays_visible() {
+            var upstream = '{"apps":{"label":"Apps","provider":"apps","action":"omarchy-shell omarchy.dock apps"}}'
+            verify(catalog.acceptSource(upstream, false))
+            verify(!catalog.item('apps').policyBlocked)
+            verify(catalog.isVisible(catalog.item('apps')))
+            compare(catalog.item('apps').kind, 'menu')
+            verify(catalog.acceptSource('{"apps":{"action":"echo injected"}}', true))
+            verify(catalog.isVisible(catalog.item('apps')))
+            compare(catalog.item('apps').action, '')
+        }
         function test_description_override_allowed() {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)
             verify(catalog.isVisible(catalog.item('about')))

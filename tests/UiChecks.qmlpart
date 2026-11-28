@@ -30,14 +30,16 @@
             compare(found, 2)
         }
         function test_application_search_priority() {
-            tryVerify(function() { return catalog.item("setup.default.browser.chromium") !== null }, 4000)
-            catalog.whenResults = {"setup.default.browser.chromium": true}
-            searchField.text = "chromium"
-            verify(results.some(function(e) { return e.kind === "app" && e.appId === "chromium" }))
-            tryVerify(function() { return results.some(function(e) { return e.kind === "action" }) }, 4000)
-            compare(results[0].kind, "app")
-            compare(results[0].appId, "chromium")
-            compare(appList.currentIndex, 0)
+            // A presentation-only description makes an approved action match the app's name.
+            verify(catalog.acceptSource('{"about":{"description":"Chromium details"}}', true))
+            try {
+                searchField.text = "chromium"
+                verify(results.some(function(e) { return e.kind === "app" && e.appId === "chromium" }))
+                tryVerify(function() { return results.some(function(e) { return e.kind === "action" && e.id === "about" }) }, 4000)
+                compare(results[0].kind, "app")
+                compare(results[0].appId, "chromium")
+                compare(appList.currentIndex, 0)
+            } finally { catalog.acceptSource('{}', true) }
         }
         function test_enter_during_app_revalidation() {
             searchField.text = "Availability Revalidation Fixture"
@@ -110,7 +112,7 @@
         function test_menu() {
 
             openReady()
-            check(find("Apps") >= 0 && find("Learn") >= 0 && find("Trigger") >= 0 && find("Style") >= 0 && find("Setup") >= 0, "Root categories")
+            check(find("Apps") >= 0 && find("Learn") >= 0 && find("Trigger") >= 0 && find("Appearance") >= 0 && find("Setup") >= 0, "Root categories")
             console.log("TEST root categories:", results.map(function(e) { return e.name }).join(", "))
             root.launch(find("Apps"))
             check(root.opened && root.activeMenu === "apps" && results.length > 0, "Apps drilldown")
@@ -144,11 +146,20 @@
             check(root.activeMenu === "trigger.capture", "Enter category from search")
             root.goBack()
             check(searchField.text === "capture" && root.activeMenu === "root", "Search history restored")
-            catalog.whenResults = {"trigger.hardware.laptop-display": false}
-            searchField.text = "laptop display"
-            check(!results.some(function(e) { return e.id === "trigger.hardware.laptop-display" }), "Guard hides action")
-            catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code\nFira-Code\tFira-Code\tFira Code", "style.font", "fonts")
-            check(catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "style.font" }).length === 2, "Provider collision preserves both fonts")
+            catalog.whenResults = {"setup.security.fingerprint": true}
+            searchField.text = "fingerprint"
+            check(results.some(function(e) { return e.id === "setup.security.fingerprint" }), "Passing guard shows action")
+            catalog.whenResults = {"setup.security.fingerprint": false}
+            searchField.text = "fingerprint "
+            check(!results.some(function(e) { return e.id === "setup.security.fingerprint" }), "Guard hides action")
+            searchField.text = "reboot"
+            var reboot = results.findIndex(function(e) { return e.id === "system.reboot" })
+            check(reboot >= 0, "Reviewed Omarchy 4.5 session action visible")
+            root.launch(reboot)
+            check(!root.opened && lastDispatch[3] === "action" && lastDispatch[4] === "system.reboot", "Session action dispatches by ID")
+            openReady()
+            catalog.mergeProviderRows("Fira Code\tFira Code\tFira Code\nFira-Code\tFira-Code\tFira Code", "appearance.font", "fonts")
+            check(catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "appearance.font" }).length === 2, "Provider collision preserves both fonts")
             root.close()
             openReady()
             check(root.activeMenu === "root" && searchField.text === "", "Reopen reset")
@@ -166,7 +177,7 @@
             searchField.text = "community help"
             check(results.some(function(e) { return e.id === "learn" }), "Search description words")
             openReady()
-            check(results.find(function(e) { return e.id === "style" }).comment === MenuDescriptions.describe(catalog.item("style")), "Category subtitle shown")
+            check(results.find(function(e) { return e.id === "appearance" }).comment === MenuDescriptions.describe(catalog.item("appearance")), "Category subtitle shown")
             console.log("PASS descriptions for", covered, "menu/provider entries, source precedence and description search")
         }
         function test_link_navigation() {
@@ -260,23 +271,23 @@
             compare(searchField.text, "")
 
             // Update the same singleton used by shell theme IPC, in this isolated process only.
-            Color.loadUserShell("")
-            Color.loadColors('foreground = "#eeeeee"\nbackground = "#111111"\naccent = "#77aaff"')
-            Color.loadShell('[menu]\nbackground = "#112233"\ntext = "#eeeeee"\nselected-background = "#334455"\nselected-background-alpha = 1\nselected-text = "#77aaff"\nborder = "#445566"')
+            Commons.Color.loadUserShell("")
+            Commons.Color.loadColors('foreground = "#eeeeee"\nbackground = "#111111"\naccent = "#77aaff"')
+            Commons.Color.loadShell('[menu]\nbackground = "#112233"\ntext = "#eeeeee"\nselected-background = "#334455"\nselected-background-alpha = 1\nselected-text = "#77aaff"\nborder = "#445566"')
             wait(10)
             compare(String(card.color), "#112233")
             compare(String(searchField.color), "#eeeeee")
             compare(String(appList.currentItem.color), "#334455")
-            Color.loadColors('foreground = "#111111"\nbackground = "#ffffff"\naccent = "#2244aa"')
-            Color.loadShell('[menu]\nbackground = "#ffffff"\ntext = "#111111"\nselected-background = "#ddeeff"\nselected-background-alpha = 1\nselected-text = "#2244aa"\nborder = "#667788"')
+            Commons.Color.loadColors('foreground = "#111111"\nbackground = "#ffffff"\naccent = "#2244aa"')
+            Commons.Color.loadShell('[menu]\nbackground = "#ffffff"\ntext = "#111111"\nselected-background = "#ddeeff"\nselected-background-alpha = 1\nselected-text = "#2244aa"\nborder = "#667788"')
             wait(10)
             compare(String(card.color), "#ffffff")
             compare(String(searchField.color), "#111111")
             compare(String(appList.currentItem.color), "#ddeeff")
             compare(String(backButton.background.border.color), "#667788")
             compare(String(scrollBar.contentItem.color), "#2244aa")
-            compare(searchField.selectionColor, Color.menu.selectedBackground)
-            compare(root.secondaryText, Util.alpha(Color.menu.text, 0.65))
+            compare(searchField.selectionColor, Commons.Color.menu.selectedBackground)
+            compare(root.secondaryText, Util.alpha(Commons.Color.menu.text, 0.65))
             console.log("PASS vi disabled/enabled key events and live dark-to-light theme bindings")
         }
         function cleanupTestCase() {

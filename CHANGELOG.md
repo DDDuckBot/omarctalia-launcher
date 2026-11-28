@@ -1,3 +1,12 @@
+# 1.5.1 — First Omarchy 4.5 compatibility fixes (2026-11-27)
+
+- Show Apps on Omarchy 4.5 without a personal-menu override. The launcher lists applications itself and now ignores the dock action Omarchy 4.5 added to that row.
+- Restore Logout, Reboot and Shutdown through Omarchy 4.5's `omarchy-system` command.
+- Restore the Appearance category, with Font, bar position and About/screensaver branding rows reviewed under their new IDs.
+- Use Omarchy's qualified theme colors, which Qt 6.12's own `Color` type had replaced, so launcher colors follow the theme again.
+- Describe Omarchy 4.5's new and renamed menu rows.
+- Test that the QML and broker policy copies match. Other changed Omarchy 4.5 rows stay hidden pending review.
+
 # 1.5.0 — Desktop-entry availability (2026-10-08)
 
 - Filter Apps/search using the effective desktop definition's generic TryExec requirement.

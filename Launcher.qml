@@ -8,6 +8,8 @@ import "MenuDescriptions.js" as MenuDescriptions
 import "Calculator.js" as Calculator
 import "UrlSearch.js" as UrlSearch
 import qs.Commons
+// Qt 6.12 adds its own QtQuick Color type, so theme colours use the qualified name.
+import qs.Commons as Commons
 import Quickshell.Wayland
 
 Item {
@@ -22,9 +24,9 @@ Item {
     property bool viModeEnabled: true
 
     readonly property bool searchEditable: !viModeEnabled || insertMode
-    readonly property color secondaryText: Util.alpha(Color.menu.text, 0.65)
-    readonly property color inputBackground: Util.alpha(Color.menu.text, 0.05)
-    readonly property color hoverBackground: Util.alpha(Color.menu.text, 0.08)
+    readonly property color secondaryText: Util.alpha(Commons.Color.menu.text, 0.65)
+    readonly property color inputBackground: Util.alpha(Commons.Color.menu.text, 0.05)
+    readonly property color hoverBackground: Util.alpha(Commons.Color.menu.text, 0.08)
     onViModeEnabledChanged: {
         insertMode = false
         if (opened) searchField.forceActiveFocus()
@@ -286,7 +288,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Color.menu.scrim
+            color: Commons.Color.menu.scrim
 
             MouseArea {
                 anchors.fill: parent
@@ -303,8 +305,8 @@ Item {
             anchors.centerIn: parent
 
             radius: 20
-            color: Color.menu.background
-            border.color: Color.menu.border
+            color: Commons.Color.menu.background
+            border.color: Commons.Color.menu.border
             border.width: 1
 
             MouseArea {
@@ -338,7 +340,7 @@ Item {
                         onClicked: root.goBack()
                         contentItem: Text {
                             text: backButton.text
-                            color: backButton.down || backButton.hovered ? Color.menu.selectedText : Color.menu.text
+                            color: backButton.down || backButton.hovered ? Commons.Color.menu.selectedText : Commons.Color.menu.text
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -346,15 +348,15 @@ Item {
                             implicitWidth: 70
                             implicitHeight: 32
                             radius: 8
-                            color: backButton.down || backButton.hovered ? Color.menu.selectedBackground : root.inputBackground
-                            border.color: Color.menu.border
+                            color: backButton.down || backButton.hovered ? Commons.Color.menu.selectedBackground : root.inputBackground
+                            border.color: Commons.Color.menu.border
                         }
                     }
                     Text {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: root.activeMenu === "root" ? "Home" : "Home › " + catalog.pathFor(root.activeMenu)
-                        color: Color.menu.text
+                        color: Commons.Color.menu.text
                         font.pixelSize: 14
                         elide: Text.ElideMiddle
                     }
@@ -365,7 +367,7 @@ Item {
                     Layout.fillWidth: true
                     visible: text.length > 0
                     text: [catalog.statusMessage, iconResolver.statusMessage].filter(function(v) { return v }).join(" · ")
-                    color: Color.menu.text
+                    color: Commons.Color.menu.text
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
@@ -384,16 +386,16 @@ Item {
                     placeholderText: !root.searchEditable ? "Press i to search" : root.activeMenu === "root" ? "Search apps and actions..." : "Search " + catalog.pathFor(root.activeMenu) + "..."
 
                     font.pixelSize: 18
-                    color: Color.menu.text
+                    color: Commons.Color.menu.text
                     placeholderTextColor: root.secondaryText
-                    selectionColor: Color.menu.selectedBackground
-                    selectedTextColor: Color.menu.selectedText
+                    selectionColor: Commons.Color.menu.selectedBackground
+                    selectedTextColor: Commons.Color.menu.selectedText
 
                     background: Rectangle {
                         radius: 14
                         color: root.inputBackground
                         border.width: 1
-                        border.color: root.searchEditable ? Color.menu.selectedText : "transparent"
+                        border.color: root.searchEditable ? Commons.Color.menu.selectedText : "transparent"
                     }
 
                     onTextChanged: {
@@ -427,7 +429,7 @@ Item {
                                 implicitWidth: 6
                                 implicitHeight: 40
                                 radius: 3
-                                color: Color.menu.selectedText
+                                color: Commons.Color.menu.selectedText
                                 opacity: scrollBar.active || scrollBar.hovered ? 0.8 : 0.35
                             }
                             background: Rectangle { color: "transparent" }
@@ -440,8 +442,8 @@ Item {
                             width: appList.width
                             height: 64
                             radius: 10
-                            color: appList.currentIndex === index ? Color.menu.selectedBackground : (rowMouse.containsMouse ? root.hoverBackground : "transparent")
-                            border.color: appList.currentIndex === index ? Color.menu.selectedBorder : "transparent"
+                            color: appList.currentIndex === index ? Commons.Color.menu.selectedBackground : (rowMouse.containsMouse ? root.hoverBackground : "transparent")
+                            border.color: appList.currentIndex === index ? Commons.Color.menu.selectedBorder : "transparent"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -469,7 +471,7 @@ Item {
                                         visible: appIcon.status !== Image.Ready
                                         text: row.modelData.glyph || String(row.modelData.name || "?").charAt(0).toUpperCase()
                                         font.family: row.modelData.iconFont || "monospace"
-                                        color: Color.menu.selectedText
+                                        color: Commons.Color.menu.selectedText
                                         font.pixelSize: 24
                                     }
                                 }
@@ -480,7 +482,7 @@ Item {
                                         textFormat: Text.PlainText
                                         Layout.fillWidth: true
                                         text: row.modelData.name || row.modelData.id
-                                        color: appList.currentIndex === row.index ? Color.menu.selectedText : Color.menu.text
+                                        color: appList.currentIndex === row.index ? Commons.Color.menu.selectedText : Commons.Color.menu.text
                                         font.pixelSize: 16
                                         elide: Text.ElideRight
                                     }
@@ -488,7 +490,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: row.modelData.comment || "Run " + row.modelData.name
                                         textFormat: Text.PlainText
-                                        color: appList.currentIndex === row.index ? Util.alpha(Color.menu.selectedText, 0.75) : root.secondaryText
+                                        color: appList.currentIndex === row.index ? Util.alpha(Commons.Color.menu.selectedText, 0.75) : root.secondaryText
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
                                     }
@@ -496,7 +498,7 @@ Item {
                                 Text {
                                     visible: row.modelData.kind === "menu" || row.modelData.kind === "link"
                                     text: "›"
-                                    color: Color.menu.selectedText
+                                    color: Commons.Color.menu.selectedText
                                     font.pixelSize: 26
                                 }
                             }
