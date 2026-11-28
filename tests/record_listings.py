@@ -22,10 +22,10 @@ probe = '''
         name: "ListingProbe"
         when: root.opened
         function test_record() {
-            tryVerify(function() { return catalog.rowsLoaded && catalog.providersLoaded.apps && !catalog.appsPending }, 8000)
+            tryVerify(function() { return catalog.rowsLoaded && catalog.appsLive && !catalog.appsPending }, 8000)
             verify(catalog.acceptSource(FIXTURE, false))
             verify(catalog.acceptSource("{}", true))
-            tryVerify(function() { return catalog.providersLoaded.apps && !catalog.appsPending }, 8000)
+            tryVerify(function() { return catalog.appsLive && !catalog.appsPending }, 8000)
             catalog.mergeProviderRows("Fira Code\\tFira Code\\tJetBrains Mono\\nJetBrains Mono\\tJetBrains Mono\\tJetBrains Mono", "appearance.font", "fonts")
             var when = ({}), checked = ({}), disabled = ({})
             for (var id of catalog.itemOrder) { var e = catalog.item(id); if (e.when) when[id] = id !== "system.hibernate"; if (e.checked) checked[id] = id === "setup.default.browser.brave"; if (e.disabled) disabled[id] = id === "install.terminal.kitty" }

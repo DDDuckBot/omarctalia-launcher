@@ -1,5 +1,20 @@
 # Product validation
 
+## 1.6.6 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.
+
+- Provider loading runs against a fake broker in four new CatalogChecks tests: a second load waits behind a slow one and then runs; a reply for a menu rebuilt meanwhile is ignored; a failed load sets the issue, is not marked loaded, and is retried on the next visit; entering the fonts menu reloads it while searching does not. Two deliberate breaks, removing the stale-reply check and making the volatile reset do nothing, each made one of these tests fail.
+- Every write to `providersLoaded` goes through `markProviderLoaded`, which replaces the map; `providerQueue` is reassigned, never shifted.
+- Small behaviour differences, found in review: a request arriving between one load finishing and the next starting now waits behind menus already queued, instead of overtaking them; an unsupported Provider no longer holds up the menus queued behind it; and a second row whose Provider is `apps` in a custom menu now also counts as the Apps menu being live (before, only the row with ID `apps` did). The listing snapshot still matches.
+- Icons: `resolve` ignored the removed parameters already, `AppLibrary.iconSource` only computed a value, and the fallback retry produced the same source, so no row can show a different icon or placeholder. The icon cache test passes with the one-argument `resolve`.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, including 40 Node tests, CatalogChecks (14), AppAvailabilityChecks (16) and UiChecks (15). `omarchy-plugin-validate` passes.
+- Code review against v1.6.5 (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found no hard violations and no defects. Fixed: the three copies of the copy-on-write step became `markProviderLoaded`, the `Launcher.qml` comment now says the broker does not check `when` again, and the changelog documents the queue-order and unsupported-Provider differences. Dropping the repeated eligibility check in search was tried and reverted: it would walk the ancestors of every row on each keystroke.
+  - Round 2 found nothing new.
+  - Left as they are: `entry` as the name of local rows, matching the rest of the file.
+- Not run: a live test in the running shell.
+
 ## 1.6.5 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0.

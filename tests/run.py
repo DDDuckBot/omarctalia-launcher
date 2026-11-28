@@ -25,9 +25,20 @@ def replace_present(source, anchor, replacement):
 # command-broker.py prints them. Ids may hold colons; an unknown tag and a line that is
 # no answer are ignored; the id "unanswered" has no line at all.
 FAKE_GUARDS = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:1', 'not-an-answer']
-FAKE_BROKER = f'''import sys
-# A fake command-broker.py for CatalogChecks.qml: fixed guard answers, and nothing else runs.
+# Its `provider fonts` answers come from a control file beside it that CatalogChecks.qml
+# writes: `answer` and `other` give two different font lists, `slow` answers after a
+# second, and `fail` exits with an error.
+FAKE_BROKER = f'''import sys, time
+from pathlib import Path
+# A fake command-broker.py for CatalogChecks.qml: fixed answers, and nothing else runs.
 if sys.argv[1:] == ['guards']: print({chr(10).join(FAKE_GUARDS)!r})
+elif sys.argv[1:] == ['provider', 'fonts']:
+    control = Path(__file__).with_name('provider-behaviour')
+    behaviour = control.read_text().strip() if control.exists() else 'answer'
+    if behaviour == 'slow': time.sleep(1)
+    if behaviour == 'fail': sys.exit(1)
+    fonts = ['Hack'] if behaviour == 'other' else ['Fira Code', 'JetBrains Mono']
+    for font in fonts: print(font + chr(9) + font + chr(9) + 'JetBrains Mono')
 else: sys.exit(2)
 '''
 

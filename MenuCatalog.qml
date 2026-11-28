@@ -76,9 +76,13 @@ Item {
   property var items: ({})
   property var itemOrder: []
   property bool rowsLoaded: false
-  property int providerRevision: 0
+  // Goes up each time the menu is rebuilt; a Provider or check reply from an
+  // older menu is ignored.
+  property int menuRevision: 0
   property var providersLoaded: ({})
   property var providerQueue: []
+  // Whether the Apps menu is filled from the app catalog (Apps is not a Provider).
+  property bool appsLive: false
   property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
   // Optional explicit real path for dotfiles-managed menus; no symlinks are followed.
   property string customMenuPath: ""
@@ -89,7 +93,7 @@ Item {
   function prepare() {
     refreshSources()
     evaluateGuards()
-    if (root.providersLoaded["apps"]) root.mergeAppRows()
+    if (root.appsLive) root.mergeAppRows()
     loadProviderForMenu("apps")
     loadProviderForMenu(activeMenu)
   }
@@ -103,9 +107,10 @@ Item {
   function rebuildItemsFromSources() {
     var mergedMenu = MenuModel.mergeMenuSources(root.defaultMenuItems, root.userMenuItems, PolicyCheck.effectiveRow)
     root.answers = PolicyCheck.parseAnswers("")
-    root.providerRevision += 1
+    root.menuRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
+    root.appsLive = false
     var judged = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}))
     root.setIssue("policy", root.commandPolicy ? "" : "Command policy could not be loaded; menu commands are hidden.")
     if (judged.blockedCount !== root.blockedRowCount) {
@@ -277,27 +282,63 @@ Item {
     }
   }
 
-  function startProviderForMenu(id) {
+  // Whether a menu still needs its rows from a Provider (or, for Apps, from the
+  // launcher's own app catalog): the row exists, is not Blocked, names one, and
+  // has not loaded since the menu was last rebuilt.
+  function needsProviderRows(id) {
     var entry = root.item(id)
-    if (!entry || entry.policyBlocked || !entry.provider || root.providersLoaded[id]) return
-    if (entry.provider === "apps") {
-      root.providersLoaded[id] = true
+    if (!entry || entry.policyBlocked || !entry.provider) return false
+    return entry.provider === "apps" ? !root.appsLive : !root.providersLoaded[id]
+  }
+
+  // Records whether a menu's Provider rows are loaded. The map is replaced,
+  // never written in place (see MenuModel.js on lost writes).
+  function markProviderLoaded(id, loaded) {
+    var next = Object.assign({}, root.providersLoaded)
+    next[id] = loaded
+    root.providersLoaded = next
+  }
+
+  // Loads a menu's Provider rows, or queues them behind the load in flight.
+  // Apps comes from the shared app catalog, never from the broker, so it never queues.
+  function loadProviderForMenu(id) {
+    if (!root.needsProviderRows(id)) return
+    if (root.item(id).provider === "apps") {
+      root.appsLive = true
       root.mergeAppRows()
       return
     }
-    if (!MenuModel.providers[entry.provider]) {
-      root.setIssue("provider:" + id, "This menu provider is not supported: " + entry.provider)
+    if (root.providerQueue.indexOf(id) < 0) root.providerQueue = root.providerQueue.concat([id])
+    root.startNextProvider()
+  }
+
+  // Starts the first queued menu that still needs its rows, unless a load is in
+  // flight. Runs for each new request and again after each reply, so menus load
+  // in the order they were asked for. The queue is replaced, never shifted.
+  function startNextProvider() {
+    if (providerProc.running) return
+    var queue = root.providerQueue
+    while (queue.length > 0) {
+      var id = queue[0]
+      queue = queue.slice(1)
+      if (!root.needsProviderRows(id)) continue
+      var entry = root.item(id)
+      if (!MenuModel.providers[entry.provider]) {
+        root.setIssue("provider:" + id, "This menu provider is not supported: " + entry.provider)
+        continue
+      }
+      root.providerQueue = queue
+      root.markProviderLoaded(id, true)
+      providerProc.menuId = id
+      providerProc.providerKey = entry.provider
+      providerProc.revision = root.menuRevision
+      providerProc.collected = ""
+      providerProc.overflow = false
+      providerProc.command = ["/usr/bin/timeout", "--kill-after=2s", root.lookupTimeoutSeconds + "s", "/usr/bin/python3", "-I", root.broker, "provider", entry.provider]
+      providerProc.running = true
       return
     }
-
-    root.providersLoaded[id] = true
-    providerProc.menuId = id
-    providerProc.providerKey = entry.provider
-    providerProc.revision = root.providerRevision
-    providerProc.collected = ""
-    providerProc.overflow = false
-    providerProc.command = ["/usr/bin/timeout", "--kill-after=2s", root.lookupTimeoutSeconds + "s", "/usr/bin/python3", "-I", root.broker, "provider", entry.provider]
-    providerProc.running = true
+    root.providerQueue = queue
   }
 
   function mergeProviderRows(rows, menuId, providerKey) {
@@ -309,55 +350,23 @@ Item {
     if (root.opened) root.rebuildDisplay()
   }
 
-  function startNextProvider() {
-    if (providerProc.running) return
-
-    while (root.providerQueue.length > 0) {
-      var id = root.providerQueue.shift()
-      var entry = root.item(id)
-      if (!entry || !entry.provider || root.providersLoaded[id]) continue
-
-      root.startProviderForMenu(id)
-      return
-    }
-  }
-
   // Entering a submenu is the one moment a volatile list is worth paying for
   // again: it may have been reshaped by the last pick from it. Search doesn't
   // invalidate, or every keystroke would restart the same enumeration.
   function invalidateVolatileProvider(id) {
     var entry = root.item(id)
     var spec = entry && entry.provider ? MenuModel.providers[entry.provider] : null
-    if (spec && spec.volatile) root.providersLoaded[id] = false
-  }
-
-  function loadProviderForMenu(id) {
-    var entry = root.item(id)
-    if (!entry || entry.policyBlocked || !entry.provider || root.providersLoaded[id]) return
-
-    // Native providers don't touch providerProc, so they never need to queue.
-    if (entry.provider === "apps") {
-      root.startProviderForMenu(id)
-      return
-    }
-
-    if (providerProc.running) {
-      if (root.providerQueue.indexOf(id) < 0) root.providerQueue = root.providerQueue.concat([id])
-      return
-    }
-
-    root.startProviderForMenu(id)
+    if (!spec || !spec.volatile) return
+    root.markProviderLoaded(id, false)
   }
 
   function loadProvidersForSearch() {
     var active = root.item(root.activeMenu) ? root.activeMenu : "root"
-
     for (var i = 0; i < root.itemOrder.length; i++) {
-      var entry = root.item(root.itemOrder[i])
-      if (!entry || !entry.provider || root.providersLoaded[entry.id]) continue
-      if (active !== "root" && entry.id !== active && !root.isDescendantOf(entry.id, active)) continue
-
-      root.loadProviderForMenu(entry.id)
+      var id = root.itemOrder[i]
+      if (!root.needsProviderRows(id)) continue  // cheap test first: most rows have no Provider
+      if (active !== "root" && id !== active && !root.isDescendantOf(id, active)) continue
+      root.loadProviderForMenu(id)
     }
   }
 
@@ -398,14 +407,12 @@ Item {
       }
     }
     onExited: function(exitCode, exitStatus) {
-      if (providerProc.revision === root.providerRevision) {
+      if (providerProc.revision === root.menuRevision) {
         if (exitCode === 0 && exitStatus === 0 && !providerProc.overflow) {
           root.mergeProviderRows(providerProc.collected, providerProc.menuId, providerProc.providerKey)
           root.setIssue("provider:" + providerProc.menuId, "")
         } else {
-          var next = Object.assign({}, root.providersLoaded)
-          next[providerProc.menuId] = false
-          root.providersLoaded = next
+          root.markProviderLoaded(providerProc.menuId, false)
           root.setIssue("provider:" + providerProc.menuId, "Could not refresh menu choices; reopen this category to retry.")
         }
       }
@@ -416,12 +423,12 @@ Item {
 
   Connections {
     target: DesktopEntries.applications
-    function onValuesChanged() { if (!root.appLibrary && root.providersLoaded["apps"]) root.mergeAppRows() }
+    function onValuesChanged() { if (!root.appLibrary && root.appsLive) root.mergeAppRows() }
   }
   Connections {
     target: root.appLibrary
     function onAppsChanged() {
-      if (root.providersLoaded["apps"]) root.mergeAppRows()
+      if (root.appsLive) root.mergeAppRows()
     }
   }
 
@@ -521,7 +528,7 @@ Item {
     root.guardsPending = false
 
     guardProc.collected = ""
-    guardProc.revision = root.providerRevision
+    guardProc.revision = root.menuRevision
     guardProc.overflow = false
     guardProc.command = ["/usr/bin/timeout", "--kill-after=2s", root.lookupTimeoutSeconds + "s", "/usr/bin/python3", "-I", root.broker, "guards"]
     guardProc.running = true
@@ -543,7 +550,7 @@ Item {
       // the rows it reached, and a row whose `when:` went unanswered shows.
       // Keep the last complete set rather than let a half-read one through.
       // A signal leaves the exit code at 0, so the status is what tells us.
-      if (guardProc.revision !== root.providerRevision) {
+      if (guardProc.revision !== root.menuRevision) {
         Qt.callLater(function() { root.evaluateGuards() })
         return
       }

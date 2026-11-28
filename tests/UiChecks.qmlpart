@@ -8,7 +8,7 @@
         when: root.opened
         function openReady() {
             root.open("{}")
-            tryVerify(function() { return catalog.rowsLoaded && catalog.providersLoaded.apps && !catalog.appsPending }, 6000)
+            tryVerify(function() { return catalog.rowsLoaded && catalog.appsLive && !catalog.appsPending }, 6000)
             wait(50)
         }
         function init() { root.viModeEnabled = true; openReady() }

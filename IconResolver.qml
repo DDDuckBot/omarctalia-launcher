@@ -2,13 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Local file fallback for Qt icon-theme lookup failures. The index is shared
-// by all rows and refreshed on summon / desktop-entry changes, not per icon.
+// Icons for App rows: bounded PNG snapshots the broker reads from the icon
+// roots, never a path, theme name or URL handed to Qt (SECURITY.md). The index
+// is shared by all rows and refreshed on summon / desktop-entry changes.
 Item {
     id: root
     property var files: ({})
     property var pendingFiles: ({})
-    property var pendingScores: ({})
     property bool refreshPending: false
     readonly property bool scanning: scan.running
     property bool dirty: true
@@ -32,11 +32,8 @@ Item {
         onTriggered: root.refresh()
     }
 
-    function fileUrl(path) {
-        return "file://" + String(path).split("/").map(encodeURIComponent).join("/")
-    }
-
-    function resolve(icon, preferred, fileOnly) {
+    // The PNG snapshot for an icon name, or "" (the row shows its placeholder).
+    function resolve(icon) {
         var name = String(icon || "")
         if (name.indexOf("file:") === 0) {
             try { name = decodeURIComponent(name.replace(/^file:\/\//, "")) } catch (e) { return "" }
@@ -60,7 +57,6 @@ Item {
             if (name && name.length <= 1024 && requested.indexOf(name) < 0 && requested.length < 512) requested.push(name)
         }
         pendingFiles = ({})
-        pendingScores = ({})
         refreshPending = false
         dirty = false
         overflow = false

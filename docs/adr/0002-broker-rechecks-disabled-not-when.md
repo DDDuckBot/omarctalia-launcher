@@ -21,4 +21,4 @@ The broker keeps re-checking `disabled` only. `when` stays a launcher-side rule.
 
 ## Consequences
 
-Comments that say the broker "checks every operation again" must say what it checks: that it runs only reviewed commands, validates the value, and refuses Disabled rows. `Listing.js` (`requestFor`) and `Launcher.qml` (`launch`) are to be reworded in the next code release.
+Comments that say the broker "checks every operation again" must say what it checks: that it runs only reviewed commands, validates the value, and refuses Disabled rows. `Listing.js` (`requestFor`) and `Launcher.qml` (`launch`) were reworded to say so in 1.6.6.

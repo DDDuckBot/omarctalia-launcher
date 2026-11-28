@@ -1,11 +1,19 @@
 import QtQuick
 import QtTest
 import Quickshell
+import Quickshell.Io
 import "../" as Plugin
 import "../PolicyCheck.js" as PolicyCheck
 Item {
     Plugin.MenuCatalog { id: catalog; autoLoad: false; lookupTimeoutSeconds: 1 }
     Plugin.MenuCatalog { id: startup; autoLoad: false }
+    Plugin.MenuCatalog { id: providers; autoLoad: false }
+    FileView {
+        id: behaviour
+        path: decodeURIComponent(Qt.resolvedUrl("provider-behaviour").toString().replace(/^file:\/\//, ""))
+        blockWrites: true
+        printErrors: false
+    }
     TestCase {
         name: "CatalogRecovery"
         when: true
@@ -102,6 +110,61 @@ Item {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)
             verify(catalog.isVisible(catalog.item('about')))
             compare(catalog.item('about').description, 'Personal description')
+        }
+
+        // Provider loading runs the real Process against the fake broker (see FAKE_BROKER
+        // in tests/run.py), whose answers the control file `provider-behaviour` picks.
+        readonly property string fontMenus: '{"appearance":{"label":"Appearance"},"appearance.font":{"label":"Font","provider":"fonts"},' +
+                                            '"style":{"label":"Style"},"style.font":{"label":"Font","provider":"fonts"}}'
+        function freshProviders(answer) {
+            behaviour.setText(answer)
+            verify(providers.acceptSource('{}', true))
+            verify(providers.acceptSource(fontMenus, false))
+        }
+        function choicesIn(menu) {
+            return providers.itemOrder.filter(function(id) { return providers.item(id).parent === menu })
+                                      .map(function(id) { return providers.item(id).label })
+        }
+        function test_provider_load_waits_behind_the_one_in_flight() {
+            freshProviders("slow")
+            providers.loadProviderForMenu("appearance.font")
+            providers.loadProviderForMenu("style.font")
+            compare(JSON.stringify(providers.providerQueue), JSON.stringify(["style.font"]))
+            tryVerify(function() { return choicesIn("appearance.font").length === 2 && choicesIn("style.font").length === 2 }, 8000)
+            compare(providers.providerQueue.length, 0)
+        }
+        function test_a_provider_reply_for_an_older_menu_is_ignored() {
+            freshProviders("slow")
+            providers.loadProviderForMenu("appearance.font")
+            verify(providers.acceptSource(fontMenus, false))
+            wait(1600)
+            compare(choicesIn("appearance.font").length, 0)
+            verify(providers.needsProviderRows("appearance.font"))
+        }
+        function test_a_failed_provider_load_is_retried_on_the_next_visit() {
+            freshProviders("fail")
+            providers.loadProviderForMenu("appearance.font")
+            tryVerify(function() { return Boolean(providers.issues["provider:appearance.font"]) }, 5000)
+            verify(providers.needsProviderRows("appearance.font"))
+            compare(choicesIn("appearance.font").length, 0)
+            behaviour.setText("answer")
+            providers.loadProviderForMenu("appearance.font")
+            tryVerify(function() { return choicesIn("appearance.font").length === 2 }, 5000)
+            verify(!providers.issues["provider:appearance.font"])
+        }
+        function test_entering_a_volatile_menu_reloads_it_and_search_does_not() {
+            freshProviders("answer")
+            providers.loadProviderForMenu("appearance.font")
+            tryVerify(function() { return choicesIn("appearance.font").length === 2 }, 5000)
+            behaviour.setText("other")
+            providers.loadProviderForMenu("appearance.font")
+            providers.activeMenu = "root"
+            providers.loadProvidersForSearch()
+            wait(500)
+            compare(JSON.stringify(choicesIn("appearance.font")), JSON.stringify(["Fira Code", "JetBrains Mono"]))
+            providers.invalidateVolatileProvider("appearance.font")
+            providers.loadProviderForMenu("appearance.font")
+            tryVerify(function() { return JSON.stringify(choicesIn("appearance.font")) === JSON.stringify(["Hack"]) }, 5000)
         }
         function cleanupTestCase() {
             console.log("OMARCTALIA_TEST_RESULT=" + JSON.stringify({failed: qtest_results.failCount, passed: qtest_results.passCount}))

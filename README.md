@@ -2,7 +2,7 @@
 
 A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
 
-Version **1.6.5**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.6.6**, for Omarchy **4.5** or later. Tested on this machine with the Omarchy **4.5.0-3** package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 

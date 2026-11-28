@@ -4,8 +4,8 @@ import Quickshell
 import "../" as Plugin
 Item {
     Plugin.IconResolver { id: resolver }
-    Image { id: chromium; source: resolver.resolve('chromium', '', true); sourceSize.width: 36; sourceSize.height: 36 }
-    Image { id: discord; source: resolver.resolve('omarchy-discord', '', true); sourceSize.width: 36; sourceSize.height: 36 }
+    Image { id: chromium; source: resolver.resolve('chromium'); sourceSize.width: 36; sourceSize.height: 36 }
+    Image { id: discord; source: resolver.resolve('omarchy-discord'); sourceSize.width: 36; sourceSize.height: 36 }
     Component.onCompleted: resolver.refresh()
     TestCase {
         name: "IconCache"
@@ -15,8 +15,7 @@ Item {
             tryCompare(discord, 'status', Image.Ready)
             verify(String(chromium.source).indexOf('data:image/png;base64,') === 0)
             verify(String(discord.source).indexOf('data:image/png;base64,') === 0)
-            compare(resolver.resolve('missing-omarctalia-test', '', true), '')
-            compare(resolver.fileUrl('/tmp/a #b?.png'), 'file:///tmp/a%20%23b%3F.png')
+            compare(resolver.resolve('missing-omarctalia-test'), '')
             var count = resolver.scanCount
             resolver.refresh(); resolver.refresh()
             compare(resolver.scanCount, count)

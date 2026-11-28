@@ -81,8 +81,10 @@ function isDisabled(row, disabledAnswers) {
 
 // What selecting a Result asks for, or null when it asks for nothing (a
 // Disabled row, or a calculation that failed). `broker` Requests name the
-// broker operation and its value; the broker checks them again before running
-// anything. `destination` is the ID of the menu a menu or link Result opens.
+// broker operation and its value; the broker runs only reviewed commands,
+// validates the value and refuses a Disabled row's action, but does not check
+// `when` again (docs/adr/0002). `destination` is the ID of the menu a menu or
+// link Result opens.
 function requestFor(result, destination) {
   if (result.disabled || result.kind === "calculator-error") return null
   if (result.kind === "calculator") return {type: "copy", value: result.value}

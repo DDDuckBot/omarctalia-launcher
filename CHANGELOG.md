@@ -1,3 +1,14 @@
+# 1.6.6 — Safer Provider loading and an honest icon resolver (2026-11-28)
+
+What each menu and search lists, and what selecting a row does, are unchanged.
+
+- Fix: Provider loading no longer writes its state in place. A write the QML engine dropped could make a Provider load twice, or skip reloading the fonts menu on entry or retrying after a failure.
+- Provider loading has one path: one test for whether a menu still needs its rows, and one step that starts the next queued load. The Apps menu has its own `appsLive` flag, since it is not a Provider, and the menu's revision counter is named `menuRevision` for what it versions.
+- Queued Provider loads now run in the order they were asked for; a request no longer overtakes menus already waiting in the brief moment between one load finishing and the next starting. A menu whose Provider is not supported no longer holds up the menus queued behind it.
+- New catalog tests run the real Provider process against a fake broker: a second load waits behind the first, a reply for an older menu is ignored, a failed load is retried on the next visit, and entering the fonts menu reloads it while searching does not.
+- The icon resolver takes only the icon name. Its unused parameters, the per-row theme lookup whose result was thrown away, a retry that could not change anything, and two unused members are gone. Icons are still only bounded broker PNGs (see `SECURITY.md`).
+- Comments now say exactly what the broker checks again before an action (see `docs/adr/0002`).
+
 # 1.6.5 — One set of check answers (2026-11-28)
 
 Nothing the launcher does changes.

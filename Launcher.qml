@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.6.5"
+    readonly property string version: "1.6.6"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -157,8 +157,9 @@ Item {
         appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
     }
 
-    // Carry out the selected Result's Request (see Listing.js). The broker checks
-    // every operation again and chooses the command it runs.
+    // Carry out the selected Result's Request (see Listing.js). The broker
+    // chooses the reviewed command it runs, validates the value and refuses a
+    // Disabled row's action, but does not check `when` again (docs/adr/0002).
     function launch(index) {
         if (!opened || index < 0 || index >= results.length) return
         var request = results[index].request
@@ -186,10 +187,8 @@ Item {
 
     IconResolver { id: iconResolver }
 
-    function iconSource(entry, fileOnly) {
-        if (entry.kind !== "app") return ""
-        var preferred = !fileOnly && appLibrary ? appLibrary.iconSource(entry.icon) : ""
-        return iconResolver.resolve(entry.icon, preferred, fileOnly)
+    function iconSource(entry) {
+        return entry.kind === "app" ? iconResolver.resolve(entry.icon) : ""
     }
 
     function open(payloadJson) {
@@ -409,11 +408,7 @@ Item {
                                     Image {
                                         id: appIcon
                                         anchors.fill: parent
-                                        property bool fileFallback: false
-                                        source: root.iconSource(row.modelData, fileFallback)
-                                        onStatusChanged: {
-                                            if (status === Image.Error && !fileFallback) fileFallback = true
-                                        }
+                                        source: root.iconSource(row.modelData)
                                         sourceSize.width: 36
                                         sourceSize.height: 36
                                         fillMode: Image.PreserveAspectFit
