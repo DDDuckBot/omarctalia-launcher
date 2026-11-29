@@ -31,6 +31,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
     - this entry, which was still to be written.
     All were fixed.
   - Round 2 confirmed the fixes and found nothing new.
+- Live test: the owner upgraded the live installation to 1.7.0 and reported that the tests passed. The shell logged 85 blocked menu rows. Omarchy 4.5 labels `appearance.top-bar` "Menu Bar"; the first test instructions wrongly called it Top Bar.
 
 ## 1.6.11 checks — 2026-11-28
 
