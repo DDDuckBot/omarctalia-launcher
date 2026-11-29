@@ -2070,6 +2070,28 @@
     },
     "checked": null
   },
+  "setup.typing.keyboard": {
+    "actionText": "omarchy-setup-keyboard",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-setup-keyboard"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "setup.typing.input": {
+    "actionText": "omarchy-setup-input",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-setup-input"
+    ],
+    "when": null,
+    "checked": null
+  },
   "setup.network": {
     "actionText": "",
     "whenText": "",
@@ -2197,6 +2219,42 @@
     "when": null,
     "checked": null
   },
+  "setup.default.agent.amp": {
+    "actionText": "omarchy-default-agent amp",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"amp\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "amp"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "amp"
+    }
+  },
+  "setup.default.agent.agy": {
+    "actionText": "omarchy-default-agent agy",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"agy\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "agy"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "agy"
+    }
+  },
   "setup.default.agent.claude": {
     "actionText": "omarchy-default-agent claude",
     "whenText": "",
@@ -2231,6 +2289,24 @@
         "/usr/bin/omarchy-default-agent"
       ],
       "value": "codex"
+    }
+  },
+  "setup.default.agent.commandcode": {
+    "actionText": "omarchy-default-agent commandcode",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"commandcode\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "commandcode"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "commandcode"
     }
   },
   "setup.default.agent.copilot": {
@@ -2287,14 +2363,14 @@
       "value": "cursor-agent"
     }
   },
-  "setup.default.agent.gemini": {
-    "actionText": "omarchy-default-agent gemini",
+  "setup.default.agent.dsh": {
+    "actionText": "omarchy-default-agent dsh",
     "whenText": "",
-    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"gemini\" ]]",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"dsh\" ]]",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-default-agent",
-      "gemini"
+      "dsh"
     ],
     "when": null,
     "checked": {
@@ -2302,7 +2378,43 @@
       "argv": [
         "/usr/bin/omarchy-default-agent"
       ],
-      "value": "gemini"
+      "value": "dsh"
+    }
+  },
+  "setup.default.agent.devin": {
+    "actionText": "omarchy-default-agent devin",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"devin\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "devin"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "devin"
+    }
+  },
+  "setup.default.agent.freebuff": {
+    "actionText": "omarchy-default-agent freebuff",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"freebuff\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "freebuff"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "freebuff"
     }
   },
   "setup.default.agent.grok": {
@@ -2339,6 +2451,78 @@
         "/usr/bin/omarchy-default-agent"
       ],
       "value": "hermes"
+    }
+  },
+  "setup.default.agent.kilo": {
+    "actionText": "omarchy-default-agent kilo",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"kilo\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "kilo"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "kilo"
+    }
+  },
+  "setup.default.agent.kimi": {
+    "actionText": "omarchy-default-agent kimi",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"kimi\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "kimi"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "kimi"
+    }
+  },
+  "setup.default.agent.kiro-cli": {
+    "actionText": "omarchy-default-agent kiro-cli",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"kiro-cli\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "kiro-cli"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "kiro-cli"
+    }
+  },
+  "setup.default.agent.mcode": {
+    "actionText": "omarchy-default-agent mcode",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"mcode\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "mcode"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "mcode"
     }
   },
   "setup.default.agent.muse": {
@@ -2413,6 +2597,24 @@
       "value": "opencode"
     }
   },
+  "setup.default.agent.ori": {
+    "actionText": "omarchy-default-agent ori",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"ori\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "ori"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "ori"
+    }
+  },
   "setup.default.agent.pi": {
     "actionText": "omarchy-default-agent pi",
     "whenText": "",
@@ -2429,6 +2631,24 @@
         "/usr/bin/omarchy-default-agent"
       ],
       "value": "pi"
+    }
+  },
+  "setup.default.agent.qwen": {
+    "actionText": "omarchy-default-agent qwen",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-agent)\" == \"qwen\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-agent",
+      "qwen"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-agent"
+      ],
+      "value": "qwen"
     }
   },
   "setup.default.browser": {
@@ -2564,6 +2784,42 @@
         "/usr/bin/omarchy-default-browser"
       ],
       "value": "zen"
+    }
+  },
+  "setup.default.dictation.superwhisper": {
+    "actionText": "omarchy-default-dictation superwhisper",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-dictation)\" == \"superwhisper\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-dictation",
+      "superwhisper"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-dictation"
+      ],
+      "value": "superwhisper"
+    }
+  },
+  "setup.default.dictation.voxtype": {
+    "actionText": "omarchy-default-dictation voxtype",
+    "whenText": "",
+    "checkedText": "[[ \"$(omarchy-default-dictation)\" == \"voxtype\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-default-dictation",
+      "voxtype"
+    ],
+    "when": null,
+    "checked": {
+      "type": "equals",
+      "argv": [
+        "/usr/bin/omarchy-default-dictation"
+      ],
+      "value": "voxtype"
     }
   },
   "setup.default.terminal": {
@@ -2938,6 +3194,18 @@
     "argv": [
       "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
       "/usr/bin/omarchy-sudo-passwordless"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "setup.config.git": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-setup-git",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-setup-git"
     ],
     "when": null,
     "checked": null
@@ -3808,24 +4076,6 @@
       "type": "pkg",
       "value": "openai-codex-desktop"
     }
-  },
-  "install.ai.dictation": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-voxtype-install",
-    "whenText": "! omarchy-pkg-present voxtype-bin",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-voxtype-install"
-    ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "voxtype-bin"
-      }
-    },
-    "checked": null
   },
   "install.ai.grok-bot": {
     "actionText": "omarchy-install-and-launch 'Grok Bot' grok-bot grok-bot",

@@ -1,5 +1,48 @@
 # Product validation
 
+## 1.9.0 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 17 more rows of the 4.5 menu: Blocked rows go from 52 to 35, and Trusted from 306 to 323. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`.
+
+- **Agents (12 rows).** `omarchy-default-agent` was already approved for 13 agents. The 12 new arguments were read in the 4.5.0-3 script:
+  - Each new argument maps to a mise tool declared in `/etc/mise/conf.d/omarchy-tools.toml` (owned by `omarchy-settings` 4.5.0-3): `amp` (`npm:@ampcode/cli`), `qwen` (`npm:@qwen-code/qwen-code`), `antigravity-cli` and `ori` (GitHub releases through `aqua:`), `npm:command-code`, `npm:@deepseek-ai/dsh`, `npm:freebuff`, `npm:@kilocode/cli`, `npm:@moonshot-ai/kimi-code`, `npm:@minimax-ai/code` (with `allow_builds = "better-sqlite3"`), `http:kiro-cli` and `http:devin`. The last two are prebuilt archives from the vendors' own servers.
+  - For a declared tool the script runs `mise install`, in a floating terminal when the agent is missing. It then writes `~/.config/omarchy/defaults/agent` and starts `omarchy-agent`. That is the path the approved agents take too.
+  - `gemini` is now an alias for Antigravity, so `setup.default.agent.gemini` was removed.
+- **Dictation (2 rows).** `omarchy-default-dictation superwhisper|voxtype` checks the backend name and opens `omarchy-install-dictation-<backend>` in a floating terminal.
+  - Superwhisper's installer adds `superwhisper-bin` and runs its user setup. It sets the toggle shortcut to Ctrl+Alt+Space and clears the hold shortcut, so neither uses Omarchy's Right Alt. It then selects Superwhisper, restarts hyprctl and opens Superwhisper's settings.
+  - Voxtype's installer asks first, adds `wtype` and `voxtype-bin`, downloads its model, and enables its user service.
+  - Both packages come from Omarchy's own `omarchy` repository. `install.ai.dictation` (the 4.0 Voxtype row) was removed.
+  - The checkmark's Check command, `omarchy-default-dictation` with no arguments, reads `${XDG_CONFIG_HOME:-~/.config}/omarchy/defaults/dictation`. With no backend set it exits 1, so neither row is ticked, as in Omarchy's menu.
+- **Typing (2 rows).** `omarchy-setup-keyboard` and `omarchy-setup-input` (with no arguments) run `typing_setup.py`, which opens `omarchy-menu-select` with the current layouts or input methods ticked.
+  - A choice is validated against the picker's own rows and saved to the live input group.
+  - Keyboard Layouts also writes `~/.config/omarchy/keyboard-layouts` and runs `hyprctl reload`, If the change fails for any reason (for example, new config errors), it puts back the old file and input group and reloads again.
+  - Input Methods also sets a CJK font default for a saved engine. It restarts Fcitx (`omarchy-restart-xcompose`) when a chosen engine is installed but not yet loaded.
+  - An input method whose engine is missing gives an error rather than an install. Only `omarchy-setup-input <method>`, which no row uses, installs packages.
+- **Git (1 row).** `omarchy-setup-git` runs in a floating terminal. It asks for a name and email with `gum`, and sets them with `git config --global`. It fills the matching `~/.XCompose` shortcuts, writing through a symlink, and offers `gh auth login`.
+- **Not in this release:** the SSH Agent rows (`setup.security.ssh-agent`, `remove.service.ssh-agent`) go with the Install and Remove release, so that the pair is reviewed together. The owner's personal menu uses none of the removed IDs.
+- **Fixtures:**
+  - `tests/fixtures/trusted-rows-omarchy-4.5.0-3.txt` gains exactly the 17 rows.
+  - The listings snapshot was extended rather than re-recorded, and every earlier result is unchanged and in order. Its one addition is the Setup › Typing menu.
+- **The real broker on this desktop** (`command-broker.py guards`) ticks Codex, the saved agent. It ticks no dictation backend, because none is set.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Correction to the record:** the 1.8.0 entry's review round 2 and the whole 1.8.1 review did not follow the skill exactly; their entries now say so.
+- **Code review against v1.8.1** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards, found:
+    - a dropped space after `'omarchy-default-editor':` (a hard violation of the file's spacing);
+    - a CHANGELOG heading that left out Git.
+    Both were fixed.
+  - Round 1, spec, found gaps in the security write-up, all fixed:
+    - the aqua and npm backends of four agents were not named;
+    - Voxtype's model download and user service were missing from `SECURITY.md`;
+    - Superwhisper's shortcut changes were described wrongly;
+    - Keyboard Layouts' layout file and Hyprland reload were left out;
+    - the dictation path ignored `XDG_CONFIG_HOME`.
+  - Round 2, standards: nothing new.
+  - Round 2, spec, confirmed the fixes. It found three more description gaps, all fixed in the docs only, with no code change:
+    - Git's `~/.XCompose` write was missing from `SECURITY.md`;
+    - Keyboard Layouts restores its old file on any failure, not only on config errors;
+    - Input Methods may restart Fcitx.
+
 ## 1.8.1 checks — 2026-11-29
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy is unchanged; only how rows are highlighted changes.
@@ -21,7 +64,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy is un
 
   It fails on the 1.8.0 `Launcher.qml` and passes on this one.
 - `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
-- **Code review against v1.8.0** (`/mattpocock-skills:code-review`, standards and spec):
+- **Code review against v1.8.0**, standards and spec. The skill (`/mattpocock-skills:code-review`) was not invoked: its process was run by hand, with parallel standards and spec reviewers in round 1 and one combined reviewer in round 2 (corrected in 1.9.0):
   - Round 1, spec, found:
     - arrow keys did not reset the pointer check, as Omarchy's do;
     - the test's last step moved to the spot the check already held, so it could not catch a missing reset;
@@ -74,7 +117,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
     - "33 rows with new commands", although the Dock menu has no command;
     - "hidden" used for Blocked rows.
     All were fixed.
-  - Round 2 confirmed the fixes. It found one more "stay hidden" in `SECURITY.md`, which was also fixed, and nothing else.
+  - Round 2, one combined reviewer rather than the skill's two, confirmed the fixes. It found one more "stay hidden" in `SECURITY.md`, which was also fixed, and nothing else.
 
 ## 1.7.0 checks — 2026-11-28
 

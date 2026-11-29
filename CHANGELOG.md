@@ -1,3 +1,13 @@
+# 1.9.0 — Omarchy 4.5's Defaults, Typing and Git rows (2026-11-29)
+
+17 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 52 to 35.
+
+- Setup › Defaults › Agent: the 12 coding agents Omarchy 4.5 added (Amp, Antigravity, Command Code, DeepSeek Harness, Devin CLI, Freebuff, Kilo, Kimi, Kiro CLI, MiniMax Code, Ori and Qwen Code). They run the already-approved `omarchy-default-agent` with a new argument. Each is a mise tool Omarchy itself declares, so an agent that isn't installed yet is installed the same way as the 13 agents already approved.
+- Setup › Defaults › Dictation: Superwhisper and Voxtype. Choosing one opens its Omarchy installer in a terminal, and the current backend shows a checkmark. This uses a new Check command, `omarchy-default-dictation` with no arguments.
+- Setup › Typing: Keyboard Layouts and Input Methods, which open Omarchy's own pickers.
+- Setup › Config: Git, which asks for your commit name and email in a terminal and offers to sign in to GitHub.
+- The last 2 policy entries with no row in the 4.5 menu are removed: `setup.default.agent.gemini` (Omarchy 4.5 treats `gemini` as Antigravity) and `install.ai.dictation`, which the Dictation rows replace.
+
 # 1.8.1 — One selection bar (2026-11-29)
 
 Menus show one highlighted row again. Nothing else changes.

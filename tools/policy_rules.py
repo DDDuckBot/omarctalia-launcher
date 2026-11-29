@@ -62,7 +62,7 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0 and 1.8.0 reviews).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0 and 1.9.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
@@ -82,6 +82,7 @@ REVIEWED_CHECKS = {
     'omarchy-channel-current': ('prints the update channel from pacman and the mirror list', _NO_ARGS),
     'omarchy-default-agent': ('with no arguments prints the saved agent', _NO_ARGS),
     'omarchy-default-browser': ('with no arguments prints the default browser', _NO_ARGS),
+    'omarchy-default-dictation': ('with no arguments prints the saved backend, or fails when none is set', _NO_ARGS),
     'omarchy-default-editor': ('with no arguments prints the saved editor', _NO_ARGS),
     'omarchy-default-terminal': ('with no arguments prints the default terminal', _NO_ARGS),
     'omarchy-dns': ('with no arguments prints the current DNS provider; setting one needs an argument and root', _NO_ARGS),

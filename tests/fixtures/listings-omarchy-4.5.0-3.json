@@ -1077,6 +1077,27 @@
      }
     },
     {
+     "id": "setup.typing",
+     "name": "Typing",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Configure keyboard layouts and input methods",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "setup.typing"
+     }
+    },
+    {
      "id": "setup.network",
      "name": "Network",
      "kind": "menu",

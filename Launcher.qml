@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.8.1"
+    readonly property string version: "1.9.0"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
