@@ -40,12 +40,33 @@ def executable(name):
     return path
 
 
+# bash's $'...' quoting, with only the escapes Omarchy's menu uses.
+_ANSI_C = r"\$'((?:[^'\\]|\\.)*)'"
+_ANSI_C_WORD = re.compile(_ANSI_C)
+_ANSI_C_ESCAPES = {'n': '\n', "'": "'", '"': '"', '\\': '\\'}
+
+
+def _ansi_c(body):
+    """The text of $'BODY', or None if it uses another escape."""
+    # shortcut: other escapes (\t, \x41, \u, \e, octal, \c) are refused; decode them if a reviewed row needs one.
+    parts = re.split(r'(\\.?)', body)
+    if any(part.startswith('\\') and part[1:] not in _ANSI_C_ESCAPES for part in parts): return None
+    return ''.join(_ANSI_C_ESCAPES[part[1:]] if part.startswith('\\') else part for part in parts)
+
+
 def command(text):
     """A menu action as a fixed argument list, or None if it needs a shell."""
     # Only literal argument lists; compound shell programs stay unsupported.
-    # shlex misreads bash's $'...' quoting (it keeps the $ and the \n escapes), so it is refused too.
-    if any(token in text for token in [';', '$(', '`', '&&', '||', "$'"]): return None
-    argv = shlex.split(text)
+    # shlex misreads bash's $'...' quoting, so it is decoded here, and only as a last word after plain words.
+    ansi_word = re.fullmatch(r"([^'\"$`\\]*\s)" + _ANSI_C, text)
+    head = ansi_word[1] if ansi_word else text
+    # shlex reads #, |, &, <, > and newlines as plain text, where bash would not.
+    if any(token in head for token in [';', '$(', '`', '&', '|', "$'", '#', '<', '>', '\n']): return None
+    argv = shlex.split(head)
+    if ansi_word:
+        last = _ansi_c(ansi_word[2])
+        if last is None: return None
+        argv.append(last)
     if not argv: return None
     argv[0] = executable(argv[0])
     if argv[0].endswith('/omarchy-launch-floating-terminal-with-presentation'):
@@ -62,7 +83,7 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0, 1.9.0 and 1.10.0 reviews).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0 and 1.11.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
@@ -77,7 +98,8 @@ REVIEWED_CHECKS = {
     # exception described in its reason.
     'dell-xps-touchpad-haptics': ('`get` prints the haptics level (reviewed in 1.1; not installed here)', {('get',)}),
     'omarchy-bar': ('`get`, and `background` or `position` with no value, print a setting from shell.json with jq', {
-        ('get', 'omarchy.power', 'showPercentage'), ('get', 'omarchy.clock', 'format'), ('background',), ('position',)}),
+        ('get', 'omarchy.power', 'showPercentage'), ('get', 'omarchy.clock', 'format'), ('get', 'omarchy.clock', 'verticalFormat'),
+        ('background',), ('position',)}),
     'omarchy-capture-screenrecording': ('`--status` reports whether a recording runs. Reviewed exception: it creates its runtime directory and lock file, '
                                         'and cleans up the audio modules of a recording that died (see SECURITY.md)', {('--status',)}),
     'omarchy-channel-current': ('prints the update channel from pacman and the mirror list', _NO_ARGS),
@@ -155,6 +177,12 @@ def _split(text, operators=('&&', '||')):
         c = text[i]
         if quote:
             if c == quote: quote = None
+        elif text.startswith("$'", i):
+            # \' does not end $'...', so skip the whole word.
+            ansi_word = _ANSI_C_WORD.match(text, i)
+            if not ansi_word: return None
+            i = ansi_word.end()
+            continue
         elif c in '"\'':
             quote = c
         elif text.startswith('[[', i):
@@ -243,6 +271,11 @@ def _comparison(body):
     if contains:
         spec = {'type': 'output-contains', 'argv': argv, 'value': contains[1] or contains[2]}
         return spec if op == '==' else _negate(spec)
+    ansi_word = _ANSI_C_WORD.fullmatch(right)
+    if ansi_word:
+        value = _ansi_c(ansi_word[1])
+        if value is None: return UNSUPPORTED
+        return {'type': 'output-equals' if op == '==' else 'output-differs', 'argv': argv, 'value': value}
     # An unquoted word is a pattern in bash, so only plain words count as literal.
     literal = re.fullmatch(r'"([^"$`\\]*)"|\'([^\']*)\'|([^\s"\'$`\\*?\[\]{}~()|&;<>@!+]+)', right)
     if not literal: return UNSUPPORTED

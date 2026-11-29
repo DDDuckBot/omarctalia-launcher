@@ -1,3 +1,11 @@
+# 1.11.0 — Stacked clock formats (2026-11-29)
+
+4 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 17 to 13.
+
+- Appearance › Bar › Clock: the 4 stacked formats (14 — 30, 2 — 30 PM, 03 May W18 '26 and 14 30). They show only while the bar is on the left or right, and the current one is ticked.
+- The policy rules now read bash's `$'…'` quoting, which these rows use for line breaks. Only the escapes the menu uses are accepted (`\n`, `\'`, `\"` and `\\`), and only as a command's last word or the whole value a checkmark compares with. The tests check the result against bash itself.
+- This uses a new Check command argument list, `omarchy-bar get omarchy.clock verticalFormat`.
+
 # 1.10.0 — Omarchy 4.5's Install and Remove rows (2026-11-29)
 
 18 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 35 to 17.

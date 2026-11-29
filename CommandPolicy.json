@@ -1814,6 +1814,182 @@
       "value": "yyyy-MM-dd HH:mm"
     }
   },
+  "appearance.top-bar.indicators.clock.stacked-24h": {
+    "actionText": "omarchy-bar set omarchy.clock verticalFormat $'HH\\n—\\nmm'",
+    "whenText": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'HH\\n—\\nmm' ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "verticalFormat",
+      "HH\n—\nmm"
+    ],
+    "when": {
+      "type": "any",
+      "children": [
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "verticalFormat"
+      ],
+      "value": "HH\n—\nmm"
+    }
+  },
+  "appearance.top-bar.indicators.clock.stacked-12h": {
+    "actionText": "omarchy-bar set omarchy.clock verticalFormat $'h\\n—\\nmm\\nAP'",
+    "whenText": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'h\\n—\\nmm\\nAP' ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "verticalFormat",
+      "h\n—\nmm\nAP"
+    ],
+    "when": {
+      "type": "any",
+      "children": [
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "verticalFormat"
+      ],
+      "value": "h\n—\nmm\nAP"
+    }
+  },
+  "appearance.top-bar.indicators.clock.stacked-date": {
+    "actionText": "omarchy-bar set omarchy.clock verticalFormat $'dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy'",
+    "whenText": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy' ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "verticalFormat",
+      "dd\nMMM\n'W'ww\n''yy"
+    ],
+    "when": {
+      "type": "any",
+      "children": [
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "verticalFormat"
+      ],
+      "value": "dd\nMMM\n'W'ww\n''yy"
+    }
+  },
+  "appearance.top-bar.indicators.clock.stacked-time": {
+    "actionText": "omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'",
+    "whenText": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'HH\\nmm' ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "verticalFormat",
+      "HH\nmm"
+    ],
+    "when": {
+      "type": "any",
+      "children": [
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "verticalFormat"
+      ],
+      "value": "HH\nmm"
+    }
+  },
   "appearance.windows.gaps-on": {
     "actionText": "omarchy-hyprland-window-gaps-toggle",
     "whenText": "omarchy-hyprland-toggle-enabled window-no-gaps",

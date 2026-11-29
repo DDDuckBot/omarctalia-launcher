@@ -40,6 +40,10 @@ appearance.top-bar.indicators.clock.date-24h
 appearance.top-bar.indicators.clock.date-12h
 appearance.top-bar.indicators.clock.week
 appearance.top-bar.indicators.clock.iso
+appearance.top-bar.indicators.clock.stacked-24h
+appearance.top-bar.indicators.clock.stacked-12h
+appearance.top-bar.indicators.clock.stacked-date
+appearance.top-bar.indicators.clock.stacked-time
 appearance.top-bar.position.top
 appearance.top-bar.position.bottom
 appearance.top-bar.position.left

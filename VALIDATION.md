@@ -1,5 +1,39 @@
 # Product validation
 
+## 1.11.0 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts the 4 stacked clock rows held in 1.8.0: Blocked rows go from 17 to 13, and Trusted from 341 to 345. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`.
+- **Decoder.** `_ansi_c` in `tools/policy_rules.py` decodes the body of bash's `$'…'` with only `\n`, `\'`, `\"` and `\\`, and refuses every other escape.
+  - `command()` accepts it only as the last word, after words with no quotes, `$`, backquote or backslash.
+  - `_comparison()` accepts it only as the whole right-hand side.
+  - `_split()` skips a whole `$'…'` word, so a `\'` or `||` inside it is not read as a quote or an operator.
+  - `command()` now also refuses `#`, `|`, `&`, `<`, `>` and newlines anywhere outside a `$'…'` word, where bash reads them literally. shlex reads them as plain text where bash would not. Of these, it refused only `&&` and `||` before; `;`, `$(` and backquotes were already refused. No policy entry changes: every action that has any of them was already refused.
+- **Checked against bash:** the four menu strings decode exactly as `bash -c "printf %s $'…'"` prints them. `tests/policy_test.py` keeps that comparison for the hardest strings, and adds refusals: `$'…'` before another word, after a quoted word, glued to a word, unterminated, followed by `;`, or with `\t` or `\x41`. It also refuses actions with `#`, `|`, `&`, `>` or a newline, and a lone trailing backslash. `<` has no test of its own.
+- **Commands read in 4.5.0-3:**
+  - `omarchy-bar set omarchy.clock verticalFormat VALUE` encodes the value with `jq --arg` and asks the running shell to store it (`setBarWidget`). This is the same path as the approved `format` rows.
+  - `omarchy-bar get omarchy.clock verticalFormat` is jq over `shell.json`, and exits 1 when nothing is set. It is approved by exact arguments.
+  - The `when` (`omarchy-bar position` is left or right) uses already-approved checks.
+- **The real broker on this desktop** hides all four rows, because the bar is at the top. It ticks Stacked 24h, because the saved `verticalFormat` is `HH\n—\nmm`; that shows a value with line breaks round-trips through the broker's `output-equals`.
+- **Fixtures:**
+  - `tests/fixtures/trusted-rows-omarchy-4.5.0-3.txt` gains exactly the 4 rows.
+  - The listings snapshot was extended rather than re-recorded. Its additions are the 4 rows in the Appearance `bar` search.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Still Blocked (13):**
+  - the 4 rows that need a shell;
+  - Chromium Account and Phoenix;
+  - PHP, Laravel and Symfony (held);
+  - Background and Unlock;
+  - Language and Kernel.
+- **Code review against v1.10.0** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards: no hard violations. The shortcut comment listed a literal `—` as a refused escape; it now names `\u` and `\e`. The local match variable was renamed `ansi_word`, and the pattern is compiled once. Kept as judgement calls: the test calls the private `_ansi_c` to compare it with bash, and the decoder rules are described in three docs.
+  - Round 1, spec: the decoder matched bash on every input tried. It found two problems:
+    - `command()` accepted `#`, `|`, `&`, `<`, `>` and newlines as plain words, which this release now refuses;
+    - a lone trailing backslash raised an error in `_ansi_c` instead of returning None.
+    Both were fixed, with tests, and so the review ran again.
+  - Round 2, standards: confirmed the fixes. It found two doc wordings, both fixed. It left as judgement calls the names `ansi_word` and `_ANSI_C`/`_ANSI_C_WORD`/`_ansi_c`, and the semicolon in the shortcut comment. Changing those would have been a code change for naming alone.
+  - Round 2, spec: confirmed the fixes, and that every existing entry is unchanged. It found "anywhere" too broad in the line above, now fixed.
+  - Still open, unchanged since before 1.11.0: `command()` accepts words that bash expands but shlex does not, such as `~`, `*`, `{a,b}` and `!`. No policy entry uses them, and every entry must still match its reviewed text exactly.
+
 ## 1.10.0 checks — 2026-11-29
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 18 more rows of the 4.5 menu: Blocked rows go from 35 to 17, and Trusted from 323 to 341. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`. Every script was read in the 4.5.0-3 package `omarchy`, which owns them all.

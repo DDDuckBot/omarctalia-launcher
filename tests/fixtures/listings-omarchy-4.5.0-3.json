@@ -7052,6 +7052,94 @@
      }
     },
     {
+     "id": "appearance.top-bar.indicators.clock.stacked-24h",
+     "name": "14 — 30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Stack a 24-hour time on a vertical menu bar",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock verticalFormat $'HH\\n—\\nmm'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.stacked-24h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.stacked-12h",
+     "name": "2 — 30 PM",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Stack a 12-hour time on a vertical menu bar",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock verticalFormat $'h\\n—\\nmm\\nAP'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.stacked-12h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.stacked-date",
+     "name": "03 May W18 '26",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Stack the date and week number on a vertical menu bar",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock verticalFormat $'dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.stacked-date"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.stacked-time",
+     "name": "14 30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Stack hours over minutes on a vertical menu bar",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.stacked-time"
+     }
+    },
+    {
      "id": "appearance.top-bar.position.top",
      "name": "Top Bar",
      "kind": "action",

@@ -52,8 +52,20 @@ assert all(reason for reason, _ in rules.REVIEWED_CHECKS.values())
 
 # The rules must still refuse shell programs, option-like names and unreviewed commands.
 assert rules.command('a && b') is None and rules.command('x=$(y)') is None and rules.command('pkill a || b') is None
-# shlex would read $'HH\nmm' as the literal text $HH\nmm, so the stacked clock rows stay blocked.
-assert rules.command("omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'") is None
+# bash's $'...' is decoded, only as a last word after plain words, and only with the escapes the menu uses.
+assert rules.command("omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'") == [
+    '/usr/bin/omarchy-bar', 'set', 'omarchy.clock', 'verticalFormat', 'HH\nmm']
+for text in ["omarchy-bar set $'a' b", "omarchy-bar \"x\" $'a'", "omarchy-bar set x $'a\\tb'", "omarchy-bar set x $'a\\x41'",
+             "omarchy-bar set x $'a'; rm y", "omarchy-bar set x $'a", "omarchy-bar set x a$'b'",
+             "omarchy-bar set x # $'a'", 'omarchy-bar set x # y', 'omarchy-bar set\nrm x', 'a | b', 'a > b', 'a & b']:
+    assert rules.command(text) is None, text
+assert rules._ansi_c('a\\') is None
+assert rules.condition("[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'a\\' || b' ]]") == {
+    'type': 'output-equals', 'argv': ['/usr/bin/omarchy-bar', 'get', 'omarchy.clock', 'verticalFormat'], 'value': "a' || b"}
+assert rules.condition("[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'a\\tb' ]]") == rules.UNSUPPORTED
+# The decoder must agree with bash itself.
+for body in ["HH\\n—\\nmm", "dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy", 'a\\"b\\\\c']:
+    assert rules._ansi_c(body) == subprocess.run(['bash', '-c', f"printf %s $'{body}'"], capture_output=True, text=True, check=True).stdout, body
 try: rules.command('../evil arg')
 except ValueError: pass
 else: raise AssertionError('Path-like command accepted')
