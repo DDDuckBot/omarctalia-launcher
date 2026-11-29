@@ -517,9 +517,9 @@
     "when": null,
     "checked": null
   },
-  "trigger.hardware.laptop-display": {
+  "trigger.hardware.laptop-display-on": {
     "actionText": "omarchy-hyprland-monitor-internal toggle",
-    "whenText": "omarchy-hw-laptop",
+    "whenText": "omarchy-hw-laptop && omarchy-hyprland-toggle-enabled internal-monitor-disable",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -527,16 +527,60 @@
       "toggle"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-laptop"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hyprland-toggle-enabled",
+            "internal-monitor-disable"
+          ]
+        }
       ]
     },
     "checked": null
   },
-  "trigger.hardware.mirror-display": {
+  "trigger.hardware.laptop-display-off": {
+    "actionText": "omarchy-hyprland-monitor-internal toggle",
+    "whenText": "omarchy-hw-laptop && ! omarchy-hyprland-toggle-enabled internal-monitor-disable",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-monitor-internal",
+      "toggle"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-hyprland-toggle-enabled",
+              "internal-monitor-disable"
+            ]
+          }
+        }
+      ]
+    },
+    "checked": null
+  },
+  "trigger.hardware.mirror-display-on": {
     "actionText": "omarchy-hyprland-monitor-internal-mirror toggle",
-    "whenText": "omarchy-hw-laptop",
+    "whenText": "omarchy-hw-laptop && ! omarchy-hyprland-toggle-enabled internal-monitor-mirror",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -544,16 +588,60 @@
       "toggle"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-laptop"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/omarchy-hyprland-toggle-enabled",
+              "internal-monitor-mirror"
+            ]
+          }
+        }
       ]
     },
     "checked": null
   },
-  "trigger.hardware.hybrid-gpu": {
+  "trigger.hardware.mirror-display-off": {
+    "actionText": "omarchy-hyprland-monitor-internal-mirror toggle",
+    "whenText": "omarchy-hw-laptop && omarchy-hyprland-toggle-enabled internal-monitor-mirror",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-monitor-internal-mirror",
+      "toggle"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hyprland-toggle-enabled",
+            "internal-monitor-mirror"
+          ]
+        }
+      ]
+    },
+    "checked": null
+  },
+  "trigger.hardware.hybrid-gpu-on": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-toggle-hybrid-gpu",
-    "whenText": "omarchy-hw-hybrid-gpu",
+    "whenText": "omarchy-hw-hybrid-gpu && ! grep -q '\"mode\": \"Hybrid\"' /etc/supergfxd.conf",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -561,25 +649,111 @@
       "/usr/bin/omarchy-toggle-hybrid-gpu"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-hybrid-gpu"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-hybrid-gpu"
+          ]
+        },
+        {
+          "type": "not",
+          "child": {
+            "type": "exit",
+            "argv": [
+              "/usr/bin/grep",
+              "-q",
+              "\"mode\": \"Hybrid\"",
+              "/etc/supergfxd.conf"
+            ]
+          }
+        }
       ]
     },
     "checked": null
   },
-  "trigger.hardware.touchpad": {
+  "trigger.hardware.hybrid-gpu-off": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-toggle-hybrid-gpu",
+    "whenText": "omarchy-hw-hybrid-gpu && grep -q '\"mode\": \"Hybrid\"' /etc/supergfxd.conf",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-toggle-hybrid-gpu"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-hybrid-gpu"
+          ]
+        },
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/grep",
+            "-q",
+            "\"mode\": \"Hybrid\"",
+            "/etc/supergfxd.conf"
+          ]
+        }
+      ]
+    },
+    "checked": null
+  },
+  "trigger.hardware.touchpad-on": {
     "actionText": "omarchy-toggle-touchpad",
-    "whenText": "omarchy-hw-touchpad",
+    "whenText": "omarchy-hw-touchpad && [[ -f ~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-touchpad"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-touchpad"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-touchpad"
+          ]
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name",
+          "negate": false
+        }
+      ]
+    },
+    "checked": null
+  },
+  "trigger.hardware.touchpad-off": {
+    "actionText": "omarchy-toggle-touchpad",
+    "whenText": "omarchy-hw-touchpad && [[ ! -f ~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-touchpad"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-touchpad"
+          ]
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name",
+          "negate": true
+        }
       ]
     },
     "checked": null
@@ -695,18 +869,56 @@
       "value": "high"
     }
   },
-  "trigger.hardware.touchscreen": {
+  "trigger.hardware.touchscreen-on": {
     "actionText": "omarchy-toggle-touchscreen",
-    "whenText": "omarchy-hw-touchscreen",
+    "whenText": "omarchy-hw-touchscreen && [[ -f ~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-touchscreen"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-touchscreen"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-touchscreen"
+          ]
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name",
+          "negate": false
+        }
+      ]
+    },
+    "checked": null
+  },
+  "trigger.hardware.touchscreen-off": {
+    "actionText": "omarchy-toggle-touchscreen",
+    "whenText": "omarchy-hw-touchscreen && [[ ! -f ~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-touchscreen"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-touchscreen"
+          ]
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name",
+          "negate": true
+        }
       ]
     },
     "checked": null
@@ -796,75 +1008,229 @@
     "when": null,
     "checked": null
   },
-  "trigger.toggle.idle-lock": {
+  "trigger.toggle.idle-lock-on": {
     "actionText": "omarchy-toggle-idle",
-    "whenText": "",
+    "whenText": "[[ ! -f ~/.local/state/omarchy/indicators/stay-awake ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-idle"
     ],
-    "when": null,
+    "when": {
+      "type": "path",
+      "test": "f",
+      "value": "~/.local/state/omarchy/indicators/stay-awake",
+      "negate": true
+    },
     "checked": null
   },
-  "trigger.toggle.notifications": {
+  "trigger.toggle.idle-lock-off": {
+    "actionText": "omarchy-toggle-idle",
+    "whenText": "[[ -f ~/.local/state/omarchy/indicators/stay-awake ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-idle"
+    ],
+    "when": {
+      "type": "path",
+      "test": "f",
+      "value": "~/.local/state/omarchy/indicators/stay-awake",
+      "negate": false
+    },
+    "checked": null
+  },
+  "trigger.toggle.notifications-on": {
     "actionText": "omarchy-toggle-notification-silencing",
-    "whenText": "",
+    "whenText": "[[ $(omarchy-shell notifications isDnd) == on ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-notification-silencing"
     ],
-    "when": null,
+    "when": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-shell",
+        "notifications",
+        "isDnd"
+      ],
+      "value": "on"
+    },
     "checked": null
   },
-  "trigger.toggle.crash-capture": {
+  "trigger.toggle.notifications-off": {
+    "actionText": "omarchy-toggle-notification-silencing",
+    "whenText": "[[ $(omarchy-shell notifications isDnd) != on ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-notification-silencing"
+    ],
+    "when": {
+      "type": "output-differs",
+      "argv": [
+        "/usr/bin/omarchy-shell",
+        "notifications",
+        "isDnd"
+      ],
+      "value": "on"
+    },
+    "checked": null
+  },
+  "trigger.toggle.crash-capture-on": {
     "actionText": "omarchy-toggle-crash-capture",
-    "whenText": "",
+    "whenText": "omarchy-toggle-enabled crash-capture-off",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-crash-capture"
     ],
-    "when": null,
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-toggle-enabled",
+        "crash-capture-off"
+      ]
+    },
     "checked": null
   },
-  "trigger.toggle.screensaver": {
+  "trigger.toggle.crash-capture-off": {
+    "actionText": "omarchy-toggle-crash-capture",
+    "whenText": "! omarchy-toggle-enabled crash-capture-off",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-crash-capture"
+    ],
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-toggle-enabled",
+          "crash-capture-off"
+        ]
+      }
+    },
+    "checked": null
+  },
+  "trigger.toggle.screensaver-on": {
     "actionText": "omarchy-toggle-screensaver",
-    "whenText": "",
+    "whenText": "omarchy-toggle-enabled screensaver-off",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-screensaver"
     ],
-    "when": null,
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-toggle-enabled",
+        "screensaver-off"
+      ]
+    },
     "checked": null
   },
-  "trigger.toggle.nightlight": {
+  "trigger.toggle.screensaver-off": {
+    "actionText": "omarchy-toggle-screensaver",
+    "whenText": "! omarchy-toggle-enabled screensaver-off",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-screensaver"
+    ],
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-toggle-enabled",
+          "screensaver-off"
+        ]
+      }
+    },
+    "checked": null
+  },
+  "trigger.toggle.nightlight-on": {
     "actionText": "omarchy-toggle-nightlight",
-    "whenText": "",
+    "whenText": "[[ $(omarchy-toggle-nightlight --status) != *'\"enabled\":true'* ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-nightlight"
     ],
-    "when": null,
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "output-contains",
+        "argv": [
+          "/usr/bin/omarchy-toggle-nightlight",
+          "--status"
+        ],
+        "value": "\"enabled\":true"
+      }
+    },
     "checked": null
   },
-  "trigger.toggle.top-bar": {
+  "trigger.toggle.nightlight-off": {
+    "actionText": "omarchy-toggle-nightlight",
+    "whenText": "[[ $(omarchy-toggle-nightlight --status) == *'\"enabled\":true'* ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-nightlight"
+    ],
+    "when": {
+      "type": "output-contains",
+      "argv": [
+        "/usr/bin/omarchy-toggle-nightlight",
+        "--status"
+      ],
+      "value": "\"enabled\":true"
+    },
+    "checked": null
+  },
+  "appearance.top-bar.hide": {
     "actionText": "omarchy-toggle-bar",
-    "whenText": "",
+    "whenText": "! omarchy-toggle-enabled bar-off",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-toggle-bar"
     ],
-    "when": null,
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-toggle-enabled",
+          "bar-off"
+        ]
+      }
+    },
     "checked": null
   },
-  "trigger.toggle.battery-percentage": {
+  "appearance.top-bar.show": {
+    "actionText": "omarchy-toggle-bar",
+    "whenText": "omarchy-toggle-enabled bar-off",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-bar"
+    ],
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-toggle-enabled",
+        "bar-off"
+      ]
+    },
+    "checked": null
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
     "actionText": "omarchy-shell omarchy.power togglePercentage",
-    "whenText": "omarchy-hw-laptop",
+    "whenText": "omarchy-hw-laptop && [[ $(omarchy-bar get omarchy.power showPercentage) != true ]]",
     "checkedText": "",
     "provider": "",
     "argv": [
@@ -873,9 +1239,57 @@
       "togglePercentage"
     ],
     "when": {
-      "type": "exit",
-      "argv": [
-        "/usr/bin/omarchy-hw-laptop"
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "get",
+            "omarchy.power",
+            "showPercentage"
+          ],
+          "value": "true"
+        }
+      ]
+    },
+    "checked": null
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "actionText": "omarchy-shell omarchy.power togglePercentage",
+    "whenText": "omarchy-hw-laptop && [[ $(omarchy-bar get omarchy.power showPercentage) == true ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-shell",
+      "omarchy.power",
+      "togglePercentage"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "exit",
+          "argv": [
+            "/usr/bin/omarchy-hw-laptop"
+          ]
+        },
+        {
+          "type": "output-equals",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "get",
+            "omarchy.power",
+            "showPercentage"
+          ],
+          "value": "true"
+        }
       ]
     },
     "checked": null
@@ -891,26 +1305,78 @@
     "when": null,
     "checked": null
   },
-  "trigger.toggle.window-gaps": {
+  "appearance.windows.gaps-on": {
     "actionText": "omarchy-hyprland-window-gaps-toggle",
-    "whenText": "",
+    "whenText": "omarchy-hyprland-toggle-enabled window-no-gaps",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-hyprland-window-gaps-toggle"
     ],
-    "when": null,
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-toggle-enabled",
+        "window-no-gaps"
+      ]
+    },
     "checked": null
   },
-  "trigger.toggle.one-window-ratio": {
+  "appearance.windows.gaps-off": {
+    "actionText": "omarchy-hyprland-window-gaps-toggle",
+    "whenText": "! omarchy-hyprland-toggle-enabled window-no-gaps",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-window-gaps-toggle"
+    ],
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-hyprland-toggle-enabled",
+          "window-no-gaps"
+        ]
+      }
+    },
+    "checked": null
+  },
+  "appearance.windows.one-window-ratio-on": {
     "actionText": "omarchy-hyprland-window-single-square-aspect-toggle",
-    "whenText": "",
+    "whenText": "! omarchy-hyprland-toggle-enabled single-window-aspect-ratio",
     "checkedText": "",
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-hyprland-window-single-square-aspect-toggle"
     ],
-    "when": null,
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-hyprland-toggle-enabled",
+          "single-window-aspect-ratio"
+        ]
+      }
+    },
+    "checked": null
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "actionText": "omarchy-hyprland-window-single-square-aspect-toggle",
+    "whenText": "omarchy-hyprland-toggle-enabled single-window-aspect-ratio",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-window-single-square-aspect-toggle"
+    ],
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-toggle-enabled",
+        "single-window-aspect-ratio"
+      ]
+    },
     "checked": null
   },
   "trigger.tests.network-speedtest": {
@@ -943,24 +1409,6 @@
   },
   "style.theme": {
     "actionText": "theme=$(omarchy-theme-switcher); [[ -n $theme ]] && omarchy-theme-set \"$theme\"",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.background": {
-    "actionText": "background=$(omarchy-theme-bg-switcher); [[ -n $background ]] && omarchy-theme-bg-set \"$background\"",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.unlock": {
-    "actionText": "unlock=$(omarchy-plymouth-switcher); if [[ $unlock == default ]]; then omarchy-launch-floating-terminal-with-presentation omarchy-plymouth-reset; elif [[ -n $unlock ]]; then omarchy-launch-floating-terminal-with-presentation \"omarchy-plymouth-set-by-theme $(printf %q \"$unlock\")\"; fi",
     "whenText": "",
     "checkedText": "",
     "provider": "",

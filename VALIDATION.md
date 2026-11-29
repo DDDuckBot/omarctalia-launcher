@@ -1,5 +1,37 @@
 # Product validation
 
+## 1.7.0 checks — 2026-11-28
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 28 more rows of the 4.5 menu: Blocked rows go from 113 to 85, and Trusted from 245 to 273.
+
+- **The new rows are renamed or split toggles.** In Omarchy 4.5 each has the same action text as one toggle the policy already approved, so no new action command is approved. Each new entry copies that entry's action and argument list and takes its `when` text from the 4.5 menu, translated by `tools/policy_rules.py`. `propose_policy.py` re-translates 0 entries afterwards.
+- **Check commands read before approval**, each approved for its exact arguments only:
+  - `omarchy-toggle-enabled` (adding the `bar-off`, `screensaver-off` and `crash-capture-off` flags) and `omarchy-hyprland-toggle-enabled` are each one `[[ -f ]]` test under `~/.local/state/omarchy/toggles`.
+  - `omarchy-bar get omarchy.power showPercentage` runs `cmd_get`, which is `jq -e -r` over `shell.json` (or the defaults). Sourcing `omarchy-shell-config` only defines helpers and an exit trap, and `commit` is never reached.
+  - `omarchy-shell notifications isDnd` forwards an IPC call. The handler, `isDnd()` at `shell/plugins/notifications/Service.qml:1402`, returns "on" or "off" from a property.
+  - `omarchy-toggle-nightlight --status` asks `hyprctl hyprsunset temperature`, prints JSON and exits before the code that starts hyprsunset or changes the temperature.
+  - `grep -q '"mode": "Hybrid"' /etc/supergfxd.conf` reads one file. If the file is missing, grep exits 2 and the check is false, as it is in bash.
+- **The rules read `*'"enabled":true'*` as bash does.** A double quote inside a single-quoted contains pattern is now literal. A test covers it, and the double-quoted form still refuses an inner quote.
+- **Removed entries.** 16 entries had no row in the 4.5 menu: the 14 old toggles these rows replace, plus `style.background` and `style.unlock`, which were compound and had no argument list. The owner's personal menu uses none of them. 22 other such entries are left for the releases that trust their replacements.
+- **Not in this release:**
+  - `setup.language` and `update.kernel` need new Providers (`languages`, `kernels`) in the broker. `update.kernel`'s condition also uses arithmetic and a pipe.
+  - `appearance.dock` moves to the Appearance release with its rows.
+  - `appearance.background` and `appearance.unlock` still need a shell, and a test keeps them out of the policy.
+- **Fixtures:**
+  - `tests/fixtures/trusted-rows-omarchy-4.5.0-3.txt` gains exactly the 28 rows.
+  - The listings snapshot was extended rather than re-recorded. A script compared it with the listings `Listing.js` now builds: every earlier result is unchanged and in order. The seven added results are new rows or their parent menus: Appearance › Windows, Trigger › Toggle, Top Bar › Indicators, Hide/Show Bar and Show/Hide Battery %.
+- **The real broker on this desktop** (`command-broker.py guards`) answers exactly one row of each toggle pair. It hides the laptop-display, mirroring, hybrid-GPU, touchpad and touchscreen pairs, because this machine has none of that hardware. Those pairs have not been seen on real hardware.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Code review against v1.6.11** (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1 found:
+    - one wrong count in `SECURITY.md` ("16 entries they replace"; 14 are replaced);
+    - `omarchy-hyprland-toggle-enabled` out of alphabetical order;
+    - a dropped space;
+    - a group comment that did not mention IPC;
+    - this entry, which was still to be written.
+    All were fixed.
+  - Round 2 confirmed the fixes and found nothing new.
+
 ## 1.6.11 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. Only comments, docstrings and documentation change, apart from the version strings, so the launcher behaves exactly as in 1.6.10.

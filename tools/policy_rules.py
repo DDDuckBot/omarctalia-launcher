@@ -61,17 +61,20 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0 review).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0 and 1.7.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
     'findmnt': ('lists mounts', {('-no', 'FSTYPE', '/')}),
     'flatpak': ('`info` prints an installed app', {('info', 'com.nvidia.geforcenow')}),
     'getconf': ('prints a system setting', {('PAGESIZE',)}),
+    'grep': ('`-q` reads the supergfxd configuration', {('-q', '"mode": "Hybrid"', '/etc/supergfxd.conf')}),
     'systemctl': ('`is-enabled` reports unit state', {('is-enabled', '--quiet', 'sshd')}),
-    # Omarchy state queries. Each reads files, sysfs, hyprctl, nmcli, busctl or pacman and prints or
-    # exits; the screen-recording status check is the exception described in its reason.
+    # Omarchy state queries. Each reads files, sysfs, hyprctl, nmcli, busctl or pacman, or asks the
+    # running shell over IPC, and prints or exits; the screen-recording status check is the
+    # exception described in its reason.
     'dell-xps-touchpad-haptics': ('`get` prints the haptics level (reviewed in 1.1; not installed here)', {('get',)}),
+    'omarchy-bar': ('`get` prints a widget setting from shell.json with jq', {('get', 'omarchy.power', 'showPercentage')}),
     'omarchy-capture-screenrecording': ('`--status` reports whether a recording runs. Reviewed exception: it creates its runtime directory and lock file, '
                                         'and cleans up the audio modules of a recording that died (see SECURITY.md)', {('--status',)}),
     'omarchy-channel-current': ('prints the update channel from pacman and the mirror list', _NO_ARGS),
@@ -90,11 +93,15 @@ REVIEWED_CHECKS = {
     'omarchy-hw-touchscreen': ('checks hyprctl devices', _NO_ARGS),
     'omarchy-hw-webcam': ('checks video4linux devices', _NO_ARGS),
     'omarchy-hw-x86': ('checks `uname -m`', _NO_ARGS),
+    'omarchy-hyprland-toggle-enabled': ('checks for a Hyprland toggle file', {
+        ('window-no-gaps',), ('single-window-aspect-ratio',), ('internal-monitor-disable',), ('internal-monitor-mirror',)}),
     'omarchy-network-wifi-connected': ('checks the route and NetworkManager state', _NO_ARGS),
+    'omarchy-shell': ('the shell\'s `notifications.isDnd` IPC call returns its Do Not Disturb property', {('notifications', 'isDnd')}),
     'omarchy-sleep-disabled': ('checks for a sleep configuration file', _NO_ARGS),
     'omarchy-sudo-docker': ('`--configured` checks group membership', {('--configured',)}),
     'omarchy-theme-extras': ('lists theme folders', _NO_ARGS),
-    'omarchy-toggle-enabled': ('checks for a toggle file', {('suspend-off',)}),
+    'omarchy-toggle-enabled': ('checks for a toggle file', {('suspend-off',), ('bar-off',), ('screensaver-off',), ('crash-capture-off',)}),
+    'omarchy-toggle-nightlight': ('`--status` prints hyprsunset\'s temperature as JSON and exits before toggling', {('--status',)}),
 }
 
 
@@ -221,9 +228,10 @@ def _comparison(body):
     legacy = re.fullmatch(r'"([\w _-]+)"', right)
     if quoted and op == '==' and legacy and re.fullmatch(r'omarchy-[\w-]+|dell-xps-touchpad-haptics get', inner):
         return {'type': 'equals', 'argv': argv, 'value': legacy[1]}
-    contains = re.fullmatch(r'\*(["\'])([^"\'*?\[\]\\$`]+)\1\*', right)
+    # Inside single quotes a double quote is literal, as in *'"enabled":true'*.
+    contains = re.fullmatch(r'\*(?:\'([^\'*?\[\]\\$`]+)\'|"([^"\'*?\[\]\\$`]+)")\*', right)
     if contains:
-        spec = {'type': 'output-contains', 'argv': argv, 'value': contains[2]}
+        spec = {'type': 'output-contains', 'argv': argv, 'value': contains[1] or contains[2]}
         return spec if op == '==' else _negate(spec)
     # An unquoted word is a pattern in bash, so only plain words count as literal.
     literal = re.fullmatch(r'"([^"$`\\]*)"|\'([^\']*)\'|([^\s"\'$`\\*?\[\]{}~()|&;<>@!+]+)', right)

@@ -1,5 +1,5 @@
 {
- "about": "Listings recorded from the v1.6.0 launcher (Launcher.qml rebuild) for tests/fixtures/omarchy-menu-4.5.0-3.jsonc, with the inputs set up in tests/listing.test.cjs. Every field but request is as recorded. request was derived from each recorded result by v1.6.0's launch() logic (ported, and checked against the request first stored here), then converted to 1.6.1's Request shapes: broker operations became {type: \"broker\", mode, value}, and enter names the final menu v1.6.0's enterMenu() reached after following links on this saved menu. Requests were not captured live. In 1.6.2 font rows carry their Choice as data, so their action became empty; every request is unchanged.",
+ "about": "Listings recorded from the v1.6.0 launcher (Launcher.qml rebuild) for tests/fixtures/omarchy-menu-4.5.0-3.jsonc, with the inputs set up in tests/listing.test.cjs. Every field but request is as recorded. request was derived from each recorded result by v1.6.0's launch() logic (ported, and checked against the request first stored here), then converted to 1.6.1's Request shapes: broker operations became {type: \"broker\", mode, value}, and enter names the final menu v1.6.0's enterMenu() reached after following links on this saved menu. Requests were not captured live. In 1.6.2 font rows carry their Choice as data, so their action became empty; every request is unchanged. In 1.7.0 the Command policy trusts 28 more Omarchy 4.5 rows (renamed and split toggles whose commands were already reviewed); the seven results they add (five rows and two submenus that now have visible rows) were inserted from Listing.js, and every earlier result is unchanged.",
  "scenarios": [
   {
    "menu": "root",
@@ -657,6 +657,27 @@
      }
     },
     {
+     "id": "appearance.windows",
+     "name": "Windows",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Change window gaps, corners, opacity, and sizing",
+     "glyph": "󰖲",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.windows"
+     }
+    },
+    {
      "id": "appearance.branding",
      "name": "Branding",
      "kind": "menu",
@@ -683,6 +704,27 @@
    "menu": "trigger",
    "query": "",
    "results": [
+    {
+     "id": "trigger.toggle",
+     "name": "Toggle",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Turn desktop conveniences on or off",
+     "glyph": "󰔎",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "trigger.toggle"
+     }
+    },
     {
      "id": "trigger.emoji",
      "name": "Emoji",
@@ -5942,6 +5984,27 @@
    "query": "bar",
    "results": [
     {
+     "id": "appearance.top-bar.indicators",
+     "name": "Bar Indicators",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar · Configure the clock and battery indicators on the menu bar",
+     "glyph": "󰋽",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.top-bar.indicators"
+     }
+    },
+    {
      "id": "appearance.top-bar",
      "name": "Menu Bar",
      "kind": "menu",
@@ -5963,6 +6026,50 @@
      }
     },
     {
+     "id": "appearance.top-bar.hide",
+     "name": "Hide Bar",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar · Hide the menu bar",
+     "glyph": "󰈉",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-toggle-bar",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.hide"
+     }
+    },
+    {
+     "id": "appearance.top-bar.show",
+     "name": "Show Bar",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar · Show the menu bar",
+     "glyph": "󰈈",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-toggle-bar",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.show"
+     }
+    },
+    {
      "id": "appearance.top-bar.position",
      "name": "Position Bar",
      "kind": "menu",
@@ -5981,6 +6088,50 @@
      "request": {
       "type": "enter",
       "menu": "appearance.top-bar.position"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.battery-percentage-on",
+     "name": "Show Battery %",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators · Show the battery percentage on the menu bar",
+     "glyph": "󰁹",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-shell omarchy.power togglePercentage",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.battery-percentage-on"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.battery-percentage-off",
+     "name": "Hide Battery %",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators · Hide the battery percentage on the menu bar",
+     "glyph": "󰁹",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-shell omarchy.power togglePercentage",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.battery-percentage-off"
      }
     },
     {

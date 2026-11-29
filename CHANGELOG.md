@@ -1,3 +1,12 @@
+# 1.7.0 — Omarchy 4.5's renamed toggles (2026-11-28)
+
+28 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 113 to 85.
+
+- Omarchy 4.5 renamed or split many toggles into On and Off rows. These rows keep the command already approved for them and get their new conditions: Hide/Show Bar and Battery % (Appearance › Top Bar), Window Gaps and 1-Window Ratio (Appearance › Windows), Stay Awake, Notifications, Nightlight, Screensaver and Crash Capture (Trigger › Toggle), and the laptop display, display mirroring, hybrid GPU, touchpad and touchscreen (Trigger › Hardware). Each shows only the row that applies.
+- Their conditions use Check commands that were read and approved by exact arguments: `omarchy-hyprland-toggle-enabled`, more `omarchy-toggle-enabled` flags, `omarchy-bar get omarchy.power showPercentage`, `omarchy-shell notifications isDnd`, `omarchy-toggle-nightlight --status` and `grep -q` on `/etc/supergfxd.conf`.
+- The policy rules now read a double quote inside a single-quoted contains pattern, such as `*'"enabled":true'*`, as the literal character bash sees.
+- 16 policy entries with no row in the 4.5 menu are removed: the 14 toggles these rows replace, and the compound `style.background` and `style.unlock`.
+
 # 1.6.11 — Glossary terms throughout comments and docs (2026-11-28)
 
 Nothing the launcher does changes; only comments, docstrings and documentation do.

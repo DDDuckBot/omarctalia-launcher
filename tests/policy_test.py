@@ -77,4 +77,8 @@ assert rules.condition('omarchy-hw-x86 || omarchy-hw-laptop && ! omarchy-sleep-d
     {'type': 'not', 'child': {'type': 'exit', 'argv': ['/usr/bin/omarchy-sleep-disabled']}}]}
 assert rules.condition('[[ $(omarchy-channel-current) != *\'edge\'* ]]') == {
     'type': 'not', 'child': {'type': 'output-contains', 'argv': ['/usr/bin/omarchy-channel-current'], 'value': 'edge'}}
+# A double quote is literal inside single quotes; the closing quote itself never is.
+assert rules.condition('[[ $(omarchy-toggle-nightlight --status) == *\'"enabled":true\'* ]]') == {
+    'type': 'output-contains', 'argv': ['/usr/bin/omarchy-toggle-nightlight', '--status'], 'value': '"enabled":true'}
+assert rules.condition('[[ $(omarchy-channel-current) == *"a"b"* ]]') == U
 print(f'PASS: {len(POLICY)} command policy entries run what their reviewed text says; {len(reviewed)} reviewed check commands, all used')
