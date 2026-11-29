@@ -1,5 +1,41 @@
 # Product validation
 
+## 1.8.1 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy is unchanged; only how rows are highlighted changes.
+
+- **Cause of the two selection bars.** In `Launcher.qml`, the row under the pointer used `hoverBackground`, the menu text colour at 0.08 opacity. In Omarchy 4.5, `Commons.Color.menu.selectedBackground` defaults to the foreground at 0.08 opacity, and `menu.text` defaults to the foreground, so the two colours match. `selectedBorder` defaults to alpha 0. So the hovered row looked exactly like the selected one.
+- **The fix follows Omarchy's menu** (`shell/plugins/menu/Menu.qml`, `selectFromPointer` with `Ui/PointerMoveGate.qml`):
+  - Pointer movement sets `appList.currentIndex`, and the hover colour is removed.
+  - The gate is a few lines in `Launcher.qml` (`pointerMoved`) rather than an import of `qs.Ui`, so the test setups do not need another shell symlink.
+  - `rebuild()` resets it, so a pointer resting over a list that just opened or changed only primes it. Every list change goes through `rebuild()`: open, entering or leaving a menu, search edits, and the catalog, VM and settings updates.
+  - `moveSelection()` resets it too, as Omarchy's `select()` calls `disarmPointer()`. After an arrow key, a pointer nudge does not snap the highlight back.
+  - Movement is measured in `appList` coordinates, so rows scrolling under a still pointer do not count. Sub-threshold steps add up, as in Omarchy's gate.
+  - As in `selectFromPointer` and its click handler, the pointer never highlights a Disabled row. A click highlights the row it chooses, unless that row is a Disabled row, which choosing still does nothing to. The arrow keys can still highlight a Disabled row, as before.
+  - Not copied from Omarchy: `allowInitialSample()` after a menu is entered by a click, which keeps the row under the pointer highlighted there. Here the first row is highlighted until the pointer moves.
+- **Test:** `test_pointer_moves_the_one_selection` in `tests/UiChecks.qmlpart` moves the real pointer with QtTest's `mouseMove`:
+  - the first move after a rebuild keeps the highlight;
+  - a real move highlights the row under the pointer;
+  - after another rebuild, a move to a new spot only primes;
+  - after arrow keys, the first move only primes, and the next one moves the highlight.
+
+  It fails on the 1.8.0 `Launcher.qml` and passes on this one.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Code review against v1.8.0** (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1, spec, found:
+    - arrow keys did not reset the pointer check, as Omarchy's do;
+    - the test's last step moved to the spot the check already held, so it could not catch a missing reset;
+    - a click did not highlight the row it chose.
+    All were fixed.
+  - Round 1, standards, found:
+    - the pointer highlighted Disabled rows, which Omarchy's menu does not (fixed in code);
+    - "select" was used for both highlighting and choosing a row;
+    - "Disabled row" was not capitalised;
+    - the CHANGELOG entry had no summary line;
+    - "under a list" and "over a list" were used for the same thing.
+    All were fixed.
+  - Round 2 confirmed the fixes. It found trailing whitespace here and "selection" in two `Launcher.qml` comments that mean the highlight; both were fixed, and nothing else.
+
 ## 1.8.0 checks — 2026-11-29
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 33 more rows of the 4.5 menu: Blocked rows go from 85 to 52, and Trusted from 273 to 306.

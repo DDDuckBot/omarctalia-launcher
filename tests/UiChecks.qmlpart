@@ -158,6 +158,31 @@
             compare(root.activeMenu, "root")
             compare(searchField.text, "")
         }
+        function test_pointer_moves_the_one_selection() {
+            // One highlight only: a pointer resting over a list that just changed takes
+            // nothing, and moving it moves the selection instead of adding a hover bar.
+            root.rebuild(true)
+            compare(appList.currentIndex, 0)
+            var second = appList.itemAtIndex(1)
+            verify(second)
+            mouseMove(second, 20, 20)
+            compare(appList.currentIndex, 0)
+            mouseMove(second, 30, 24)
+            compare(appList.currentIndex, 1)
+            // A rebuild and a key press each re-arm it: the next sample, even at a new
+            // spot, only primes.
+            root.rebuild(true)
+            compare(appList.currentIndex, 0)
+            mouseMove(appList.itemAtIndex(1), 40, 28)
+            compare(appList.currentIndex, 0)
+            root.moveSelection(1)
+            root.moveSelection(1)
+            compare(appList.currentIndex, 2)
+            mouseMove(appList.itemAtIndex(1), 44, 30)
+            compare(appList.currentIndex, 2)
+            mouseMove(appList.itemAtIndex(1), 52, 34)
+            compare(appList.currentIndex, 1)
+        }
         function test_escape_goes_back_a_level_and_closes_at_the_top() {
             searchField.forceActiveFocus()
             wait(100)

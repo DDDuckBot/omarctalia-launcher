@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.8.0"
+    readonly property string version: "1.8.1"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -33,7 +33,18 @@ Item {
     readonly property bool searchEditable: !viModeEnabled || insertMode
     readonly property color secondaryText: Util.alpha(Commons.Color.menu.text, 0.65)
     readonly property color inputBackground: Util.alpha(Commons.Color.menu.text, 0.05)
-    readonly property color hoverBackground: Util.alpha(Commons.Color.menu.text, 0.08)
+    // Moving the pointer moves the highlight, as in Omarchy's menu, so only one row is
+    // ever highlighted. A pointer resting over a list that just opened or changed only
+    // primes this, so it does not take the highlight. Measured in list coordinates, so
+    // rows scrolling under a still pointer are not movement.
+    property point lastPointer: Qt.point(-1, -1)
+    function pointerMoved(item, mouse) {
+        var point = item.mapToItem(appList, mouse.x, mouse.y), last = lastPointer
+        var moved = last.x >= 0 && (Math.abs(point.x - last.x) > 1 || Math.abs(point.y - last.y) > 1)
+        // Keep the last accepted position through jitter, so slow steps still add up.
+        if (last.x < 0 || moved) lastPointer = point
+        return moved
+    }
     onViModeEnabledChanged: {
         insertMode = false
         if (opened) searchField.forceActiveFocus()
@@ -122,6 +133,7 @@ Item {
                                   answers: catalog.answers},
                                  root.listingHelpers)
         results = next
+        lastPointer = Qt.point(-1, -1)
         var index = resetSelection ? -1 : next.findIndex(function(result) { return result.id === selectedId })
         appList.currentIndex = next.length ? Math.max(0, index) : -1
         if (appList.currentIndex >= 0) appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
@@ -156,6 +168,8 @@ Item {
 
     function moveSelection(delta) {
         if (!results.length) return
+        // After a key press the pointer must move again before it takes the highlight back.
+        lastPointer = Qt.point(-1, -1)
         appList.currentIndex = Math.max(0, Math.min(results.length - 1, appList.currentIndex + delta))
         appList.positionViewAtIndex(appList.currentIndex, ListView.Contain)
     }
@@ -396,7 +410,7 @@ Item {
                             width: appList.width
                             height: 64
                             radius: 10
-                            color: appList.currentIndex === index ? Commons.Color.menu.selectedBackground : (rowMouse.containsMouse ? root.hoverBackground : "transparent")
+                            color: appList.currentIndex === index ? Commons.Color.menu.selectedBackground : "transparent"
                             border.color: appList.currentIndex === index ? Commons.Color.menu.selectedBorder : "transparent"
                             // Disabled rows stay findable but read as unavailable.
                             opacity: row.modelData.disabled ? 0.45 : 1
@@ -458,7 +472,9 @@ Item {
                                 id: rowMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked: root.launch(row.index)
+                                // As in Omarchy's menu, the pointer never highlights a Disabled row.
+                                onPositionChanged: function(mouse) { if (root.pointerMoved(row, mouse) && !row.modelData.disabled) appList.currentIndex = row.index }
+                                onClicked: { if (!row.modelData.disabled) appList.currentIndex = row.index; root.launch(row.index) }
                             }
                         }
                     }

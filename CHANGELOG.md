@@ -1,3 +1,10 @@
+# 1.8.1 — One selection bar (2026-11-29)
+
+Menus show one highlighted row again. Nothing else changes.
+
+- Menus showed two selection bars when the pointer rested over a row. The row under the pointer got a hover colour, and with Omarchy 4.5's default theme that colour is the same as the highlight's: the menu text colour at 8% opacity, with no border.
+- Now, as in Omarchy's menu, there is only one highlight, and moving the pointer moves it. A pointer resting over a menu that has just opened or changed, or after an arrow key, doesn't take the highlight until it moves. The pointer never highlights a Disabled row.
+
 # 1.8.0 — Omarchy 4.5's Appearance menu (2026-11-29)
 
 33 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 85 to 52.
