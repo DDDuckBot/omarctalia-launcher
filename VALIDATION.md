@@ -15,7 +15,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
   - The checkmark's Check command, `omarchy-default-dictation` with no arguments, reads `${XDG_CONFIG_HOME:-~/.config}/omarchy/defaults/dictation`. With no backend set it exits 1, so neither row is ticked, as in Omarchy's menu.
 - **Typing (2 rows).** `omarchy-setup-keyboard` and `omarchy-setup-input` (with no arguments) run `typing_setup.py`, which opens `omarchy-menu-select` with the current layouts or input methods ticked.
   - A choice is validated against the picker's own rows and saved to the live input group.
-  - Keyboard Layouts also writes `~/.config/omarchy/keyboard-layouts` and runs `hyprctl reload`, If the change fails for any reason (for example, new config errors), it puts back the old file and input group and reloads again.
+  - Keyboard Layouts also writes `~/.config/omarchy/keyboard-layouts` and runs `hyprctl reload`. If the change fails for any reason (for example, new config errors), it puts back the old file and input group and reloads again.
   - Input Methods also sets a CJK font default for a saved engine. It restarts Fcitx (`omarchy-restart-xcompose`) when a chosen engine is installed but not yet loaded.
   - An input method whose engine is missing gives an error rather than an install. Only `omarchy-setup-input <method>`, which no row uses, installs packages.
 - **Git (1 row).** `omarchy-setup-git` runs in a floating terminal. It asks for a name and email with `gum`, and sets them with `git config --global`. It fills the matching `~/.XCompose` shortcuts, writing through a symlink, and offers `gh auth login`.
