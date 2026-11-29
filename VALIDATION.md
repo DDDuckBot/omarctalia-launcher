@@ -1,5 +1,48 @@
 # Product validation
 
+## 1.10.0 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 18 more rows of the 4.5 menu: Blocked rows go from 35 to 17, and Trusted from 323 to 341. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`. Every script was read in the 4.5.0-3 package `omarchy`, which owns them all.
+- **Install (5 rows).**
+  - Notion (`notion-desktop`), Slack (`slack-desktop`) and Amp Desktop (`amp-desktop-bin`) run `omarchy-install-and-launch`, which 6 approved rows already use. It quotes each word and runs `omarchy-pkg-add` in a floating terminal, then `gtk-launch`.
+  - Claude Desktop runs `omarchy-install-ai-claude`, which installs `claude-desktop` and starts it.
+  - All four packages come from Omarchy's own `omarchy` repository (`pacman -Si`).
+  - Microsoft runs `omarchy-install-service-microsoft`, which calls `omarchy-webapp-install` six times with fixed Microsoft URLs and jsDelivr `homarr-labs/dashboard-icons` icons, as the approved Spotify and Tailscale installers do.
+  - Each row's `disabled` condition is a package check, or for Microsoft, all six `.desktop` files existing.
+- **Remove (10 rows, plus the Dictation menu).** Each `when` is the package check, or for Microsoft, any of the six `.desktop` files. What each script deletes is in `SECURITY.md`. From the script text:
+  - Amp and Claude kill the running app first, and use `set -u` so an unset `HOME` stops them before any `rm -rf`. ChatGPT, Grok Bot, LM Studio and Ollama use `set -e` only.
+  - LM Studio deletes the directory named in `~/.lmstudio-home-pointer` only if it is absolute, exists, and is neither `/` nor `$HOME`.
+  - Ollama's `when` checks only `ollama`, but its script drops all four variants (`ollama`, `-cuda`, `-rocm` and `-vulkan`). All four Ollama packages come from Arch's `extra` repository; the other removed packages are Omarchy's.
+  - 1Password's script has no `set -e`, so a failed extension delete does not stop the package removal.
+  - Superwhisper removes a link only if it still points at the package's file.
+  - `remove.dictation` had a 4.0 entry, running `omarchy-voxtype-remove`, and was held in 1.7.0 because its command changed. In 4.5 it has no command, only `when` = Voxtype or Superwhisper installed. Its entry now has that text, and the two child rows are trusted with it.
+- **SSH Agent (2 rows).** The setup runs `systemctl --user enable --now gcr-ssh-agent.socket` and writes one `environment.d` file. The remove script deletes that file first, so the environment generator stops exporting it. It then disables the socket, stops the service, and unsets `SSH_AUTH_SOCK` only if it still has the agent's value.
+  - Their `when` needed a new argument list for the reviewed `systemctl` check: `--user -q is-enabled gcr-ssh-agent.socket`. `is-enabled` only reports state.
+- **Fixtures:**
+  - `tests/fixtures/trusted-rows-omarchy-4.5.0-3.txt` gains exactly the 18 rows.
+  - The listings snapshot was extended rather than re-recorded, and every earlier result is unchanged and in order. Its additions are `remove.dictation` in the Remove menu, and the new Install and Remove rows in the `install` search.
+- **The real broker on this desktop** (`command-broker.py guards`) matches the system:
+  - It shows SSH Agent setup and hides its removal, because `gcr-ssh-agent.socket` is disabled.
+  - It shows Remove 1Password and Remove Ollama, which are installed, and hides the other remove rows.
+  - No new Install row is dimmed, because none of those apps is installed.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Still Blocked (17):**
+  - the 4 rows that need a shell;
+  - Chromium Account and Phoenix;
+  - PHP, Laravel and Symfony (held);
+  - the 4 stacked clock rows;
+  - Background and Unlock;
+  - Language and Kernel.
+- **Code review against v1.9.0** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards: the Remove count included the SSH Agent removal a second time (11 instead of 10), and SECURITY called the 17 rows "Install and Remove" though one is under Setup. Both were fixed.
+  - Round 1, spec: the same two slips, plus:
+    - the Ollama GPU variants were said to be Omarchy's, though all four are in Arch's `extra`;
+    - Grok Bot's `~/.grokbot` was not named;
+    - the dictation removals' hyprctl and Fcitx restarts, and 1Password's missing `set -e`, were not recorded.
+    All were fixed, in the docs only.
+  - Round 2, standards, confirmed the fixes. It found "entry" (a glossary term to avoid) for a row in CHANGELOG, which was fixed. It left three judgement calls as they are: the nested SECURITY entry, script details repeated between VALIDATION and SECURITY, and the Microsoft conditions copied from the menu text.
+  - Round 2, spec, confirmed the fixes. It found that CHANGELOG said every removal deletes the app's data, though Superwhisper keeps it, and fixed that. There was no code change after round 1.
+
 ## 1.9.0 checks — 2026-11-29
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 17 more rows of the 4.5 menu: Blocked rows go from 52 to 35, and Trusted from 306 to 323. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`.

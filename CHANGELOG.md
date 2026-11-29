@@ -1,3 +1,12 @@
+# 1.10.0 — Omarchy 4.5's Install and Remove rows (2026-11-29)
+
+18 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 35 to 17.
+
+- Install: Microsoft (Outlook, Word, Excel, PowerPoint, Teams and OneDrive as web apps), Notion, Slack, Amp Desktop and Claude Desktop. Each row is dimmed once its app is installed.
+- Remove: 1Password, the Microsoft web apps, Amp Desktop, ChatGPT Desktop, Claude Desktop, Grok Bot, LM Studio and Ollama, and the Dictation menu with Superwhisper and Voxtype. Each row shows only while its app is installed. Most removals also delete the app's settings and data; Superwhisper keeps its preferences, history and models. LM Studio and Ollama delete every model they downloaded.
+- Setup › Security › SSH Agent and Remove › Service › SSH Agent, which turn Omarchy's graphical SSH agent (`gcr-ssh-agent`) on and off. Only the one that applies is shown. This uses a new Check command argument list, `systemctl --user -q is-enabled gcr-ssh-agent.socket`.
+- The Remove › Dictation row is updated to Omarchy 4.5, where it opens a menu rather than running a command.
+
 # 1.9.0 — Omarchy 4.5's Defaults, Typing and Git rows (2026-11-29)
 
 17 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 52 to 35.

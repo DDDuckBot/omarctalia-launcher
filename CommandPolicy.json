@@ -3186,6 +3186,30 @@
     "when": null,
     "checked": null
   },
+  "setup.security.ssh-agent": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-ssh-agent",
+    "whenText": "! systemctl --user -q is-enabled gcr-ssh-agent.socket",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-setup-security-ssh-agent"
+    ],
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/systemctl",
+          "--user",
+          "-q",
+          "is-enabled",
+          "gcr-ssh-agent.socket"
+        ]
+      }
+    },
+    "checked": null
+  },
   "setup.security.passwordless-sudo": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless",
     "whenText": "",
@@ -3739,6 +3763,60 @@
       "value": "dropbox"
     }
   },
+  "install.service.microsoft": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-microsoft",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-install-service-microsoft"
+    ],
+    "when": null,
+    "checked": null,
+    "disabledText": "[[ -f \"$HOME/.local/share/applications/Microsoft Outlook.desktop\" && -f \"$HOME/.local/share/applications/Microsoft Word.desktop\" && -f \"$HOME/.local/share/applications/Microsoft Excel.desktop\" && -f \"$HOME/.local/share/applications/Microsoft PowerPoint.desktop\" && -f \"$HOME/.local/share/applications/Microsoft Teams.desktop\" && -f \"$HOME/.local/share/applications/Microsoft OneDrive.desktop\" ]]",
+    "disabled": {
+      "type": "all",
+      "children": [
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Outlook.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Word.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Excel.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft PowerPoint.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Teams.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft OneDrive.desktop",
+          "negate": false
+        }
+      ]
+    }
+  },
   "install.service.spotify": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-spotify",
     "whenText": "",
@@ -3784,6 +3862,25 @@
       "value": "signal-desktop"
     }
   },
+  "install.service.slack": {
+    "actionText": "omarchy-install-and-launch Slack slack-desktop slack",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-install-and-launch",
+      "Slack",
+      "slack-desktop",
+      "slack"
+    ],
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present slack-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "slack-desktop"
+    }
+  },
   "install.service.tailscale": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-tailscale",
     "whenText": "",
@@ -3816,6 +3913,25 @@
     "disabled": {
       "type": "pkg",
       "value": "nordvpn-bin"
+    }
+  },
+  "install.service.notion": {
+    "actionText": "omarchy-install-and-launch Notion notion-desktop com.notion.app.desktop.notion",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-install-and-launch",
+      "Notion",
+      "notion-desktop",
+      "com.notion.app.desktop.notion"
+    ],
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present notion-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "notion-desktop"
     }
   },
   "install.service.once": {
@@ -4060,6 +4176,25 @@
       "value": "kitty"
     }
   },
+  "install.ai.amp": {
+    "actionText": "omarchy-install-and-launch 'Amp Desktop' amp-desktop-bin amp-desktop",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-install-and-launch",
+      "Amp Desktop",
+      "amp-desktop-bin",
+      "amp-desktop"
+    ],
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present amp-desktop-bin",
+    "disabled": {
+      "type": "pkg",
+      "value": "amp-desktop-bin"
+    }
+  },
   "install.ai.chatgpt": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-chatgpt",
     "whenText": "",
@@ -4075,6 +4210,23 @@
     "disabled": {
       "type": "pkg",
       "value": "openai-codex-desktop"
+    }
+  },
+  "install.ai.claude": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-claude",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-install-ai-claude"
+    ],
+    "when": null,
+    "checked": null,
+    "disabledText": "omarchy-pkg-present claude-desktop",
+    "disabled": {
+      "type": "pkg",
+      "value": "claude-desktop"
     }
   },
   "install.ai.grok-bot": {
@@ -4841,17 +4993,23 @@
     "checked": null
   },
   "remove.dictation": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-voxtype-remove",
-    "whenText": "omarchy-pkg-present voxtype-bin",
+    "actionText": "",
+    "whenText": "omarchy-pkg-present voxtype-bin || omarchy-pkg-present superwhisper-bin",
     "checkedText": "",
     "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-voxtype-remove"
-    ],
+    "argv": null,
     "when": {
-      "type": "pkg",
-      "value": "voxtype-bin"
+      "type": "any",
+      "children": [
+        {
+          "type": "pkg",
+          "value": "voxtype-bin"
+        },
+        {
+          "type": "pkg",
+          "value": "superwhisper-bin"
+        }
+      ]
     },
     "checked": null
   },
@@ -5092,6 +5250,21 @@
     },
     "checked": null
   },
+  "remove.service.1password": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-1password",
+    "whenText": "omarchy-pkg-present 1password",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-service-1password"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "1password"
+    },
+    "checked": null
+  },
   "remove.service.dropbox": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-dropbox",
     "whenText": "omarchy-pkg-present dropbox",
@@ -5119,6 +5292,199 @@
     "when": {
       "type": "pkg",
       "value": "tailscale"
+    },
+    "checked": null
+  },
+  "remove.service.microsoft": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-microsoft",
+    "whenText": "[[ -f \"$HOME/.local/share/applications/Microsoft Outlook.desktop\" || -f \"$HOME/.local/share/applications/Microsoft Word.desktop\" || -f \"$HOME/.local/share/applications/Microsoft Excel.desktop\" || -f \"$HOME/.local/share/applications/Microsoft PowerPoint.desktop\" || -f \"$HOME/.local/share/applications/Microsoft Teams.desktop\" || -f \"$HOME/.local/share/applications/Microsoft OneDrive.desktop\" ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-service-microsoft"
+    ],
+    "when": {
+      "type": "any",
+      "children": [
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Outlook.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Word.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Excel.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft PowerPoint.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft Teams.desktop",
+          "negate": false
+        },
+        {
+          "type": "path",
+          "test": "f",
+          "value": "$HOME/.local/share/applications/Microsoft OneDrive.desktop",
+          "negate": false
+        }
+      ]
+    },
+    "checked": null
+  },
+  "remove.service.ssh-agent": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-ssh-agent",
+    "whenText": "systemctl --user -q is-enabled gcr-ssh-agent.socket",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-service-ssh-agent"
+    ],
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/systemctl",
+        "--user",
+        "-q",
+        "is-enabled",
+        "gcr-ssh-agent.socket"
+      ]
+    },
+    "checked": null
+  },
+  "remove.ai.amp": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-amp",
+    "whenText": "omarchy-pkg-present amp-desktop-bin",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-amp"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "amp-desktop-bin"
+    },
+    "checked": null
+  },
+  "remove.ai.chatgpt": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-chatgpt",
+    "whenText": "omarchy-pkg-present openai-codex-desktop",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-chatgpt"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "openai-codex-desktop"
+    },
+    "checked": null
+  },
+  "remove.ai.claude": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-claude",
+    "whenText": "omarchy-pkg-present claude-desktop",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-claude"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "claude-desktop"
+    },
+    "checked": null
+  },
+  "remove.dictation.superwhisper": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-dictation-superwhisper",
+    "whenText": "omarchy-pkg-present superwhisper-bin",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-dictation-superwhisper"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "superwhisper-bin"
+    },
+    "checked": null
+  },
+  "remove.dictation.voxtype": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-dictation-voxtype",
+    "whenText": "omarchy-pkg-present voxtype-bin",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-dictation-voxtype"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "voxtype-bin"
+    },
+    "checked": null
+  },
+  "remove.ai.grok-bot": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-grok-bot",
+    "whenText": "omarchy-pkg-present grok-bot",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-grok-bot"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "grok-bot"
+    },
+    "checked": null
+  },
+  "remove.ai.lm-studio": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-lm-studio",
+    "whenText": "omarchy-pkg-present lmstudio-bin",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-lm-studio"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "lmstudio-bin"
+    },
+    "checked": null
+  },
+  "remove.ai.ollama": {
+    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-ollama",
+    "whenText": "omarchy-pkg-present ollama",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
+      "/usr/bin/omarchy-remove-ai-ollama"
+    ],
+    "when": {
+      "type": "pkg",
+      "value": "ollama"
     },
     "checked": null
   },

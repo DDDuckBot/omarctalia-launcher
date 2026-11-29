@@ -62,7 +62,7 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0 and 1.9.0 reviews).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0, 1.9.0 and 1.10.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
@@ -70,7 +70,8 @@ REVIEWED_CHECKS = {
     'flatpak': ('`info` prints an installed app', {('info', 'com.nvidia.geforcenow')}),
     'getconf': ('prints a system setting', {('PAGESIZE',)}),
     'grep': ('`-q` reads the supergfxd configuration', {('-q', '"mode": "Hybrid"', '/etc/supergfxd.conf')}),
-    'systemctl': ('`is-enabled` reports unit state', {('is-enabled', '--quiet', 'sshd')}),
+    'systemctl': ('`is-enabled` reports unit state, for the system or (`--user`) the user manager', {
+        ('is-enabled', '--quiet', 'sshd'), ('--user', '-q', 'is-enabled', 'gcr-ssh-agent.socket')}),
     # Omarchy state queries. Each reads files, sysfs, hyprctl, nmcli, busctl or pacman, or asks the
     # running shell over IPC, and prints or exits; the screen-recording status check is the
     # exception described in its reason.

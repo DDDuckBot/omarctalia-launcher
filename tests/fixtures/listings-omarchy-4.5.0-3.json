@@ -1602,6 +1602,27 @@
      }
     },
     {
+     "id": "remove.dictation",
+     "name": "Dictation",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Uninstall voice dictation support",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "remove.dictation"
+     }
+    },
+    {
      "id": "remove.service",
      "name": "Services",
      "kind": "menu",
@@ -3561,6 +3582,28 @@
      }
     },
     {
+     "id": "install.service.microsoft",
+     "name": "Microsoft",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Install › Service · Install Microsoft",
+     "glyph": "󰍲",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-microsoft",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "install.service.microsoft"
+     }
+    },
+    {
      "id": "install.service.nordvpn",
      "name": "NordVPN",
      "kind": "action",
@@ -3580,6 +3623,28 @@
       "type": "broker",
       "mode": "action",
       "value": "install.service.nordvpn"
+     }
+    },
+    {
+     "id": "install.service.notion",
+     "name": "Notion",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Install › Service · Install Notion",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-install-and-launch Notion notion-desktop com.notion.app.desktop.notion",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "install.service.notion"
      }
     },
     {
@@ -3624,6 +3689,28 @@
       "type": "broker",
       "mode": "action",
       "value": "install.service.signal"
+     }
+    },
+    {
+     "id": "install.service.slack",
+     "name": "Slack",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Install › Service · Install Slack",
+     "glyph": "󰒱",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-install-and-launch Slack slack-desktop slack",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "install.service.slack"
      }
     },
     {
@@ -3909,6 +3996,28 @@
      "request": null
     },
     {
+     "id": "install.ai.amp",
+     "name": "Amp Desktop",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Install › AI · Install Amp Desktop",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-install-and-launch 'Amp Desktop' amp-desktop-bin amp-desktop",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "install.ai.amp"
+     }
+    },
+    {
      "id": "install.ai.chatgpt",
      "name": "ChatGPT Desktop",
      "kind": "action",
@@ -3928,6 +4037,28 @@
       "type": "broker",
       "mode": "action",
       "value": "install.ai.chatgpt"
+     }
+    },
+    {
+     "id": "install.ai.claude",
+     "name": "Claude Desktop",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Install › AI · Install Claude Desktop",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-claude",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "install.ai.claude"
      }
     },
     {
@@ -4698,6 +4829,27 @@
      }
     },
     {
+     "id": "remove.dictation",
+     "name": "Dictation",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Remove · Uninstall voice dictation support",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "remove.dictation"
+     }
+    },
+    {
      "id": "remove.service",
      "name": "Services",
      "kind": "menu",
@@ -4959,6 +5111,28 @@
      }
     },
     {
+     "id": "remove.service.1password",
+     "name": "1Password",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › Services · Uninstall 1Password",
+     "glyph": "󰢁",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-1password",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.service.1password"
+     }
+    },
+    {
      "id": "remove.service.dropbox",
      "name": "Dropbox",
      "kind": "action",
@@ -5000,6 +5174,226 @@
       "type": "broker",
       "mode": "action",
       "value": "remove.service.tailscale"
+     }
+    },
+    {
+     "id": "remove.service.microsoft",
+     "name": "Microsoft",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › Services · Uninstall Microsoft",
+     "glyph": "󰍲",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-microsoft",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.service.microsoft"
+     }
+    },
+    {
+     "id": "remove.service.ssh-agent",
+     "name": "SSH Agent",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › Services · Uninstall SSH Agent",
+     "glyph": "󰣀",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-ssh-agent",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.service.ssh-agent"
+     }
+    },
+    {
+     "id": "remove.ai.amp",
+     "name": "Amp Desktop",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall Amp Desktop",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-amp",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.amp"
+     }
+    },
+    {
+     "id": "remove.ai.chatgpt",
+     "name": "ChatGPT Desktop",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall ChatGPT Desktop",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-chatgpt",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.chatgpt"
+     }
+    },
+    {
+     "id": "remove.ai.claude",
+     "name": "Claude Desktop",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall Claude Desktop",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-claude",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.claude"
+     }
+    },
+    {
+     "id": "remove.dictation.superwhisper",
+     "name": "Superwhisper",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › Dictation · Uninstall Superwhisper dictation",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-dictation-superwhisper",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.dictation.superwhisper"
+     }
+    },
+    {
+     "id": "remove.dictation.voxtype",
+     "name": "Voxtype",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › Dictation · Uninstall Voxtype dictation",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-dictation-voxtype",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.dictation.voxtype"
+     }
+    },
+    {
+     "id": "remove.ai.grok-bot",
+     "name": "Grok Bot",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall Grok Bot",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-grok-bot",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.grok-bot"
+     }
+    },
+    {
+     "id": "remove.ai.lm-studio",
+     "name": "LM Studio",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall LM Studio",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-lm-studio",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.lm-studio"
+     }
+    },
+    {
+     "id": "remove.ai.ollama",
+     "name": "Ollama",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Remove › AI · Uninstall Ollama",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "omarchy",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-ollama",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "remove.ai.ollama"
      }
     },
     {
