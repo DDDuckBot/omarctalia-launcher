@@ -42,6 +42,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
     All were fixed, in the docs only.
   - Round 2, standards, confirmed the fixes. It found "entry" (a glossary term to avoid) for a row in CHANGELOG, which was fixed. It left three judgement calls as they are: the nested SECURITY entry, script details repeated between VALIDATION and SECURITY, and the Microsoft conditions copied from the menu text.
   - Round 2, spec, confirmed the fixes. It found that CHANGELOG said every removal deletes the app's data, though Superwhisper keeps it, and fixed that. There was no code change after round 1.
+- Live test: the owner upgraded the live installation to 1.10.0 and reported that the tests passed. The shell logged 17 blocked menu rows.
 
 ## 1.9.0 checks — 2026-11-29
 
