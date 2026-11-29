@@ -23,7 +23,7 @@ test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
   });
   const recorded = fs.readFileSync(trustedList, 'utf8').split('\n').filter(line => line && !line.startsWith('#'));
   assert.deepEqual(trusted, recorded);
-  assert.equal(result.blockedCount, 85);
+  assert.equal(result.blockedCount, 52);
   assert.equal(result.items.apps.policyBlocked, false);
   assert.equal(result.items.appearance.policyBlocked, false);
 });

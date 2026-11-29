@@ -52,6 +52,8 @@ assert all(reason for reason, _ in rules.REVIEWED_CHECKS.values())
 
 # The rules must still refuse shell programs, option-like names and unreviewed commands.
 assert rules.command('a && b') is None and rules.command('x=$(y)') is None and rules.command('pkill a || b') is None
+# shlex would read $'HH\nmm' as the literal text $HH\nmm, so the stacked clock rows stay blocked.
+assert rules.command("omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'") is None
 try: rules.command('../evil arg')
 except ValueError: pass
 else: raise AssertionError('Path-like command accepted')

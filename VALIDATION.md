@@ -1,5 +1,44 @@
 # Product validation
 
+## 1.8.0 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 33 more rows of the 4.5 menu: Blocked rows go from 85 to 52, and Trusted from 273 to 306.
+
+- **New commands, each read before approval.** Every entry was built from its 4.5 menu text by `tools/policy_rules.py`, and `propose_policy.py` re-translates 0 entries afterwards.
+  - `appearance.theme` and `trigger.clipboard-history` run `omarchy-shell shell summon` for the shell's own `omarchy.image-picker` (with `{"source":"themes"}`) and `omarchy.clipboard` panels. The picker applies a theme with `omarchy-theme-set`. It can also remove a user theme with `omarchy-theme-remove`, but only after its own confirmation, as in Omarchy's menu. Three summon rows were approved before.
+  - `omarchy-bar background opaque|glassy|none` and `omarchy-bar set omarchy.clock format "…"` change `shell.json` through `commit`. The background change also syncs the bar's blur, and puts the old value back if that fails.
+  - `omarchy-hyprland-corners theme|sharp|rounded` and `omarchy-hyprland-window-transparency opaque|transparent|glassy` copy or remove one toggle file under `~/.local/state/omarchy/toggles/hypr` and restart hyprctl. Transparency does this under the theme lock and re-renders the terminal themes.
+  - `omarchy-dock autohide on|off` and `omarchy-dock position top|bottom|left|right` change `shell.json`.
+  - `omarchy-hyprland-workspace-layout-default dwindle|scrolling|floating` saves the default layout. Workspaces with windows on them keep the layout they have. It then refreshes the shell and sends a notification.
+  - `omarchy-toggle-animations` flips the `no-animations` Hyprland toggle.
+  - None of these use root, sudo or the network.
+- **Check commands read before approval**, each approved for its exact arguments only. Each one returns before any code that writes:
+  - `omarchy-bar background`, `omarchy-bar position` and `omarchy-bar get omarchy.clock format` are jq over `shell.json`, or the defaults.
+  - `omarchy-dock autohide` and `omarchy-dock position` are jq over the same file.
+  - `omarchy-hyprland-corners` and `omarchy-hyprland-window-transparency`, with no arguments, test for toggle files.
+  - `omarchy-hyprland-workspace-layout-current`, with no arguments, reads `hyprctl activeworkspace -j` and the workspace's saved layout file.
+  - `omarchy-hyprland-workspace-layout-default`, with no arguments, reads the saved default, or `hyprctl getoption general.layout`.
+  - `omarchy-hyprland-toggle-enabled no-animations` is one `[[ -f ]]` test.
+- **Held:** the four stacked clock rows (`appearance.top-bar.indicators.clock.stacked-*`). Their actions and conditions use bash's `$'…'` quoting. `shlex` read `$'HH\nmm'` as the literal text `$HH\nmm`, so `policy_rules.command` now refuses `$'`, and a test covers it. Their conditions were already unsupported.
+- **Animations On/Off** both run `omarchy-toggle-animations` (a toggle) and differ only in `when`. The broker does not re-check `when` (ADR 0002), so choosing one from a menu opened before animations changed elsewhere flips them the other way. This is harmless and matches Omarchy's menu.
+- **Removed entries.** The 20 entries with no row in the 4.5 menu: `style` and its 18 rows, which the `appearance.*` entries replace, and `trigger.toggle.workspace-layout`, which the workspace-layout rows replace. `setup.default.agent.gemini` and `install.ai.dictation` are left for the Defaults release.
+- **Tests:**
+  - `CatalogChecks` queued a Provider load for `style.font` behind `appearance.font`. That entry is gone, so `tests/run.py` now gives the fake-broker copy of the policy a test-only `test.font` entry (a copy of `appearance.font`).
+  - `tests/fixtures/trusted-rows-omarchy-4.5.0-3.txt` gains exactly the 33 rows.
+  - The listings snapshot was extended rather than re-recorded. A script checked that every earlier result in each scenario is unchanged and in order. The 23 added results are new rows or their parent menus, in Appearance, Trigger, the `theme` search and the `bar` search inside Appearance.
+- **The real broker on this desktop** (`command-broker.py guards`) gives the same answer for every new condition as the script run directly. Exactly one row of each choice is ticked. The Dock menu is hidden, because the current workspace is scrolling, not floating. No clock format is ticked, because this machine's format, `dddd h:mm ap`, matches none of the presets; bash compares case-sensitively, so Omarchy's menu ticks none either.
+- `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- **Code review against v1.7.0** (`/mattpocock-skills:code-review`, standards and spec):
+  - Round 1, spec: every point of the agreed plan was implemented, and nothing was wrong. The reviewer also read each new Check command in `/usr/bin` and confirmed that it returns before any code that writes.
+  - Round 1, standards, found:
+    - `omarchy-dock` out of alphabetical order in `REVIEWED_CHECKS`;
+    - a dropped space after `'omarchy-dns':`;
+    - a count in `SECURITY.md` that read as 21 removed entries (the real number is 20);
+    - "33 rows with new commands", although the Dock menu has no command;
+    - "hidden" used for Blocked rows.
+    All were fixed.
+  - Round 2 confirmed the fixes. It found one more "stay hidden" in `SECURITY.md`, which was also fixed, and nothing else.
+
 ## 1.7.0 checks — 2026-11-28
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts 28 more rows of the 4.5 menu: Blocked rows go from 113 to 85, and Trusted from 245 to 273.

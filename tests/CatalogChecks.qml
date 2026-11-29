@@ -122,7 +122,7 @@ Item {
         // Provider loading runs the real Process against the fake broker (see FAKE_BROKER
         // in tests/run.py), whose answers the control file `provider-behaviour` picks.
         readonly property string fontMenus: '{"appearance":{"label":"Appearance"},"appearance.font":{"label":"Font","provider":"fonts"},' +
-                                            '"style":{"label":"Style"},"style.font":{"label":"Font","provider":"fonts"}}'
+                                            '"test":{"label":"Test"},"test.font":{"label":"Font","provider":"fonts"}}'
         function freshProviders(answer) {
             behaviour.setText(answer)
             verify(providers.acceptSource('{}', true))
@@ -135,9 +135,9 @@ Item {
         function test_provider_load_waits_behind_the_one_in_flight() {
             freshProviders("slow")
             providers.loadProviderForMenu("appearance.font")
-            providers.loadProviderForMenu("style.font")
-            compare(JSON.stringify(providers.providerQueue), JSON.stringify(["style.font"]))
-            tryVerify(function() { return choicesIn("appearance.font").length === 2 && choicesIn("style.font").length === 2 }, 8000)
+            providers.loadProviderForMenu("test.font")
+            compare(JSON.stringify(providers.providerQueue), JSON.stringify(["test.font"]))
+            tryVerify(function() { return choicesIn("appearance.font").length === 2 && choicesIn("test.font").length === 2 }, 8000)
             compare(providers.providerQueue.length, 0)
         }
         function test_a_provider_reply_for_an_older_menu_is_ignored() {

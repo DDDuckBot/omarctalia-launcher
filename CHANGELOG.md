@@ -1,3 +1,13 @@
+# 1.8.0 — Omarchy 4.5's Appearance menu (2026-11-29)
+
+33 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 85 to 52.
+
+- Appearance: the Theme picker; the bar background (Opaque, Glassy, Clear); ten clock formats for a top or bottom bar; window corners (Theme, Sharp, Rounded) and transparency (Opaque, Transparent, Glassy); the Dock menu on floating workspaces, with auto-hide and its four positions; the default workspace layout (Tiling, Scrolling, Floating); and Animations On/Off. Each choice shows a checkmark on the current setting, as in Omarchy's menu.
+- Trigger: Clipboard History.
+- Each new command was read before approval. Their conditions use new Check commands, approved by exact arguments: `omarchy-bar background`, `omarchy-bar position`, `omarchy-bar get omarchy.clock format`, `omarchy-dock autohide`, `omarchy-dock position`, `omarchy-hyprland-corners`, `omarchy-hyprland-window-transparency`, `omarchy-hyprland-workspace-layout-current`, `omarchy-hyprland-workspace-layout-default` and the `no-animations` Hyprland toggle.
+- The four stacked clock formats for a side bar stay Blocked rows. Their commands use bash's `$'…'` quoting, which the policy rules now refuse instead of misreading.
+- 20 policy entries with no row in the 4.5 menu are removed: the Omarchy 4.0 `style` menu and its rows, and `trigger.toggle.workspace-layout`.
+
 # 1.7.0 — Omarchy 4.5's renamed toggles (2026-11-28)
 
 28 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 113 to 85.

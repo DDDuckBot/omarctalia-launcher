@@ -26,15 +26,6 @@
     "when": null,
     "checked": null
   },
-  "style": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
   "setup": {
     "actionText": "",
     "whenText": "",
@@ -320,6 +311,21 @@
     "when": null,
     "checked": null
   },
+  "appearance.theme": {
+    "actionText": "omarchy-shell shell summon omarchy.image-picker '{\"source\":\"themes\"}'",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-shell",
+      "shell",
+      "summon",
+      "omarchy.image-picker",
+      "{\"source\":\"themes\"}"
+    ],
+    "when": null,
+    "checked": null
+  },
   "trigger.emoji": {
     "actionText": "omarchy-menu-emoji",
     "whenText": "",
@@ -327,6 +333,20 @@
     "provider": "",
     "argv": [
       "/usr/bin/omarchy-menu-emoji"
+    ],
+    "when": null,
+    "checked": null
+  },
+  "trigger.clipboard-history": {
+    "actionText": "omarchy-shell shell summon omarchy.clipboard",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-shell",
+      "shell",
+      "summon",
+      "omarchy.clipboard"
     ],
     "when": null,
     "checked": null
@@ -1228,6 +1248,66 @@
     },
     "checked": null
   },
+  "appearance.top-bar.background.opaque": {
+    "actionText": "omarchy-bar background opaque",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-bar background) == \"opaque\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "background",
+      "opaque"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "background"
+      ],
+      "value": "opaque"
+    }
+  },
+  "appearance.top-bar.background.glassy": {
+    "actionText": "omarchy-bar background glassy",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-bar background) == \"glassy\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "background",
+      "glassy"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "background"
+      ],
+      "value": "glassy"
+    }
+  },
+  "appearance.top-bar.background.clear": {
+    "actionText": "omarchy-bar background none",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-bar background) == \"none\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "background",
+      "none"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "background"
+      ],
+      "value": "none"
+    }
+  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "actionText": "omarchy-shell omarchy.power togglePercentage",
     "whenText": "omarchy-hw-laptop && [[ $(omarchy-bar get omarchy.power showPercentage) != true ]]",
@@ -1294,16 +1374,445 @@
     },
     "checked": null
   },
-  "trigger.toggle.workspace-layout": {
-    "actionText": "omarchy-hyprland-workspace-layout-toggle",
-    "whenText": "",
-    "checkedText": "",
+  "appearance.top-bar.indicators.clock.sunday-24h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"dddd HH:mm\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd HH:mm\" ]]",
     "provider": "",
     "argv": [
-      "/usr/bin/omarchy-hyprland-workspace-layout-toggle"
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "dddd HH:mm"
     ],
-    "when": null,
-    "checked": null
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "dddd HH:mm"
+    }
+  },
+  "appearance.top-bar.indicators.clock.sunday-12h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"dddd h:mm AP\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd h:mm AP\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "dddd h:mm AP"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "dddd h:mm AP"
+    }
+  },
+  "appearance.top-bar.indicators.clock.sunday-seconds-24h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"dddd HH:mm:ss\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd HH:mm:ss\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "dddd HH:mm:ss"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "dddd HH:mm:ss"
+    }
+  },
+  "appearance.top-bar.indicators.clock.sunday-seconds-12h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"dddd h:mm:ss AP\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd h:mm:ss AP\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "dddd h:mm:ss AP"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "dddd h:mm:ss AP"
+    }
+  },
+  "appearance.top-bar.indicators.clock.time-24h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"HH:mm\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"HH:mm\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "HH:mm"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "HH:mm"
+    }
+  },
+  "appearance.top-bar.indicators.clock.time-12h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"h:mm AP\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"h:mm AP\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "h:mm AP"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "h:mm AP"
+    }
+  },
+  "appearance.top-bar.indicators.clock.date-24h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"ddd d MMM HH:mm\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"ddd d MMM HH:mm\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "ddd d MMM HH:mm"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "ddd d MMM HH:mm"
+    }
+  },
+  "appearance.top-bar.indicators.clock.date-12h": {
+    "actionText": "omarchy-bar set omarchy.clock format \"ddd d MMM h:mm AP\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"ddd d MMM h:mm AP\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "ddd d MMM h:mm AP"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "ddd d MMM h:mm AP"
+    }
+  },
+  "appearance.top-bar.indicators.clock.week": {
+    "actionText": "omarchy-bar set omarchy.clock format \"d MMMM 'W'ww yyyy\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"d MMMM 'W'ww yyyy\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "d MMMM 'W'ww yyyy"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "d MMMM 'W'ww yyyy"
+    }
+  },
+  "appearance.top-bar.indicators.clock.iso": {
+    "actionText": "omarchy-bar set omarchy.clock format \"yyyy-MM-dd HH:mm\"",
+    "whenText": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checkedText": "[[ $(omarchy-bar get omarchy.clock format) == \"yyyy-MM-dd HH:mm\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-bar",
+      "set",
+      "omarchy.clock",
+      "format",
+      "yyyy-MM-dd HH:mm"
+    ],
+    "when": {
+      "type": "all",
+      "children": [
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "left"
+        },
+        {
+          "type": "output-differs",
+          "argv": [
+            "/usr/bin/omarchy-bar",
+            "position"
+          ],
+          "value": "right"
+        }
+      ]
+    },
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-bar",
+        "get",
+        "omarchy.clock",
+        "format"
+      ],
+      "value": "yyyy-MM-dd HH:mm"
+    }
   },
   "appearance.windows.gaps-on": {
     "actionText": "omarchy-hyprland-window-gaps-toggle",
@@ -1341,6 +1850,114 @@
       }
     },
     "checked": null
+  },
+  "appearance.windows.corners.theme": {
+    "actionText": "omarchy-hyprland-corners theme",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-corners) == \"theme\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-corners",
+      "theme"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-corners"
+      ],
+      "value": "theme"
+    }
+  },
+  "appearance.windows.corners.sharp": {
+    "actionText": "omarchy-hyprland-corners sharp",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-corners) == \"sharp\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-corners",
+      "sharp"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-corners"
+      ],
+      "value": "sharp"
+    }
+  },
+  "appearance.windows.corners.rounded": {
+    "actionText": "omarchy-hyprland-corners rounded",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-corners) == \"rounded\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-corners",
+      "rounded"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-corners"
+      ],
+      "value": "rounded"
+    }
+  },
+  "appearance.windows.transparency.opaque": {
+    "actionText": "omarchy-hyprland-window-transparency opaque",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-window-transparency) == \"opaque\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-window-transparency",
+      "opaque"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-window-transparency"
+      ],
+      "value": "opaque"
+    }
+  },
+  "appearance.windows.transparency.transparent": {
+    "actionText": "omarchy-hyprland-window-transparency transparent",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-window-transparency) == \"transparent\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-window-transparency",
+      "transparent"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-window-transparency"
+      ],
+      "value": "transparent"
+    }
+  },
+  "appearance.windows.transparency.glassy": {
+    "actionText": "omarchy-hyprland-window-transparency glassy",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-window-transparency) == \"glassy\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-window-transparency",
+      "glassy"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-window-transparency"
+      ],
+      "value": "glassy"
+    }
   },
   "appearance.windows.one-window-ratio-on": {
     "actionText": "omarchy-hyprland-window-single-square-aspect-toggle",
@@ -1403,209 +2020,6 @@
       "shell",
       "summon",
       "omarchy.disk-speedtest"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.theme": {
-    "actionText": "theme=$(omarchy-theme-switcher); [[ -n $theme ]] && omarchy-theme-set \"$theme\"",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.font": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "fonts",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.bar": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.bar.position": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.bar.transparency": {
-    "actionText": "omarchy-bar transparent toggle",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-bar",
-      "transparent",
-      "toggle"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.hyprland": {
-    "actionText": "omarchy-launch-config-editor \"$HOME/.config/hypr/looknfeel.lua\"",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-config-editor",
-      "$HOME/.config/hypr/looknfeel.lua"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.screensaver": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.about": {
-    "actionText": "",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": null,
-    "when": null,
-    "checked": null
-  },
-  "style.bar.position.top": {
-    "actionText": "omarchy-bar position top",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-bar",
-      "position",
-      "top"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.bar.position.bottom": {
-    "actionText": "omarchy-bar position bottom",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-bar",
-      "position",
-      "bottom"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.bar.position.left": {
-    "actionText": "omarchy-bar position left",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-bar",
-      "position",
-      "left"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.bar.position.right": {
-    "actionText": "omarchy-bar position right",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-bar",
-      "position",
-      "right"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.about.text": {
-    "actionText": "omarchy-branding-about text",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-about",
-      "text"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.about.image": {
-    "actionText": "omarchy-branding-about image",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-about",
-      "image"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.about.default": {
-    "actionText": "omarchy-branding-about reset",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-about",
-      "reset"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.screensaver.text": {
-    "actionText": "omarchy-branding-screensaver text",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-screensaver",
-      "text"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.screensaver.image": {
-    "actionText": "omarchy-branding-screensaver image",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-screensaver",
-      "image"
-    ],
-    "when": null,
-    "checked": null
-  },
-  "style.screensaver.default": {
-    "actionText": "omarchy-branding-screensaver reset",
-    "whenText": "",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-branding-screensaver",
-      "reset"
     ],
     "when": null,
     "checked": null
@@ -5487,6 +5901,232 @@
       "reset"
     ],
     "when": null,
+    "checked": null
+  },
+  "appearance.dock": {
+    "actionText": "",
+    "whenText": "[[ $(omarchy-hyprland-workspace-layout-current) == \"floating\" ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": null,
+    "when": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-workspace-layout-current"
+      ],
+      "value": "floating"
+    },
+    "checked": null
+  },
+  "appearance.dock.autohide": {
+    "actionText": "omarchy-dock autohide on",
+    "whenText": "[[ $(omarchy-dock autohide) == \"off\" ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "autohide",
+      "on"
+    ],
+    "when": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "autohide"
+      ],
+      "value": "off"
+    },
+    "checked": null
+  },
+  "appearance.dock.always-on": {
+    "actionText": "omarchy-dock autohide off",
+    "whenText": "[[ $(omarchy-dock autohide) == \"on\" ]]",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "autohide",
+      "off"
+    ],
+    "when": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "autohide"
+      ],
+      "value": "on"
+    },
+    "checked": null
+  },
+  "appearance.dock.position.top": {
+    "actionText": "omarchy-dock position top",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-dock position) == \"top\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "position",
+      "top"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "position"
+      ],
+      "value": "top"
+    }
+  },
+  "appearance.dock.position.bottom": {
+    "actionText": "omarchy-dock position bottom",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-dock position) == \"bottom\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "position",
+      "bottom"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "position"
+      ],
+      "value": "bottom"
+    }
+  },
+  "appearance.dock.position.left": {
+    "actionText": "omarchy-dock position left",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-dock position) == \"left\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "position",
+      "left"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "position"
+      ],
+      "value": "left"
+    }
+  },
+  "appearance.dock.position.right": {
+    "actionText": "omarchy-dock position right",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-dock position) == \"right\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-dock",
+      "position",
+      "right"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-dock",
+        "position"
+      ],
+      "value": "right"
+    }
+  },
+  "appearance.workspace-layout.dwindle": {
+    "actionText": "omarchy-hyprland-workspace-layout-default dwindle",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-workspace-layout-default) == \"dwindle\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-workspace-layout-default",
+      "dwindle"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-workspace-layout-default"
+      ],
+      "value": "dwindle"
+    }
+  },
+  "appearance.workspace-layout.scrolling": {
+    "actionText": "omarchy-hyprland-workspace-layout-default scrolling",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-workspace-layout-default) == \"scrolling\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-workspace-layout-default",
+      "scrolling"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-workspace-layout-default"
+      ],
+      "value": "scrolling"
+    }
+  },
+  "appearance.workspace-layout.floating": {
+    "actionText": "omarchy-hyprland-workspace-layout-default floating",
+    "whenText": "",
+    "checkedText": "[[ $(omarchy-hyprland-workspace-layout-default) == \"floating\" ]]",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-hyprland-workspace-layout-default",
+      "floating"
+    ],
+    "when": null,
+    "checked": {
+      "type": "output-equals",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-workspace-layout-default"
+      ],
+      "value": "floating"
+    }
+  },
+  "appearance.animations-on": {
+    "actionText": "omarchy-toggle-animations",
+    "whenText": "omarchy-hyprland-toggle-enabled no-animations",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-animations"
+    ],
+    "when": {
+      "type": "exit",
+      "argv": [
+        "/usr/bin/omarchy-hyprland-toggle-enabled",
+        "no-animations"
+      ]
+    },
+    "checked": null
+  },
+  "appearance.animations-off": {
+    "actionText": "omarchy-toggle-animations",
+    "whenText": "! omarchy-hyprland-toggle-enabled no-animations",
+    "checkedText": "",
+    "provider": "",
+    "argv": [
+      "/usr/bin/omarchy-toggle-animations"
+    ],
+    "when": {
+      "type": "not",
+      "child": {
+        "type": "exit",
+        "argv": [
+          "/usr/bin/omarchy-hyprland-toggle-enabled",
+          "no-animations"
+        ]
+      }
+    },
     "checked": null
   }
 }

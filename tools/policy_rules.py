@@ -43,7 +43,8 @@ def executable(name):
 def command(text):
     """A menu action as a fixed argument list, or None if it needs a shell."""
     # Only literal argument lists; compound shell programs stay unsupported.
-    if any(token in text for token in [';', '$(', '`', '&&', '||']): return None
+    # shlex misreads bash's $'...' quoting (it keeps the $ and the \n escapes), so it is refused too.
+    if any(token in text for token in [';', '$(', '`', '&&', '||', "$'"]): return None
     argv = shlex.split(text)
     if not argv: return None
     argv[0] = executable(argv[0])
@@ -61,7 +62,7 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0 and 1.7.0 reviews).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0 and 1.8.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
@@ -74,7 +75,8 @@ REVIEWED_CHECKS = {
     # running shell over IPC, and prints or exits; the screen-recording status check is the
     # exception described in its reason.
     'dell-xps-touchpad-haptics': ('`get` prints the haptics level (reviewed in 1.1; not installed here)', {('get',)}),
-    'omarchy-bar': ('`get` prints a widget setting from shell.json with jq', {('get', 'omarchy.power', 'showPercentage')}),
+    'omarchy-bar': ('`get`, and `background` or `position` with no value, print a setting from shell.json with jq', {
+        ('get', 'omarchy.power', 'showPercentage'), ('get', 'omarchy.clock', 'format'), ('background',), ('position',)}),
     'omarchy-capture-screenrecording': ('`--status` reports whether a recording runs. Reviewed exception: it creates its runtime directory and lock file, '
                                         'and cleans up the audio modules of a recording that died (see SECURITY.md)', {('--status',)}),
     'omarchy-channel-current': ('prints the update channel from pacman and the mirror list', _NO_ARGS),
@@ -83,6 +85,7 @@ REVIEWED_CHECKS = {
     'omarchy-default-editor': ('with no arguments prints the saved editor', _NO_ARGS),
     'omarchy-default-terminal': ('with no arguments prints the default terminal', _NO_ARGS),
     'omarchy-dns': ('with no arguments prints the current DNS provider; setting one needs an argument and root', _NO_ARGS),
+    'omarchy-dock': ('`autohide` or `position` with no value prints the setting from shell.json with jq', {('autohide',), ('position',)}),
     'omarchy-hibernation-available': ('checks swap and /sys/power', _NO_ARGS),
     'omarchy-hw-aarch64-apple': ('checks the hardware platform', _NO_ARGS),
     'omarchy-hw-dell-xps-haptic-touchpad': ('checks DMI and an i2c device', _NO_ARGS),
@@ -93,8 +96,13 @@ REVIEWED_CHECKS = {
     'omarchy-hw-touchscreen': ('checks hyprctl devices', _NO_ARGS),
     'omarchy-hw-webcam': ('checks video4linux devices', _NO_ARGS),
     'omarchy-hw-x86': ('checks `uname -m`', _NO_ARGS),
+    'omarchy-hyprland-corners': ('with no arguments checks for the corner toggle files and prints the mode', _NO_ARGS),
     'omarchy-hyprland-toggle-enabled': ('checks for a Hyprland toggle file', {
-        ('window-no-gaps',), ('single-window-aspect-ratio',), ('internal-monitor-disable',), ('internal-monitor-mirror',)}),
+        ('window-no-gaps',), ('single-window-aspect-ratio',), ('internal-monitor-disable',), ('internal-monitor-mirror',),
+        ('no-animations',)}),
+    'omarchy-hyprland-window-transparency': ('with no arguments checks for the transparency toggle files and prints the mode', _NO_ARGS),
+    'omarchy-hyprland-workspace-layout-current': ('with no arguments reads the active workspace from hyprctl and its saved layout file', _NO_ARGS),
+    'omarchy-hyprland-workspace-layout-default': ('with no arguments reads the saved default layout, or hyprctl\'s, and prints it', _NO_ARGS),
     'omarchy-network-wifi-connected': ('checks the route and NetworkManager state', _NO_ARGS),
     'omarchy-shell': ('the shell\'s `notifications.isDnd` IPC call returns its Do Not Disturb property', {('notifications', 'isDnd')}),
     'omarchy-sleep-disabled': ('checks for a sleep configuration file', _NO_ARGS),

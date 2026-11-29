@@ -101,6 +101,9 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
         for name in RUNTIME:
             if name!='command-broker.py': shutil.copy2(ROOT/name,faked/name)
         (faked/'command-broker.py').write_text(FAKE_BROKER)
+        # A second fonts menu, so CatalogChecks can queue one Provider load behind another.
+        policy=json.loads((faked/'CommandPolicy.json').read_text()); policy['test.font']=policy['appearance.font']
+        (faked/'CommandPolicy.json').write_text(json.dumps(policy))
         (faked/'Commons').symlink_to('/usr/share/omarchy/shell/Commons',target_is_directory=True)
         name='CatalogChecks.qml'
         source=replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin')

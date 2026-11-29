@@ -615,6 +615,28 @@
    "query": "",
    "results": [
     {
+     "id": "appearance.theme",
+     "name": "Theme",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Choose a color theme for the desktop and applications",
+     "glyph": "󰸌",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-shell shell summon omarchy.image-picker '{\"source\":\"themes\"}'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.theme"
+     }
+    },
+    {
      "id": "appearance.font",
      "name": "Font",
      "kind": "menu",
@@ -697,6 +719,92 @@
       "type": "enter",
       "menu": "appearance.branding"
      }
+    },
+    {
+     "id": "appearance.dock",
+     "name": "Dock",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Configure the dock's behavior and position",
+     "glyph": "󱂩",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.dock"
+     }
+    },
+    {
+     "id": "appearance.workspace-layout",
+     "name": "Workspace Layout",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Choose the default way windows are arranged",
+     "glyph": "󱂬",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.workspace-layout"
+     }
+    },
+    {
+     "id": "appearance.animations-on",
+     "name": "Animations On",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Turn on desktop animations",
+     "glyph": "󰗘",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-toggle-animations",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.animations-on"
+     }
+    },
+    {
+     "id": "appearance.animations-off",
+     "name": "Animations Off",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Turn off desktop animations",
+     "glyph": "󰗘",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-toggle-animations",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.animations-off"
+     }
     }
    ]
   },
@@ -745,6 +853,28 @@
       "type": "broker",
       "mode": "action",
       "value": "trigger.emoji"
+     }
+    },
+    {
+     "id": "trigger.clipboard-history",
+     "name": "Clipboard History",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Browse recently copied items",
+     "glyph": "󰅇",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-shell shell summon omarchy.clipboard",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "trigger.clipboard-history"
      }
     },
     {
@@ -5562,6 +5692,50 @@
    "query": "theme",
    "results": [
     {
+     "id": "appearance.theme",
+     "name": "Theme",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance · Choose a color theme for the desktop and applications",
+     "glyph": "󰸌",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-shell shell summon omarchy.image-picker '{\"source\":\"themes\"}'",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.theme"
+     }
+    },
+    {
+     "id": "appearance.windows.corners.theme",
+     "name": "Theme Corners",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Windows › Window Corners · Use the current theme's window corners",
+     "glyph": "󰏘",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-hyprland-corners theme",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.windows.corners.theme"
+     }
+    },
+    {
      "id": "install.style.theme",
      "name": "Theme",
      "kind": "action",
@@ -5984,6 +6158,27 @@
    "query": "bar",
    "results": [
     {
+     "id": "appearance.top-bar.background",
+     "name": "Bar Background",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar · Choose how the menu bar's background looks",
+     "glyph": "󰂵",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.top-bar.background"
+     }
+    },
+    {
      "id": "appearance.top-bar.indicators",
      "name": "Bar Indicators",
      "kind": "menu",
@@ -6091,6 +6286,72 @@
      }
     },
     {
+     "id": "appearance.top-bar.background.opaque",
+     "name": "Opaque Bar",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Background · Give the menu bar a solid background",
+     "glyph": "󰝤",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar background opaque",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.background.opaque"
+     }
+    },
+    {
+     "id": "appearance.top-bar.background.glassy",
+     "name": "Glassy Bar",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Background · Blur what is behind the menu bar",
+     "glyph": "󰂵",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar background glassy",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.background.glassy"
+     }
+    },
+    {
+     "id": "appearance.top-bar.background.clear",
+     "name": "Clear Bar",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Background · Remove the menu bar's background",
+     "glyph": "󰝣",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar background none",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.background.clear"
+     }
+    },
+    {
      "id": "appearance.top-bar.indicators.battery-percentage-on",
      "name": "Show Battery %",
      "kind": "action",
@@ -6132,6 +6393,247 @@
       "type": "broker",
       "mode": "action",
       "value": "appearance.top-bar.indicators.battery-percentage-off"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock",
+     "name": "Clock",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators · Choose how the menu bar clock is formatted",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "appearance.top-bar.indicators.clock"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.sunday-24h",
+     "name": "Sunday 14:30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the weekday with a 24-hour time",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"dddd HH:mm\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.sunday-24h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.sunday-12h",
+     "name": "Sunday 2:30 PM",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the weekday with a 12-hour time",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"dddd h:mm AP\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.sunday-12h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.sunday-seconds-24h",
+     "name": "Sunday 14:30:05",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the weekday with a 24-hour time and seconds",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"dddd HH:mm:ss\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.sunday-seconds-24h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.sunday-seconds-12h",
+     "name": "Sunday 2:30:05 PM",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the weekday with a 12-hour time and seconds",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"dddd h:mm:ss AP\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.sunday-seconds-12h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.time-24h",
+     "name": "14:30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show only the time in 24-hour form",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"HH:mm\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.time-24h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.time-12h",
+     "name": "2:30 PM",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show only the time in 12-hour form",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"h:mm AP\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.time-12h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.date-24h",
+     "name": "Sun 3 May 14:30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the date with a 24-hour time",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"ddd d MMM HH:mm\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.date-24h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.date-12h",
+     "name": "Sun 3 May 2:30 PM",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the date with a 12-hour time",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"ddd d MMM h:mm AP\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.date-12h"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.week",
+     "name": "3 May W18 2026",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show the date with the week number and year",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"d MMMM 'W'ww yyyy\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.week"
+     }
+    },
+    {
+     "id": "appearance.top-bar.indicators.clock.iso",
+     "name": "2026-05-03 14:30",
+     "kind": "action",
+     "disabled": false,
+     "comment": "Appearance › Menu Bar › Bar Indicators › Clock · Show an ISO-style date and time",
+     "glyph": "󰥔",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "omarchy-bar set omarchy.clock format \"yyyy-MM-dd HH:mm\"",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "broker",
+      "mode": "action",
+      "value": "appearance.top-bar.indicators.clock.iso"
      }
     },
     {
