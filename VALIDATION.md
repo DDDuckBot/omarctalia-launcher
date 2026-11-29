@@ -42,6 +42,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
     - Git's `~/.XCompose` write was missing from `SECURITY.md`;
     - Keyboard Layouts restores its old file on any failure, not only on config errors;
     - Input Methods may restart Fcitx.
+- Live test: the owner upgraded the live installation to 1.9.0 and reported that the tests passed. The shell logged 35 blocked menu rows.
 
 ## 1.8.1 checks — 2026-11-29
 
