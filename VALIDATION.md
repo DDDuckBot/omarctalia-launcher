@@ -35,6 +35,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy is un
     - "under a list" and "over a list" were used for the same thing.
     All were fixed.
   - Round 2 confirmed the fixes. It found trailing whitespace here and "selection" in two `Launcher.qml` comments that mean the highlight; both were fixed, and nothing else.
+- Live test: the owner upgraded the live installation to 1.8.1 and reported that the tests passed. That covers the one selection bar and the 1.8.0 Appearance rows; 1.8.0 was not live-tested on its own. The shell logged 52 blocked menu rows.
 
 ## 1.8.0 checks — 2026-11-29
 
