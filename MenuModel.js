@@ -224,12 +224,14 @@ function swapProviderRows(items, itemOrder, menuId, rows) {
 // names equal to the broker's and to the Providers CommandPolicy.json trusts.
 // `apps` is filled by the launcher itself and is not listed here.
 var providers = {
-  "fonts": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop font" }}
+  "fonts": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop font" }},
+  "languages": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop language" }}
 }
 
 // The Menu rows a Provider's broker output fills `menuId` with: one
-// `label\tvalue\tcurrent` line per Choice. Each row carries its Choice as
-// data; selecting it asks the broker to set that value.
+// `label\tvalue\tcurrent[\talias]` line per Choice. The alias (a language's
+// English name) is searchable. Each row carries its Choice as data;
+// selecting it asks the broker to set that value.
 function providerRows(output, menuId, providerKey) {
   var spec = providers[providerKey]
   if (!spec) return []
@@ -243,6 +245,7 @@ function providerRows(output, menuId, providerKey) {
     var label = parts[0] || ""
     var value = parts[1] || parts[0] || ""
     var current = parts[2] || ""
+    var aliases = parts[3] ? [parts[3]] : []
     if (!label) continue
     // Distinct values can slugify alike — Fira Code and Fira-Code both give
     // fira-code — and a repeated id is dropped, which would silently lose a
@@ -255,7 +258,7 @@ function providerRows(output, menuId, providerKey) {
       icon: (value === current) ? "✓" : (spec.icon || ""),
       label: label, title: "", target: "", description: spec.describe(label),
       action: "", choice: {provider: providerKey, value: value},
-      provider: "", aliases: [], when: "", checked: "", order: 0
+      provider: "", aliases: aliases, when: "", checked: "", order: 0
     })
   }
   return rows

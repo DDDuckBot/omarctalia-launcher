@@ -12,11 +12,25 @@ b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
 assert b.action('action','about')==['/usr/bin/omarchy-launch-about']
 for mode,value in [('action','echo hacked'),('app','--help'),('app','../evil'),('fonts','$(touch /tmp/evil)')]:
  try:
-  with patch.object(b,'provider',return_value=(['Safe Font'],'Safe Font')): b.action(mode,value)
+  with patch.object(b,'provider',return_value=([('Safe Font','Safe Font','')],'Safe Font')): b.action(mode,value)
  except (ValueError,KeyError): pass
  else: raise AssertionError((mode,value))
-with patch.object(b,'provider',return_value=(["Font $(literal); name"],'')):
+with patch.object(b,'provider',return_value=([("Font $(literal); name","Font $(literal); name",'')],'')):
  assert b.action('fonts','Font $(literal); name')==['/usr/bin/omarchy-font-set','Font $(literal); name']
+# Listed lines become Choices only when they have the Provider's columns and a safe value.
+def listed(name, out, current):
+ replies={tuple(b.PROVIDERS[name]['list']):out, tuple(b.PROVIDERS[name]['current']):current}
+ with patch.object(b,'run',side_effect=lambda argv: subprocess.CompletedProcess(argv,0,replies[tuple(argv)],'')): return b.provider(name)
+fonts='Fira Code\n-x\n\nA\x01B\nTab\tbed\n'
+assert listed('fonts',fonts,'Fira Code\n')==([('Fira Code','Fira Code','')],'Fira Code')
+languages='English\ten\tEnglish\nDansk\tda\tDanish\n中文\tzh-CN\tChinese\nBad\tlist\tList\nShort\tde\nX\t-x\tX\nY\tfr\x01\tY\n'
+assert listed('languages',languages,'en\n')==([('English','en','English'),('Dansk','da','Danish'),('中文','zh-CN','Chinese')],'en')
+with patch.object(b,'run',side_effect=lambda argv: subprocess.CompletedProcess(argv,0,languages if argv[-1]=='list' else 'en\n','')):
+ assert b.action('languages','da')==['/usr/bin/omarchy-language','da']
+ for value in ['list','locale','seed','de','']:
+  try: b.action('languages',value)
+  except ValueError: pass
+  else: raise AssertionError(value)
 assert b.action('app','org.example.App')==['/usr/bin/uwsm-app','--','/usr/bin/gtk-launch','org.example.App.desktop']
 assert b.ENV['PATH']=='/usr/bin'
 for value in b.POLICY.values():

@@ -2229,6 +2229,15 @@
     },
     "checked": null
   },
+  "setup.language": {
+    "actionText": "",
+    "whenText": "",
+    "checkedText": "",
+    "provider": "languages",
+    "argv": null,
+    "when": null,
+    "checked": null
+  },
   "setup.input": {
     "actionText": "omarchy-launch-config-editor \"$HOME/.config/hypr/input.lua\"",
     "whenText": "[[ -f ~/.config/hypr/input.lua ]]",

@@ -124,6 +124,7 @@ setup.keybindings
 setup.input
 setup.typing.keyboard
 setup.typing.input
+setup.language
 setup.network.dns.dhcp
 setup.network.dns.cloudflare
 setup.network.dns.google

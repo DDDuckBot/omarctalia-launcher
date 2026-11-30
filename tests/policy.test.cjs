@@ -23,7 +23,7 @@ test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
   });
   const recorded = fs.readFileSync(trustedList, 'utf8').split('\n').filter(line => line && !line.startsWith('#'));
   assert.deepEqual(trusted, recorded);
-  assert.equal(result.blockedCount, 13);
+  assert.equal(result.blockedCount, 12);
   assert.equal(result.items.apps.policyBlocked, false);
   assert.equal(result.items.appearance.policyBlocked, false);
 });
@@ -118,6 +118,7 @@ test('reviewed Omarchy 4.5 rows have exact argument lists', () => {
     assert.deepEqual(policy[id], entry({actionText: text, argv: ['/usr/bin/' + words[0], ...words.slice(1)]}), id);
   }
   assert.deepEqual(policy['appearance.font'], entry({provider: 'fonts'}));
+  assert.deepEqual(policy['setup.language'], entry({provider: 'languages'}));
   for (const id of ['appearance.background', 'appearance.unlock']) assert.equal(policy[id], undefined, id);
 });
 

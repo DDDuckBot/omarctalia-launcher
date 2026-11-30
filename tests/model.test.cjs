@@ -59,7 +59,10 @@ test('a Provider fills its menu with rows that carry their Choice as data',()=>{
  assert.deepEqual(rows[1].choice,{provider:'fonts',value:'Fira-Code'});
  assert.equal(rows[1].action,'');
  assert.equal(rows[0].description,'Use Fira Code as the desktop font');
+ assert.deepEqual(rows[0].aliases,[]);
  assert.deepEqual(m.providerRows('A\tA\tA','x','power-profiles'),[]);
+ const languages=m.providerRows('Dansk\tda\ten\tDanish\nEnglish\ten\ten\tEnglish','setup.language','languages');
+ assert.deepEqual(languages.map(r=>[r.label,r.aliases,r.icon,r.choice.value]),[['Dansk',['Danish'],m.providers.languages.icon,'da'],['English',['English'],'✓','en']]);
 });
 
 test('the version shown in the launcher matches manifest.json',()=>{

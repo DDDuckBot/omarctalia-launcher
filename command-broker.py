@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import uuid
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -211,13 +212,29 @@ def evaluate(spec, results=None):
 
 # Each Provider's reviewed commands: list its Choices, read the current one, and
 # set one (the Choice is appended). Names must match MenuModel.js `providers`.
-PROVIDERS={'fonts':{'list':['/usr/bin/omarchy-font-list'],'current':['/usr/bin/omarchy-font-current'],'set':['/usr/bin/omarchy-font-set']}}
+# `columns` names the tab-separated fields of a listed line (default: the value
+# alone); `value` is a pattern every Choice must match in full.
+PROVIDERS={'fonts':{'list':['/usr/bin/omarchy-font-list'],'current':['/usr/bin/omarchy-font-current'],'set':['/usr/bin/omarchy-font-set']},
+           # Codes only, so no Choice can be one of omarchy-language's own words (list, locale, seed).
+           'languages':{'list':['/usr/bin/omarchy-language','list'],'current':['/usr/bin/omarchy-language'],'set':['/usr/bin/omarchy-language'],
+                        'columns':('label','value','alias'),'value':r'[a-z]{2,3}(-[A-Z]{2})?'}}
 
 def provider(name):
+    """The Provider's Choices as (label, value, alias) tuples, and the current value."""
     spec=PROVIDERS[name]
     rows=run(spec['list']); selected=run(spec['current'])
     if rows.returncode or selected.returncode: raise ValueError('Provider failed')
-    return rows.stdout.splitlines(), selected.stdout.strip()
+    columns=spec.get('columns',('value',))
+    choices=[]
+    # shortcut: a line with other columns is skipped, so a changed list format shows an empty menu; re-review the Provider when that happens.
+    for line in rows.stdout.splitlines():
+        parts=line.split('\t')
+        fields=dict(zip(columns,parts))
+        value=fields.get('value','')
+        if len(parts)!=len(columns) or not value or value.startswith('-') or any(ord(c)<32 for c in ''.join(parts)): continue
+        if 'value' in spec and not re.fullmatch(spec['value'],value): continue
+        choices.append((fields.get('label') or value, value, fields.get('alias','')))
+    return choices, selected.stdout.strip()
 
 def action(mode, value):
     if mode=='url':
@@ -242,8 +259,8 @@ def action(mode, value):
         if not value or value.startswith('-') or '/' in value or any(ord(c)<32 for c in value): raise ValueError('Invalid desktop ID')
         return ['/usr/bin/uwsm-app','--','/usr/bin/gtk-launch',value+'.desktop']
     if mode in PROVIDERS:
-        rows,_=provider(mode)
-        if value not in rows or value.startswith('-') or any(ord(c)<32 for c in value): raise ValueError('Invalid provider choice')
+        choices,_=provider(mode)
+        if value not in {listed for _,listed,_ in choices}: raise ValueError('Invalid provider choice')
         return PROVIDERS[mode]['set']+[value]
     raise ValueError('Unknown operation')
 
@@ -678,9 +695,8 @@ def main():
                     print(f'{key}:{tag}:{int(answer)}')
         return 0
     if mode=='provider':
-        rows,current=provider(sys.argv[2])
-        for value in rows:
-            if value and not any(ord(c)<32 for c in value): print(f'{value}\t{value}\t{current}')
+        choices,current=provider(sys.argv[2])
+        for label,value,alias in choices: print('\t'.join([label,value,current]+([alias] if alias else [])))
         return 0
     argv=action(mode,sys.argv[2])
     result=subprocess.run(argv,env=ENV,check=False).returncode

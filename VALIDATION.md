@@ -1,6 +1,26 @@
 # Product validation
 
-## 1.11.1 checks — 2026-11-29
+## 1.12.0 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts Setup › Language through a new `languages` Provider: Blocked rows go from 13 to 12, and Trusted from 345 to 346.
+- **Commands read in 4.5.0-3** (all owned by `omarchy`):
+  - `omarchy-language list` prints `nativeName<TAB>code<TAB>englishName` from the packaged `locales.json` (50 languages here), and `omarchy-language` prints the current code. These are the commands Omarchy's own `languages` provider uses (`Menu.qml`).
+  - `omarchy-language CODE` refuses an unknown code. It generates the locale if needed, through `omarchy-locale-generate`, which runs as root via `omarchy-settings`' passwordless sudoers rule (live on this machine) or else polkit. That helper takes only a code, checks it against its own pattern, and reads the locale from the packaged registry. It then writes the language and uwsm `LANG` files, seeds a CJK input method unless one is set, sets `LANG` in Hyprland and restarts the shell.
+- **Broker.** `PROVIDERS['languages']` uses fixed `/usr/bin` argument lists. `provider()` reads each listed line by the Provider's columns and keeps it only if it has exactly those columns, a value that doesn't start with `-`, no control characters, and, for languages, a code matching `[a-z]{2,3}(-[A-Z]{2})?`. So a Choice can never be `list`, `locale` or `seed`. A Choice is accepted only if it's in a fresh listing. Font now drops lines it could never set, instead of listing them (in CHANGELOG).
+- **Launcher.** `MenuModel.providers.languages` (icon U+F1AB, as in Omarchy; volatile). A fourth field becomes the row's alias, so a search for `danish` finds Dansk.
+- **Checked:**
+  - `tests/security_test.py` covers the parsing (wrong column count, `-x`, control characters, `list`) and refuses `list`, `locale`, `seed`, an unlisted code and an empty one.
+  - `tests/model.test.cjs` covers labels, the tick and aliases.
+  - The trusted-rows fixture gains `setup.language`, and the listings snapshot was extended with only that row in the Setup menu.
+  - `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+  - The real broker lists all 50 languages with `en` current, the font listing is unchanged, and `languages list` is refused. No language was actually set.
+- **Code review against v1.11.1** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards: no hard violations. Fixed: a `shortcut:` comment for lines with other columns (a changed list format would show an empty menu), unpacking instead of indexing Choices in `action()`, and the order of one test assertion. Kept: the generic `columns`/`value` keys (two Providers use them). The CHANGELOG 1.11.0 label correction (Appearance › Menu Bar › Bar Indicators › Clock) rides in this release commit.
+  - Round 1, spec: met. It noted that Font now drops lines it could never set (now in CHANGELOG), and that two SECURITY claims were unverified.
+  - Round 2, standards: confirmed the fixes. Kept as judgement calls: `value` names both a column and the pattern key, the shared `providerRows` comment uses a language as its example, the existing duplicated `-`/control-character guard (the `app` branch already had it), and the `(label, value, alias)` tuples. Changing those would be a code change for naming alone.
+  - Round 2, spec: met. It verified both SECURITY claims against the scripts; one wording was made exact (the input method is seeded only if none is set up).
+- Not run: a live test in the running shell.
+
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. This closes the gap left open in 1.11.0: `command()` passed words that bash would expand straight through `shlex`, as plain text. No policy entry changed: Trusted stays 345 and Blocked 13.
 - **The change.** `command()` now reads each word with `_action_words()` in `tools/policy_rules.py`:

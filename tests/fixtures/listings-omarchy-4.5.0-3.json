@@ -1098,6 +1098,27 @@
      }
     },
     {
+     "id": "setup.language",
+     "name": "Language",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Choose the system language",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "setup.language"
+     }
+    },
+    {
      "id": "setup.network",
      "name": "Network",
      "kind": "menu",

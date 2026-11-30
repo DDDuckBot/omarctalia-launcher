@@ -1,3 +1,12 @@
+# 1.12.0 — Setup › Language (2026-11-29)
+
+1 more Omarchy 4.5 row is trusted: 346 rows are trusted, and Blocked rows go from 13 to 12.
+
+- Setup › Language lists Omarchy's 50 languages by their own names, with the current one ticked. Searching a language's English name, such as `danish`, also finds it.
+- Picking one runs `omarchy-language CODE`, as Omarchy's menu does. It may ask for your password on screen to generate the language's locale the first time. Then it switches Omarchy's menus and sets `LANG` for apps started from then on, and restarts the shell.
+- The broker accepts only a code from a fresh `omarchy-language list`, in the form `da` or `zh-CN`. This is the second Provider, after Font.
+- Font now leaves out a listed name it could never set (one starting with `-`, or with a tab or control character) instead of showing a row that would be refused.
+
 # 1.11.1 — Stricter reading of menu commands (2026-11-29)
 
 No row changes: 345 rows are still trusted and 13 Blocked.
@@ -13,7 +22,7 @@ No row changes: 345 rows are still trusted and 13 Blocked.
 
 4 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 17 to 13.
 
-- Appearance › Bar › Clock: the 4 stacked formats (14 — 30, 2 — 30 PM, 03 May W18 '26 and 14 30). They show only while the bar is on the left or right, and the current one is ticked.
+- Appearance › Menu Bar › Bar Indicators › Clock: the 4 stacked formats (14 — 30, 2 — 30 PM, 03 May W18 '26 and 14 30). They show only while the bar is on the left or right, and the current one is ticked.
 - The policy rules now read bash's `$'…'` quoting, which these rows use for line breaks. Only the escapes the menu uses are accepted (`\n`, `\'`, `\"` and `\\`), and only as a command's last word or the whole value a checkmark compares with. The tests check the result against bash itself.
 - This uses a new Check command argument list, `omarchy-bar get omarchy.clock verticalFormat`.
 
