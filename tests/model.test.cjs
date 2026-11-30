@@ -63,6 +63,9 @@ test('a Provider fills its menu with rows that carry their Choice as data',()=>{
  assert.deepEqual(m.providerRows('A\tA\tA','x','power-profiles'),[]);
  const languages=m.providerRows('Dansk\tda\ten\tDanish\nEnglish\ten\ten\tEnglish','setup.language','languages');
  assert.deepEqual(languages.map(r=>[r.label,r.aliases,r.icon,r.choice.value]),[['Dansk',['Danish'],m.providers.languages.icon,'da'],['English',['English'],'✓','en']]);
+ const kernels=m.providerRows('linux\tlinux\tlinux-omarchy\nlinux-omarchy\tlinux-omarchy\tlinux-omarchy','update.kernel','kernels');
+ assert.deepEqual(kernels.map(r=>[r.label,r.icon,r.choice.value,r.description]),[['linux','','linux','Boot linux by default'],['linux-omarchy','✓','linux-omarchy','Boot linux-omarchy by default']]);
+ assert.equal(m.providers.kernels.volatile,true);
 });
 
 test('the version shown in the launcher matches manifest.json',()=>{

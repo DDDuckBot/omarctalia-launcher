@@ -78,10 +78,17 @@ except ValueError: pass
 else: raise AssertionError('Path-like command accepted')
 U = rules.UNSUPPORTED
 for text in ['[[ -f a ]] && [[ -f b ]] && compgen -G "a*"', 'rm -rf ~', 'omarchy-bar set omarchy.clock format x',
-             '[[ $(omarchy-network-status) == wifi* ]]', '(( $(omarchy-kernel list | wc -l) > 1 ))', '[[ -f $(echo x) ]]',
+             '[[ $(omarchy-network-status) == wifi* ]]', '[[ -f $(echo x) ]]',
+             # Only (( $(REVIEWED | wc -l) > N )) is read; any other arithmetic, pipe or count is refused.
+             '(( $(omarchy-kernel list | wc -l) >= 1 ))', '(( $(omarchy-kernel list | wc -l) > 01 ))', '(( $(omarchy-kernel list | wc -l) > -1 ))',
+             '(( $(omarchy-kernel list | wc -l) > $X ))', '(( $(omarchy-kernel list | grep x | wc -l) > 1 ))', '(( $(omarchy-kernel get | wc -l) > 1 ))',
+             '(( $(omarchy-kernel list | wc -c) > 1 ))', '(( $(omarchy-kernel list|wc -l) > 1 ))', '(( $(rm x | wc -l) > 0 ))', '(( 2 > 1 ))',
              '[[ $(omarchy-dns | tee /tmp/x) == x ]]', 'omarchy-hw-x86; rm x', '[[ -f "$HOME/a $(id)" ]]', "[[ -f '$HOME/a' ]]",
              '[[ $(omarchy-dns) == @(Google|DHCP) ]]', '[[ $(omarchy-dns) == a(b) ]]', '[[ $(omarchy-dns) == !(x) ]]']:
     assert rules.condition(text) == U, text
+kernel_count = {'type': 'line-count-above', 'argv': ['/usr/bin/omarchy-kernel', 'list'], 'value': 1}
+assert rules.condition('(( $(omarchy-kernel list | wc -l) > 1 ))') == kernel_count
+assert rules.condition('! (( $(omarchy-kernel list | wc -l) > 1 ))') == {'type': 'not', 'child': kernel_count}
 path = lambda test, value: {'type': 'path', 'test': test, 'value': value, 'negate': False}
 # Inside [[ ]], && binds tighter than ||: this is a || (b && c), as in bash.
 assert rules.condition('[[ -d a || -d b && -f c ]]') == {'type': 'any', 'children': [

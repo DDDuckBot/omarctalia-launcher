@@ -1,3 +1,12 @@
+# 1.13.0 — Update › Kernel (2026-11-30)
+
+1 more Omarchy 4.5 row is trusted: 347 rows are trusted, and Blocked rows go from 12 to 11.
+
+- Update › Kernel lists the installed kernels, with the one Limine boots by default ticked when Omarchy can tell which it is. As in Omarchy's menu, it shows only when more than one kernel is installed.
+- Picking one runs `omarchy-kernel set NAME`, as Omarchy's menu does. It asks for your password on screen if the system's polkit rules require it, then makes that kernel the first boot entry, and the change takes effect after a restart. It refuses while Direct Boot is on, and restores the old boot order if the switch fails.
+- The broker accepts only an installed kernel's package name from a fresh `omarchy-kernel list`.
+- The policy rules can now read one arithmetic form, `(( $(COMMAND | wc -l) > N ))`, where COMMAND is a reviewed Check command. Kernel's condition uses it, with the newly approved `omarchy-kernel list`.
+
 # 1.12.0 — Setup › Language (2026-11-29)
 
 1 more Omarchy 4.5 row is trusted: 346 rows are trusted, and Blocked rows go from 13 to 12.

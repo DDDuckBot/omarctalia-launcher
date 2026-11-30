@@ -6257,6 +6257,22 @@
     "when": null,
     "checked": null
   },
+  "update.kernel": {
+    "actionText": "",
+    "whenText": "(( $(omarchy-kernel list | wc -l) > 1 ))",
+    "checkedText": "",
+    "provider": "kernels",
+    "argv": null,
+    "when": {
+      "type": "line-count-above",
+      "argv": [
+        "/usr/bin/omarchy-kernel",
+        "list"
+      ],
+      "value": 1
+    },
+    "checked": null
+  },
   "update.config": {
     "actionText": "",
     "whenText": "",

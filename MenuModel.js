@@ -225,7 +225,8 @@ function swapProviderRows(items, itemOrder, menuId, rows) {
 // `apps` is filled by the launcher itself and is not listed here.
 var providers = {
   "fonts": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop font" }},
-  "languages": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop language" }}
+  "languages": {icon: "", volatile: true, describe: function(label) { return "Use " + label + " as the desktop language" }},
+  "kernels": {icon: "", volatile: true, describe: function(label) { return "Boot " + label + " by default" }}
 }
 
 // The Menu rows a Provider's broker output fills `menuId` with: one

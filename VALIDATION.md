@@ -1,6 +1,30 @@
 # Product validation
 
-## 1.12.0 checks — 2026-11-29
+## 1.13.0 checks — 2026-11-30
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts Update › Kernel through a new `kernels` Provider and a new typed check: Blocked rows go from 12 to 11, and Trusted from 346 to 347.
+- **Commands read in 4.5.0-3** (`/usr/bin/omarchy-kernel`, owned by `omarchy`):
+  - `list` prints each module tree's `pkgbase`, and `get` prints the default kernel. `get` prints nothing when the first matching boot-order pattern is a wildcard, or none matches. These are the commands Omarchy's own `kernels` provider uses (`Menu.qml`).
+  - `set NAME` refuses a kernel that isn't installed, and refuses while Direct Boot is on. Otherwise it runs itself as root via `pkexec`, which pins `PATH`, takes a lock, rewrites `BOOT_ORDER` in `/etc/default/limine`, runs `limine-mkinitcpio` and checks the kernel leads the menu. It restores the old file and menu order on any failure, then marks a reboot as required.
+- **New typed check, `line-count-above`.**
+  - `tools/policy_rules.py` produces it only for `(( $(COMMAND | wc -l) > N ))`, with COMMAND a reviewed Check command and N from 0 to 999 (a `shortcut:` comment; `01` is refused, since bash reads it as octal).
+  - The broker counts newlines as `wc -l` does and ignores the exit status.
+  - `omarchy-kernel list` is a new Check command, approved by exact arguments.
+- **Broker.** `PROVIDERS['kernels']` uses fixed `/usr/bin` argument lists. A Choice must be in a fresh listing and match `[a-z0-9][a-z0-9@._+-]*`.
+- **Checked:**
+  - `tests/policy_test.py` covers the translation, `! (( … ))`, and ten refused variants: `>=`, `01`, `-1`, `$X`, a second pipe, `get`, `wc -c`, no spaces around `|`, an unreviewed command, and plain arithmetic.
+  - `tests/security_test.py` covers the line counting (newlines, exit status ignored), the kernel listing (refusing `-x`, uppercase, a leading `.` and spaces) and Choices.
+  - `tests/model.test.cjs` covers the rows, and `tests/policy.test.cjs` covers the whole entry.
+  - The trusted-rows fixture gains `update.kernel`. The listings snapshot was extended with only that row, in the Update menu and in the `install` search (its description says "installed kernel").
+  - `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+  - The real broker shows the row (`update.kernel:w:1`), as bash does for the same expression with two kernels installed. It lists `linux` and `linux-omarchy` with `linux-omarchy` current, and refuses `linux-zen`. No kernel was set.
+- **Code review against v1.12.0** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards: no hard violations. Fixed: `omarchy-kernel` out of alphabetical order in REVIEWED_CHECKS, with a neighbouring line edited by mistake (restored); a partial `update.kernel` assertion (now the whole entry); and the 999 cap, now a `shortcut:` comment. Kept: the broker's type tuple plus `if` branches, `value` holding an int threshold for this type, and the comment naming `set`'s own refusal.
+  - Round 1, spec: met. It tried 34 variants of the form and accepted nothing unsafe, and the broker agreed with bash in 16 cases. It noted a missing model test and a missing `! (( … ))` test (both added), and two over-claims in SECURITY.md about pkexec and `get` (both reworded).
+  - Round 2, standards: confirmed the fixes, with nothing new. It noted that a string threshold would raise an uncaught `TypeError` in the broker. Only the reviewed policy reaches it, and `tests/policy_test.py` checks every entry against the rules, so this was left as it is. It also noted that the kernel name pattern is written in both PROVIDERS and SECURITY.md, as the language pattern is.
+  - Round 2, spec: met. It found two CHANGELOG wordings, both fixed: the password prompt depends on polkit, and the tick appears only when the default is known. It judged the 0–999 cap acceptable, because it can only hide the row, never trust a wrong one.
+- Not run: a live test in the running shell. No kernel was switched.
+
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts Setup › Language through a new `languages` Provider: Blocked rows go from 13 to 12, and Trusted from 345 to 346.
 - **Commands read in 4.5.0-3** (all owned by `omarchy`):

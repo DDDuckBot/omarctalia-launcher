@@ -31,6 +31,15 @@ with patch.object(b,'run',side_effect=lambda argv: subprocess.CompletedProcess(a
   try: b.action('languages',value)
   except ValueError: pass
   else: raise AssertionError(value)
+# Kernels: pkgbase names only; `get` may print nothing (a wildcard boot order), which ticks nothing.
+kernels='linux\nlinux-omarchy\nlinux-lts\n-x\nLinux\n.x\n\nlinux zen\n'
+assert listed('kernels',kernels,'')==([('linux','linux',''),('linux-omarchy','linux-omarchy',''),('linux-lts','linux-lts','')],'')
+with patch.object(b,'run',side_effect=lambda argv: subprocess.CompletedProcess(argv,0,kernels if argv[-1]=='list' else 'linux\n','')):
+ assert b.action('kernels','linux-lts')==['/usr/bin/omarchy-kernel','set','linux-lts']
+ for value in ['linux-zen','-x','Linux','']:
+  try: b.action('kernels',value)
+  except ValueError: pass
+  else: raise AssertionError(value)
 assert b.action('app','org.example.App')==['/usr/bin/uwsm-app','--','/usr/bin/gtk-launch','org.example.App.desktop']
 assert b.ENV['PATH']=='/usr/bin'
 for value in b.POLICY.values():
@@ -169,6 +178,10 @@ with patch.object(b,'run',side_effect=fake_run):
  assert b.evaluate({'type':'output-differs','argv':cmd('missing'),'value':'left'},results)
  assert b.evaluate({'type':'output-contains','argv':cmd('c'),'value':'"enabled":true'},results)
  assert not b.evaluate({'type':'output-equals','argv':cmd('a'),'value':'left\n'},results)
+ # Lines are counted as wc -l does (newlines), whatever the exit status: 'left\n\n' has 2, 'on' has 0.
+ assert b.evaluate({'type':'line-count-above','argv':cmd('a'),'value':1},results)
+ assert not b.evaluate({'type':'line-count-above','argv':cmd('a'),'value':2},results)
+ assert not b.evaluate({'type':'line-count-above','argv':cmd('b'),'value':0},results)
  both={'type':'all','children':[{'type':'exit','argv':cmd('b')},{'type':'exit','argv':cmd('a')}]}
  either={'type':'any','children':[{'type':'exit','argv':cmd('a')},{'type':'exit','argv':cmd('never')}]}
  assert not b.evaluate(both,results) and b.evaluate(either,results)

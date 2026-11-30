@@ -1908,6 +1908,27 @@
      }
     },
     {
+     "id": "update.kernel",
+     "name": "Kernel",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Choose which installed kernel to use",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "update.kernel"
+     }
+    },
+    {
      "id": "update.config",
      "name": "Config",
      "kind": "menu",
@@ -6075,6 +6096,27 @@
       "type": "broker",
       "mode": "action",
       "value": "update.omarchy"
+     }
+    },
+    {
+     "id": "update.kernel",
+     "name": "Kernel",
+     "kind": "menu",
+     "disabled": false,
+     "comment": "Update · Choose which installed kernel to use",
+     "glyph": "",
+     "icon": "",
+     "iconFont": "",
+     "target": "",
+     "appId": "",
+     "action": "",
+     "url": "",
+     "uuid": "",
+     "uri": "",
+     "value": "",
+     "request": {
+      "type": "enter",
+      "menu": "update.kernel"
      }
     },
     {

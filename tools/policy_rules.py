@@ -15,6 +15,8 @@ Actions become fixed argument lists. Conditions (`when`, `checked`,
   output-equals      [[ $(COMMAND) == VALUE ]]    } as in bash: only trailing
   output-differs     [[ $(COMMAND) != VALUE ]]    } newlines are dropped, and
   output-contains    [[ $(COMMAND) == *'TEXT'* ]] } the exit status is ignored
+  line-count-above   (( $(COMMAND | wc -l) > N )): more than N newlines in the
+                     output, as wc -l counts; the exit status is ignored
   not / all / any    !, && and ||. Between commands bash gives && and ||
                      equal precedence, grouped from the left; inside [[ ]]
                      && binds tighter than ||, as in bash
@@ -109,7 +111,7 @@ def command(text):
 # exact arguments, because one program can both read and change state (for
 # example `omarchy-bar get` and `omarchy-bar set`):
 #   program: (why these calls only read state, {argument tuples})
-# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0 and 1.11.0 reviews).
+# Reviewed against Omarchy 4.5.0-3 (see VALIDATION.md for the 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0 and 1.13.0 reviews).
 _NO_ARGS = {()}
 REVIEWED_CHECKS = {
     # System tools.
@@ -153,6 +155,7 @@ REVIEWED_CHECKS = {
     'omarchy-hyprland-window-transparency': ('with no arguments checks for the transparency toggle files and prints the mode', _NO_ARGS),
     'omarchy-hyprland-workspace-layout-current': ('with no arguments reads the active workspace from hyprctl and its saved layout file', _NO_ARGS),
     'omarchy-hyprland-workspace-layout-default': ('with no arguments reads the saved default layout, or hyprctl\'s, and prints it', _NO_ARGS),
+    'omarchy-kernel': ('`list` prints the installed kernels from /usr/lib/modules/*/pkgbase; setting one needs `set` and root', {('list',)}),
     'omarchy-network-wifi-connected': ('checks the route and NetworkManager state', _NO_ARGS),
     'omarchy-shell': ('the shell\'s `notifications.isDnd` IPC call returns its Do Not Disturb property', {('notifications', 'isDnd')}),
     'omarchy-sleep-disabled': ('checks for a sleep configuration file', _NO_ARGS),
@@ -249,6 +252,12 @@ def condition(text):
     if text.startswith('[[ ') and text.endswith(' ]]'): return _test(text[3:-3].strip())
     match = re.fullmatch(r'omarchy-(pkg|cmd)-present ([\w.+-]+)', text)
     if match: return {'type': match[1], 'value': match[2]}
+    # Only this exact arithmetic form; the inner command is a reviewed Check command like any other.
+    # shortcut: N is 0 to 999, refusing larger counts; widen the pattern if a menu row ever needs one.
+    match = re.fullmatch(r'\(\( \$\(([^()`$"\'|]*) \| wc -l\) > (0|[1-9][0-9]{0,2}) \)\)', text)
+    if match:
+        argv = check_command(_words(match[1].strip()))
+        return {'type': 'line-count-above', 'argv': argv, 'value': int(match[2])} if argv else UNSUPPORTED
     argv = check_command(_words(text))
     return {'type': 'exit', 'argv': argv} if argv else UNSUPPORTED
 

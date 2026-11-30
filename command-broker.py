@@ -202,12 +202,14 @@ def evaluate(spec, results=None):
         p=Path(expand(spec['value']))
         result=p.is_dir() if spec['test']=='d' else p.is_file() if spec['test']=='f' else os.access(p,os.X_OK)
         return not result if spec.get('negate') else result
-    if kind not in ('exit','equals','output-equals','output-differs','output-contains'): raise Unanswered('Unknown condition type')
+    if kind not in ('exit','equals','output-equals','output-differs','output-contains','line-count-above'): raise Unanswered('Unknown condition type')
     result=run_once(spec['argv'], results)
     if kind=='equals': return result.returncode==0 and result.stdout.strip()==spec['value']
     if kind=='output-equals': return command_output(result)==spec['value']
     if kind=='output-differs': return command_output(result)!=spec['value']
     if kind=='output-contains': return spec['value'] in command_output(result)
+    # wc -l counts newline characters, so a last line without one is not counted.
+    if kind=='line-count-above': return result.stdout.count('\n')>spec['value']
     return result.returncode==0
 
 # Each Provider's reviewed commands: list its Choices, read the current one, and
@@ -217,7 +219,10 @@ def evaluate(spec, results=None):
 PROVIDERS={'fonts':{'list':['/usr/bin/omarchy-font-list'],'current':['/usr/bin/omarchy-font-current'],'set':['/usr/bin/omarchy-font-set']},
            # Codes only, so no Choice can be one of omarchy-language's own words (list, locale, seed).
            'languages':{'list':['/usr/bin/omarchy-language','list'],'current':['/usr/bin/omarchy-language'],'set':['/usr/bin/omarchy-language'],
-                        'columns':('label','value','alias'),'value':r'[a-z]{2,3}(-[A-Z]{2})?'}}
+                        'columns':('label','value','alias'),'value':r'[a-z]{2,3}(-[A-Z]{2})?'},
+           # Kernel package names (pkgbase), as Arch spells them; `set` also refuses one that isn't installed.
+           'kernels':{'list':['/usr/bin/omarchy-kernel','list'],'current':['/usr/bin/omarchy-kernel','get'],'set':['/usr/bin/omarchy-kernel','set'],
+                      'value':r'[a-z0-9][a-z0-9@._+-]*'}}
 
 def provider(name):
     """The Provider's Choices as (label, value, alias) tuples, and the current value."""

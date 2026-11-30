@@ -328,6 +328,7 @@ remove.development.php.symfony
 remove.development.elixir.elixir
 remove.development.elixir.phoenix
 update.omarchy
+update.kernel
 update.themes
 update.firmware
 update.timezone
