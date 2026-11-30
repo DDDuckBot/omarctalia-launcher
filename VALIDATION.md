@@ -19,7 +19,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
   - Round 1, spec: met. It noted that Font now drops lines it could never set (now in CHANGELOG), and that two SECURITY claims were unverified.
   - Round 2, standards: confirmed the fixes. Kept as judgement calls: `value` names both a column and the pattern key, the shared `providerRows` comment uses a language as its example, the existing duplicated `-`/control-character guard (the `app` branch already had it), and the `(label, value, alias)` tuples. Changing those would be a code change for naming alone.
   - Round 2, spec: met. It verified both SECURITY claims against the scripts; one wording was made exact (the input method is seeded only if none is set up).
-- Not run: a live test in the running shell.
+- Live test (2026-11-30): the owner upgraded the live installation to 1.12.0 and reported that the tests passed. The steps were: Setup › Language listing 50 languages with English ticked, a search for `danish` finding Dansk, and Appearance › Font unchanged. Actually switching language was optional, and the report doesn't say whether it was done.
 
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. This closes the gap left open in 1.11.0: `command()` passed words that bash would expand straight through `shlex`, as plain text. No policy entry changed: Trusted stays 345 and Blocked 13.
