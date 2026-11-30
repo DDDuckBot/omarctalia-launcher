@@ -28,6 +28,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. This closes the gap left
   - Round 2, standards, confirmed the fixes. It left as judgement calls a second spelling of the kept home prefixes, two lines that would read better with a comment, and the nested CHANGELOG list. Changing those would be a code change for readability alone.
   - Round 2, spec, confirmed the fixes. It fuzzed about 20,000 accepted actions against bash, with HOME set to `/home/u`, to `/`, and to a value containing a space and `*`, and found no mismatch. Over 200,000 inputs, nothing is accepted that v1.11.0 refused, and every entry is unchanged.
   - Still open, all refusing or unchanged: a bare `~/` word is refused though bash and the broker agree on it. A plain program name that is also a bash builtin or keyword (`time`, `exec`, `echo`) is still mapped to `/usr/bin/NAME`, as before; no entry uses one.
+- Live test: the owner upgraded the live installation to 1.11.1 and reported that all the tests passed. They covered the 1.11.0 stacked clock rows (hidden with the bar at the top, then shown with it on the left, with `14 — 30` ticked, and `14 30` applied and ticked) and Setup › Monitors opening `monitors.lua`. 1.11.0 was not live-tested on its own.
 
 ## 1.11.0 checks — 2026-11-29
 
