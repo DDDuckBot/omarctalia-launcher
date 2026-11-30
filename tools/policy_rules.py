@@ -54,6 +54,28 @@ def _ansi_c(body):
     return ''.join(_ANSI_C_ESCAPES[part[1:]] if part.startswith('\\') else part for part in parts)
 
 
+_HOME_PREFIXES = ('$HOME/', '~/')
+
+
+def _action_words(text):
+    """An action's words, or None where bash and the broker would read one differently."""
+    # bash splits words only at spaces and tabs, where Python's \s and shlex also split at other whitespace.
+    if re.search(r'[^\S \t]|[\x00-\x08\x0e-\x1f\x7f]', text): return None
+    word_pattern = r"""(?:"[^"]*"|'[^']*'|[^ \t"'])+"""
+    # Anything the pattern cannot read as a word, such as an unbalanced quote, is refused.
+    if re.sub(word_pattern, '', text).strip(' \t'): return None
+    words = []
+    for raw in re.findall(word_pattern, text):
+        # The broker expands a leading $HOME/ or ~/ in every argument, as bash does for these two forms.
+        # (Unquoted $HOME/ is refused: bash would also split and glob the value.)
+        prefix = next((p for p in ('"$HOME/', '~/') if raw.startswith(p)), '')
+        word = _words(('"' if prefix.startswith('"') else '') + raw[len(prefix):])
+        if word is None or len(word) != 1: return None
+        if not prefix and word[0].startswith(_HOME_PREFIXES): return None
+        words.append(prefix.lstrip('"') + word[0])
+    return words or None
+
+
 def command(text):
     """A menu action as a fixed argument list, or None if it needs a shell."""
     # Only literal argument lists; compound shell programs stay unsupported.
@@ -62,16 +84,20 @@ def command(text):
     head = ansi_word[1] if ansi_word else text
     # shlex reads #, |, &, <, > and newlines as plain text, where bash would not.
     if any(token in head for token in [';', '$(', '`', '&', '|', "$'", '#', '<', '>', '\n']): return None
-    argv = shlex.split(head)
+    argv = _action_words(head)
+    # An action that is only a $'...' word has no plain program name, so it is refused here too.
+    if argv is None: return None
     if ansi_word:
         last = _ansi_c(ansi_word[2])
-        if last is None: return None
+        # bash keeps $HOME/ or ~/ inside $'...' literal, where the broker would expand it.
+        if last is None or last.startswith(_HOME_PREFIXES): return None
         argv.append(last)
-    if not argv: return None
     argv[0] = executable(argv[0])
     if argv[0].endswith('/omarchy-launch-floating-terminal-with-presentation'):
         nested = command(argv[1])
-        if not nested: return None
+        # shortcut: shlex.join would single-quote a $HOME/ or ~/ word, so bash in the terminal would not expand it;
+        # join with "$HOME"/... quoting if a reviewed row needs one.
+        if not nested or any(word.startswith(_HOME_PREFIXES) for word in nested): return None
         argv[1] = shlex.join(nested)
     if argv[0].endswith('/uwsm-app') and len(argv) > 2: argv[2] = executable(argv[2])
     if argv[0].endswith('/xdg-terminal-exec'): argv[-1] = executable(argv[-1])

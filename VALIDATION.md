@@ -1,5 +1,34 @@
 # Product validation
 
+## 1.11.1 checks — 2026-11-29
+
+Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. This closes the gap left open in 1.11.0: `command()` passed words that bash would expand straight through `shlex`, as plain text. No policy entry changed: Trusted stays 345 and Blocked 13.
+- **The change.** `command()` now reads each word with `_action_words()` in `tools/policy_rules.py`:
+  - The quoting and expansion checks reuse `_words()`, which conditions already use. Outside quotes it refuses `~`, `*`, `?`, `[ ]`, `{ }`, `$`, backslashes and parentheses; inside double quotes it refuses `$`, backquotes and backslashes.
+  - Anything the word pattern cannot read, such as an unbalanced quote, is refused.
+  - Words are split only at spaces and tabs, as in bash. Any other whitespace (NBSP, `\v`, `\f`, `\r`, Unicode spaces) and control characters are refused, because Python's `\s` and shlex would split at them where bash does not.
+  - An action that is only a `$'…'` word is refused, because it has no plain program name.
+- **`$HOME/` and `~/`.** The broker expands a leading `$HOME/` or `~/` in every action argument (`expand()` in `command-broker.py`). The rules therefore keep them only as `"$HOME/x"` and `~/x`, which bash expands the same way.
+  - Unquoted `$HOME/x` is refused, because bash would also word-split and glob the value of `HOME`.
+  - They are refused where bash would keep them literal: `'$HOME/x'`, `"~/x"`, and a `$'…'` word.
+  - They are also refused inside a floating-terminal command, where `shlex.join` would single-quote them.
+  - Setup › Monitors, Keybindings, Input and Hyprland pass `"$HOME/.config/hypr/…"`, and keep working.
+- **Checked:** `tests/policy_test.py` still matches all 405 entries to their text. It adds refusals for each case above, and checks that the accepted `"$HOME/…"` and `~/` forms are kept (including after a tab). `/usr/bin/python3 -B tests/run.py` passes every suite, and `omarchy-plugin-validate` passes.
+- The program name itself still must be a plain command name, as before.
+- **Code review against v1.11.0** (`/mattpocock-skills:code-review` invoked; parallel standards and spec reviewers in both rounds):
+  - Round 1, standards: no hard violations. It found:
+    - a dead `if not argv` check, and an undocumented refusal of an action that is only a `$'…'` word;
+    - a known limit that was not in the `shortcut:` form;
+    - lists of refused characters that differed between the three docs.
+    All were fixed. Kept as judgement calls: the home-prefix handling repeats `_path_value`'s (merging them would rework condition code outside this release), and the local names.
+  - Round 1, spec, found two problems:
+    - a regression: words were split at any Python `\s`, including NBSP, `\v`, `\f` and Unicode spaces, where bash splits only at spaces and tabs;
+    - unquoted `$HOME/x` was accepted, though bash would also split and glob it.
+    Both were fixed, with tests, and so the review ran again.
+  - Round 2, standards, confirmed the fixes. It left as judgement calls a second spelling of the kept home prefixes, two lines that would read better with a comment, and the nested CHANGELOG list. Changing those would be a code change for readability alone.
+  - Round 2, spec, confirmed the fixes. It fuzzed about 20,000 accepted actions against bash, with HOME set to `/home/u`, to `/`, and to a value containing a space and `*`, and found no mismatch. Over 200,000 inputs, nothing is accepted that v1.11.0 refused, and every entry is unchanged.
+  - Still open, all refusing or unchanged: a bare `~/` word is refused though bash and the broker agree on it. A plain program name that is also a bash builtin or keyword (`time`, `exec`, `echo`) is still mapped to `/usr/bin/NAME`, as before; no entry uses one.
+
 ## 1.11.0 checks — 2026-11-29
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts the 4 stacked clock rows held in 1.8.0: Blocked rows go from 17 to 13, and Trusted from 341 to 345. Every entry was built from its 4.5 menu text by `tools/policy_rules.py`.

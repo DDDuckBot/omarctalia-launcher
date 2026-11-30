@@ -1,3 +1,14 @@
+# 1.11.1 — Stricter reading of menu commands (2026-11-29)
+
+No row changes: 345 rows are still trusted and 13 Blocked.
+
+- The policy rules now refuse a command word that bash would read differently from the plain text they would otherwise pass on:
+  - outside quotes, `~`, `*`, `?`, `[ ]`, `{ }`, `( )`, `$` and backslashes;
+  - an unbalanced quote;
+  - any whitespace other than spaces and tabs, and control characters;
+  - an action that is only a `$'…'` word.
+- A leading `$HOME/` or `~/` is still accepted as `"$HOME/x"` or `~/x`, which bash expands the way the broker does. It is refused unquoted (`$HOME/x`, which bash would also split and glob), where bash would keep it literal (`'$HOME/x'`, `"~/x"`, inside `$'…'`), and inside a command run in a floating terminal.
+
 # 1.11.0 — Stacked clock formats (2026-11-29)
 
 4 more Omarchy 4.5 rows are trusted. Blocked rows in the 4.5 menu go from 17 to 13.

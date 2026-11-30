@@ -57,9 +57,16 @@ assert rules.command("omarchy-bar set omarchy.clock verticalFormat $'HH\\nmm'") 
     '/usr/bin/omarchy-bar', 'set', 'omarchy.clock', 'verticalFormat', 'HH\nmm']
 for text in ["omarchy-bar set $'a' b", "omarchy-bar \"x\" $'a'", "omarchy-bar set x $'a\\tb'", "omarchy-bar set x $'a\\x41'",
              "omarchy-bar set x $'a'; rm y", "omarchy-bar set x $'a", "omarchy-bar set x a$'b'",
-             "omarchy-bar set x # $'a'", 'omarchy-bar set x # y', 'omarchy-bar set\nrm x', 'a | b', 'a > b', 'a & b']:
+             "omarchy-bar set x # $'a'", 'omarchy-bar set x # y', 'omarchy-bar set\nrm x', 'a | b', 'a > b', 'a < b', 'a & b',
+             # bash expands these outside quotes, or reads them literally where the broker would expand them.
+             "omarchy-bar set ~ $'a'", 'a ~', 'a x~/y', 'a *', 'a x?', 'a [x]', 'a {x,y}', 'a $X', 'a "$HOME"', 'a "$HOME/$X"',
+             'a x\\y', 'a "~/x"', "a '$HOME/x'", "a b $'~/x'", 'a $HOME/x', "  $'a'", 'a "b',
+             'a x\xa0b', 'a x\x0bb', 'a x\x0cb', 'a x\rb', 'a x b', 'a x\x01b', "a 'b", "omarchy-launch-floating-terminal-with-presentation 'omarchy-x ~/y'"]:
     assert rules.command(text) is None, text
 assert rules._ansi_c('a\\') is None
+# A leading $HOME/ or ~/ is kept for the broker to expand, in the forms bash expands too.
+for text, last in [('a "$HOME/x y"', '$HOME/x y'), ('a\t~/x', '~/x'), ('a ~/x', '~/x'), ('a "$HOME/"b', '$HOME/b')]:
+    assert rules.command(text) == ['/usr/bin/a', last], text
 assert rules.condition("[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'a\\' || b' ]]") == {
     'type': 'output-equals', 'argv': ['/usr/bin/omarchy-bar', 'get', 'omarchy.clock', 'verticalFormat'], 'value': "a' || b"}
 assert rules.condition("[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'a\\tb' ]]") == rules.UNSUPPORTED
