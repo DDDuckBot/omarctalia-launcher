@@ -23,7 +23,7 @@ Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trust
   - Round 1, spec: met. It tried 34 variants of the form and accepted nothing unsafe, and the broker agreed with bash in 16 cases. It noted a missing model test and a missing `! (( … ))` test (both added), and two over-claims in SECURITY.md about pkexec and `get` (both reworded).
   - Round 2, standards: confirmed the fixes, with nothing new. It noted that a string threshold would raise an uncaught `TypeError` in the broker. Only the reviewed policy reaches it, and `tests/policy_test.py` checks every entry against the rules, so this was left as it is. It also noted that the kernel name pattern is written in both PROVIDERS and SECURITY.md, as the language pattern is.
   - Round 2, spec: met. It found two CHANGELOG wordings, both fixed: the password prompt depends on polkit, and the tick appears only when the default is known. It judged the 0–999 cap acceptable, because it can only hide the row, never trust a wrong one.
-- Not run: a live test in the running shell. No kernel was switched.
+- Live test (2026-11-30): the owner upgraded the live installation to 1.13.0 and reported that the tests passed. The steps were: Update › Kernel shown with two kernels installed, listing linux and linux-omarchy with linux-omarchy ticked; a search for `kernel` finding it; and Language and Font unchanged. Switching kernels was optional and not recommended, and the report doesn't say whether it was done.
 
 
 Run on Omarchy 4.5.0-3, Quickshell 0.3.2 and Qt 6.12.0. The Command policy trusts Setup › Language through a new `languages` Provider: Blocked rows go from 13 to 12, and Trusted from 345 to 346.
