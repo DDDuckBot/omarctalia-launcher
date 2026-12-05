@@ -463,8 +463,8 @@ class AvailabilityTests(unittest.TestCase):
                 app=GioUnix.DesktopAppInfo.new_from_filename(str(path))
                 self.assertIsNotNone(app)
                 status=self.status()
-                if app.get_nodisplay() or app.get_is_hidden(): self.assertEqual(status,'masked')
-                elif not app.get_string('TryExec'): self.assertEqual(status,'no-requirement')
+                if GioUnix.DesktopAppInfo.get_nodisplay(app) or GioUnix.DesktopAppInfo.get_is_hidden(app): self.assertEqual(status,'masked')
+                elif not GioUnix.DesktopAppInfo.get_string(app, 'TryExec'): self.assertEqual(status,'no-requirement')
                 else: self.assertEqual(status,'available')
 
     def test_invalid_id_does_not_allow_arbitrary_file_reads(self):
@@ -508,8 +508,8 @@ def compare_real_catalog():
             rejected += 1
             if status in ('available', 'no-requirement'): unrelated.append(identifier)
             continue
-        requirement = app.get_string('TryExec')
-        expected = 'masked' if app.get_nodisplay() or app.get_is_hidden() else 'no-requirement' if not requirement else 'unverifiable' if not requirement.startswith('/') and '/' in requirement else 'available'
+        requirement = GioUnix.DesktopAppInfo.get_string(app, 'TryExec')
+        expected = 'masked' if GioUnix.DesktopAppInfo.get_nodisplay(app) or GioUnix.DesktopAppInfo.get_is_hidden(app) else 'no-requirement' if not requirement else 'unverifiable' if not requirement.startswith('/') and '/' in requirement else 'available'
         compared += 1
         if status != expected: mismatches.append({'id':identifier, 'expected':expected, 'actual':status})
     result = {'catalog_ids':len(ids), 'gio_field_comparisons':compared,
