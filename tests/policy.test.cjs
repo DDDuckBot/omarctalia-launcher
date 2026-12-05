@@ -28,6 +28,60 @@ test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
   assert.equal(result.items.appearance.policyBlocked, false);
 });
 
+// Omarchy 4.6.0-1, a regression observation against the frozen Command policy; it
+// claims no 4.6 support and approves nothing. Byte copy of
+// usr/share/omarchy/default/omarchy/omarchy-menu.jsonc from the signed `omarchy`
+// 4.6.0-1 package in the official stable channel (pkgs.omarchy.org/stable/x86_64,
+// package SHA256 1ff1aff29d8b2ea33c1267c6998f3192f44cddb3a04924469c4964942bae5091,
+// signing key 40DFB630FF42BCFFB047046CF0134EE680CAC571), extracted as data without
+// running anything. Menu SHA256 8252342334a6000b4a232ee548800575ea260414e43101bc275e54843402d77a.
+const fixture46 = require.resolve('./fixtures/omarchy-menu-4.6.0-1.jsonc');
+const checkStock = file => {
+  const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(file, 'utf8')), [], check.effectiveRow);
+  const result = check.checkMenu(merged.items, merged.itemOrder, policy, merged.items);
+  const withFields = result.itemOrder.filter(id => check.hasExecutableFields(merged.items[id]));
+  return {merged, result, withFields, trusted: withFields.filter(id => !result.items[id].policyBlocked)};
+};
+
+test('the Omarchy 4.6.0-1 menu trusts no row the 4.5 menu did not', () => {
+  const {result, withFields, trusted} = checkStock(fixture46);
+  const recorded = new Set(fs.readFileSync(trustedList, 'utf8').split('\n').filter(line => line && !line.startsWith('#')));
+  assert.deepEqual(trusted.filter(id => !recorded.has(id)), []);
+  assert.equal(withFields.length, 416);
+  assert.equal(trusted.length, 252);
+  assert.equal(result.blockedCount, 164);
+});
+
+test('what changed in the Omarchy 4.6.0-1 menu stays blocked, and held rows stay held', () => {
+  const {merged, result} = checkStock(fixture46);
+  const reasons = {
+    // Factory reset moved from Setup to Remove with the same command: trust stays with the reviewed id.
+    'remove.factory-reset': 'not-in-policy',
+    'system.about': 'not-in-policy',
+    // Renamed scripts, and Cursor's install row relabelled "Grok Build" while it still installs cursor-bin.
+    'trigger.hardware.touchpad-on': 'action-changed',
+    'trigger.hardware.hybrid-gpu-on': 'action-changed',
+    'setup.config.hyprland': 'action-changed',
+    'install.editor.cursor': 'action-changed',
+    'install.gaming.xbox-controllers': 'disabled-changed',
+    'appearance.dock.position.top': 'when-changed',
+    'install.service.slack': 'when-changed',
+    'trigger.capture.color': 'action-unsupported',
+    // Held after review in 1.6.0 (tools/policy_rules.py HELD_ROWS): no Command policy entry.
+    'install.development.php.php': 'not-in-policy',
+    'install.development.php.laravel': 'not-in-policy',
+    'install.development.php.symfony': 'not-in-policy'
+  };
+  for (const [id, reason] of Object.entries(reasons)) assert.equal(result.items[id].blockReason, reason, id);
+  assert.equal(merged.items['remove.factory-reset'].action, policy['setup.reset'].actionText);
+  assert.equal(merged.items['setup.reset'], undefined);
+  assert.equal(result.items.apps.policyBlocked, false);
+  assert.equal(result.items.apps.action, '');
+  // Unchanged reviewed rows keep their trust, destructive ones included.
+  for (const id of ['system.reboot', 'appearance.font', 'update.kernel', 'remove.webapp', 'update.config.tmux'])
+    assert.equal(result.items[id].policyBlocked, false, id);
+});
+
 test('each row gets the first block reason that applies', () => {
   const entries = {
     a: entry({actionText: 'run a', argv: ['/usr/bin/run', 'a']}),
