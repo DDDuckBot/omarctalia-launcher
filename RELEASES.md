@@ -1,18 +1,19 @@
 # Release tags
 
-Every released manifest version receives an annotated Git tag named `v<version>`, pushed to GitHub. Tags identify immutable source snapshots; they do not imply Omarchy marketplace approval.
+Every released manifest version receives an annotated Git tag named `v<version>`, pushed to GitHub. `manifest.json` is the version source of truth. Tags identify immutable source snapshots; they do not imply Omarchy marketplace approval, which is tracked separately.
 
 ## Publishing a new version
 
 1. Update `manifest.json`, the `version` property in `Launcher.qml` (shown in the launcher header), the README version, and CHANGELOG.md.
 2. Run the checks appropriate to the changes, including the launcher tests and Omarchy manifest validation for code releases.
-   Also run the Matt Pocock code review (`/mattpocock-skills:code-review`) against the previous release tag, and resolve or report its findings. If fixing them changes code, run the review again.
-   For a live check, install the candidate, run `omarchy-restart-shell`, and confirm the launcher header shows the new version before testing.
-3. Commit the tested release changes.
-4. Create an annotated `v<version>` tag on that exact commit.
-5. Push the branch and that specific tag to `origin`, then verify the remote tag's commit.
+   For a live check on the owner's desktop, install the candidate, run `omarchy-restart-shell`, and confirm the launcher header shows the new version before testing.
+3. Commit the tested release changes as the local release candidate.
+4. Run the Matt Pocock code review (`/mattpocock-skills:code-review`) on that commit against the previous release tag, and resolve or report its findings. If fixing them changes code, commit the corrections and run a fresh review on the corrected commit.
+5. Integrate through the approved protected pull request path. In Ducklab, a separate fresh independent Reviewer approves the exact corrected PR head commit before the owner authorizes integration.
+6. Tag only the exact release commit the owner authorized for this version, after confirming it is the reviewed source. PR-head approval covers only that head: if integration produced a new release commit, verify and review that commit at its exact SHA first. Then create an annotated `v<version>` tag on it.
+7. Push that specific tag to `origin`, then check the remote tag's identity: `git ls-remote origin 'refs/tags/v<version>' 'refs/tags/v<version>^{}'` shows the local tag object (`git rev-parse v<version>`) and the reviewed release commit.
 
-Never move a published tag. Use a new version for corrections to released code. Documentation-only changes can follow a release without moving its tag.
+Published tags stay fixed: corrections to released code ship as a new version. Documentation-only changes need no version bump or new tag and can follow a release without moving its tag.
 
 ## Historical tags
 
