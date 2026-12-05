@@ -74,3 +74,13 @@ test('the version shown in the launcher matches manifest.json',()=>{
  assert.ok(shown,'Launcher.qml declares its version');
  assert.equal(shown[1],manifest.version);
 });
+
+test('each manifest kind has an entry point that install.py installs',()=>{
+ const manifest=JSON.parse(fs.readFileSync(require.resolve('../manifest.json'),'utf8'));
+ const files=fs.readFileSync(require.resolve('../install.py'),'utf8').match(/^FILES = \[([^\]]*)\]/m);
+ assert.ok(files,'install.py lists FILES literally');
+ const installed=[...files[1].matchAll(/'([^']+)'/g)].map(found=>found[1]);
+ assert.ok(Array.isArray(manifest.kinds)&&manifest.kinds.length>0,'manifest.json declares its kinds');
+ assert.deepEqual(Object.keys(manifest.entryPoints).sort(),[...manifest.kinds].sort());
+ for(const name of Object.values(manifest.entryPoints)) assert.ok(installed.includes(name),'install.py does not install entry point '+name);
+});
