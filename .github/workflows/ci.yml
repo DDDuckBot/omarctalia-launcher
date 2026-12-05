@@ -1,0 +1,57 @@
+# Hosted portable checks: the six Node suites and the Python suites that need no
+# Omarchy desktop. Manifest coverage here is the existing manifest/launcher version
+# test in tests/model.test.cjs and the installer payload read in
+# tests/installer_rollback_test.py.
+#
+# The full qualification stays on the reference desktop (Titan) and is not run here:
+# tests/run.py (offscreen Quickshell QML against /usr/share/omarchy), tests/security_test.py
+# (host menu data and deadlines), tests/vm_test.py (/usr/bin/virt-manager),
+# tests/installer_test.py (Quickshell and desktop commands), and omarchy-plugin-validate.
+#
+# The job is read-only for pull requests from forks and from this repository: plain
+# pull_request, contents: read, no secrets, no stored checkout credentials, no deployment.
+# Actions are pinned to full commit SHAs. Steps run with explicit bash (-eo pipefail) so
+# a failing suite fails its step.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          # The tests are dependency-free, so there is no package-manager cache to restore.
+          package-manager-cache: false
+      # The tests start /usr/bin/python3 themselves, so use the image's Python 3.12.
+      - name: Node suites
+        run: |
+          for suite in model policy listing app_catalog calculator url; do
+            node "tests/$suite.test.cjs"
+          done
+      - name: Portable Python suites
+        run: |
+          /usr/bin/python3 --version
+          /usr/bin/python3 -B tests/policy_test.py
+          /usr/bin/python3 -B tests/app_availability_test.py
+          /usr/bin/python3 -B tests/installer_rollback_test.py
