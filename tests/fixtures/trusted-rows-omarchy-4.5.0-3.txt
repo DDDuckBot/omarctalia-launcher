@@ -295,7 +295,6 @@ remove.ai.claude
 remove.dictation.superwhisper
 remove.dictation.voxtype
 remove.ai.grok-bot
-remove.ai.lm-studio
 remove.ai.ollama
 remove.ai.openclaw
 remove.ai.perplexity

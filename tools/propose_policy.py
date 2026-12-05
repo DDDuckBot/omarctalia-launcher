@@ -29,7 +29,7 @@ const fs = require("fs"), path = require("path");
 const root = process.argv[1], m = require(path.join(root, "MenuModel.js")), check = require(path.join(root, "PolicyCheck.js"));
 const policy = check.parsePolicy(fs.readFileSync(path.join(root, "CommandPolicy.json"), "utf8"));
 const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(process.argv[2], "utf8")), [], check.effectiveRow);
-const result = check.checkMenu(merged.items, merged.itemOrder, policy);
+const result = check.checkMenu(merged.items, merged.itemOrder, policy, merged.items);
 console.log(JSON.stringify(result.itemOrder.map(id => result.items[id])));
 '''
 
@@ -53,10 +53,11 @@ def propose(policy, rows):
     updated, skipped = {}, []
     for row in rows:
         entry = policy.get(row['id'])
-        if row.get('blockReason') not in UPDATABLE or not entry: continue
+        if row.get('blockReason') not in UPDATABLE and row.get('blockReason') != 'not-in-policy': continue
         if row['id'] in rules.HELD_ROWS:
             skipped.append((row['id'], ['held'], [rules.HELD_ROWS[row['id']]]))
             continue
+        if row.get('blockReason') not in UPDATABLE or not entry: continue
         draft = dict(entry)
         for field, key in rules.CONDITION_FIELDS:
             text = row.get(field) or ''
@@ -68,15 +69,26 @@ def propose(policy, rows):
     return updated, skipped
 
 
+def draft_policy(policy, rows):
+    """The proposed policy and a summary of what changed. Held rows never keep or gain an entry."""
+    retranslated = {row_id: translated(entry) for row_id, entry in policy.items() if row_id not in rules.HELD_ROWS}
+    withheld = [row_id for row_id in policy if row_id in rules.HELD_ROWS]
+    changed = [row_id for row_id in retranslated if retranslated[row_id] != policy[row_id]]
+    updated, skipped = propose(retranslated, rows)
+    proposal = dict(retranslated); proposal.update(updated)
+    return proposal, {'changed': changed, 'updated': updated, 'skipped': skipped, 'withheld': withheld}
+
+
 def main():
     args = [arg for arg in sys.argv[1:] if arg != '--write']
     menu = Path(args[0] if args else '/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc')
     path = ROOT / 'CommandPolicy.json'
     policy = json.loads(path.read_text())
-    retranslated = {row_id: translated(entry) for row_id, entry in policy.items()}
-    changed = [row_id for row_id in policy if retranslated[row_id] != policy[row_id]]
-    updated, skipped = propose(retranslated, menu_rows(menu))
-    proposal = dict(retranslated); proposal.update(updated)
+    proposal, summary = draft_policy(policy, menu_rows(menu))
+    changed, updated, skipped = summary['changed'], summary['updated'], summary['skipped']
+    if summary['withheld']:
+        print(f'Held entries dropped (see HELD_ROWS in tools/policy_rules.py): {len(summary["withheld"])}')
+        for row_id in summary['withheld']: print(f'  {row_id}')
     print(f'Entries re-translated by the current rules: {len(changed)}')
     for row_id in changed: print(f'  {row_id}')
     print(f'Rows with an approved command and changed conditions, now expressible: {len(updated)}')

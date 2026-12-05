@@ -111,7 +111,11 @@ Item {
     root.providersLoaded = ({})
     root.providerQueue = []
     root.appsLive = false
-    var judged = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}))
+    // Destructive actions are compared with the packaged stock menu alone, before
+    // the shared extension; if it cannot be merged they stay hidden.
+    var stockItems = null
+    try { stockItems = MenuModel.mergeMenuSources(root.defaultMenuItems, [], PolicyCheck.effectiveRow).items } catch (stockError) {}
+    var judged = PolicyCheck.checkMenu(mergedMenu.items, mergedMenu.itemOrder, root.commandPolicy || ({}), stockItems)
     root.setIssue("policy", root.commandPolicy ? "" : "Command policy could not be loaded; menu commands are hidden.")
     if (judged.blockedCount !== root.blockedRowCount) {
       root.blockedRowCount = judged.blockedCount

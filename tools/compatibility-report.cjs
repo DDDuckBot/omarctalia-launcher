@@ -23,7 +23,8 @@ const TITLES = {
   'when-changed': 'Condition (`when`) changed',
   'checked-changed': 'Checkmark condition (`checked`) changed',
   'disabled-changed': 'Disabled condition (`disabled`) changed',
-  'provider-changed': 'Provider changed'
+  'provider-changed': 'Provider changed',
+  'presentation-changed': 'Destructive action presentation changed'
 };
 
 function read(file) {
@@ -35,8 +36,10 @@ const code = value => value ? '`' + String(value).replace(/`/g, "'").replace(/\n
 function main() {
   const policy = check.parsePolicy(fs.readFileSync(path.join(ROOT, 'CommandPolicy.json'), 'utf8'));
   if (!policy) { console.error('CommandPolicy.json could not be parsed'); process.exit(1); }
-  const merged = m.mergeMenuSources(read(menuPath), customPath ? read(customPath) : [], check.effectiveRow);
-  const result = check.checkMenu(merged.items, merged.itemOrder, policy);
+  const stock = read(menuPath);
+  const merged = m.mergeMenuSources(stock, customPath ? read(customPath) : [], check.effectiveRow);
+  // Destructive actions are compared with the stock menu alone, as the launcher does.
+  const result = check.checkMenu(merged.items, merged.itemOrder, policy, m.mergeMenuSources(stock, [], check.effectiveRow).items);
 
   const groups = Object.fromEntries(check.BLOCK_REASONS.map(reason => [reason, []]));
   let withFields = 0;

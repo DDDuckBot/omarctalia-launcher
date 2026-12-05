@@ -103,6 +103,8 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
         (faked/'command-broker.py').write_text(FAKE_BROKER)
         # A second fonts menu, so CatalogChecks can queue one Provider load behind another.
         policy=json.loads((faked/'CommandPolicy.json').read_text()); policy['test.font']=policy['appearance.font']
+        # A synthetic, inert destructive action, so CatalogChecks can override and revert its presentation.
+        policy['remove.synthetic.example']={'actionText':'run remove.synthetic.example','argv':['/usr/bin/run','remove.synthetic.example']}
         (faked/'CommandPolicy.json').write_text(json.dumps(policy))
         (faked/'Commons').symlink_to('/usr/share/omarchy/shell/Commons',target_is_directory=True)
         name='CatalogChecks.qml'

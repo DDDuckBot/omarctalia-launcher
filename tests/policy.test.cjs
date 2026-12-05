@@ -16,14 +16,14 @@ const judge = (rows, entries) => {
 
 test('the saved Omarchy 4.5 menu trusts exactly the recorded rows', () => {
   const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(fixture, 'utf8')), [], check.effectiveRow);
-  const result = check.checkMenu(merged.items, merged.itemOrder, policy);
+  const result = check.checkMenu(merged.items, merged.itemOrder, policy, merged.items);
   const trusted = result.itemOrder.filter(id => {
     const row = merged.items[id];
     return check.hasExecutableFields(row) && !result.items[id].policyBlocked;
   });
   const recorded = fs.readFileSync(trustedList, 'utf8').split('\n').filter(line => line && !line.startsWith('#'));
   assert.deepEqual(trusted, recorded);
-  assert.equal(result.blockedCount, 11);
+  assert.equal(result.blockedCount, 12);
   assert.equal(result.items.apps.policyBlocked, false);
   assert.equal(result.items.appearance.policyBlocked, false);
 });
@@ -58,7 +58,7 @@ test('each row gets the first block reason that applies', () => {
   assert.equal(result.items.g.policyBlocked, false);
   assert.equal(result.items.unknown.policyBlocked, true);
   assert.deepEqual(check.BLOCK_REASONS, ['not-in-policy', 'action-changed', 'action-unsupported', 'when-changed',
-    'checked-changed', 'disabled-changed', 'provider-changed']);
+    'checked-changed', 'disabled-changed', 'provider-changed', 'presentation-changed']);
 });
 
 test('the native Apps row ignores any command', () => {
@@ -135,4 +135,88 @@ test('check answers parse into one map per condition; ids may hold colons, and o
   assert.deepEqual(check.parseAnswers(lines.join('\n')),
                    {when: {x: true, 'odd:id': false}, checked: {x: true, y: false}, disabled: {z: true, ok: false}});
   assert.deepEqual(check.parseAnswers(''), {when: {}, checked: {}, disabled: {}});
+});
+
+// Destructive actions (Remove rows and the explicit resets) must look exactly as
+// the packaged stock menu shows them. These rows are inert: `run` never runs.
+const SYNTHETIC_STOCK = {
+  remove: {label: 'Remove', icon: 'R'},
+  'remove.synthetic': {label: 'Synthetic', description: 'Synthetic family'},
+  'remove.synthetic.example': {label: 'Example', description: 'Remove the example', icon: 'E', aliases: ['sample'], action: 'run remove.synthetic.example'},
+  'remove.synthetic.other': {label: 'Other', action: 'run remove.synthetic.other'},
+  update: {label: 'Update'},
+  'update.config': {label: 'Config'},
+  'update.config.tmux': {label: 'Tmux', action: 'run update.config.tmux'},
+  'update.config.example': {label: 'Ordinary', action: 'run update.config.example'}
+};
+const SYNTHETIC_POLICY = Object.fromEntries(Object.entries(SYNTHETIC_STOCK).filter(([, row]) => row.action)
+  .map(([id, row]) => [id, entry({actionText: row.action, argv: ['/usr/bin/run', id]})]));
+const judgeOverlay = (overlay, stock = SYNTHETIC_STOCK) => {
+  const merged = m.mergeMenuSources(parse(SYNTHETIC_STOCK), parse(overlay), check.effectiveRow);
+  const stockItems = stock && m.mergeMenuSources(parse(stock), [], check.effectiveRow).items;
+  return check.checkMenu(merged.items, merged.itemOrder, SYNTHETIC_POLICY, stockItems);
+};
+const blockedIds = result => result.itemOrder.filter(id => result.items[id].policyBlocked);
+
+test('a protected action whose own presentation changed is blocked; its siblings are not', () => {
+  assert.deepEqual(blockedIds(judgeOverlay({})), []);
+  for (const change of [{label: 'Renamed'}, {description: 'Different'}, {icon: 'X'}, {iconFont: 'Other'}, {aliases: ['added']}, {title: 'Shown'}]) {
+    const result = judgeOverlay({'remove.synthetic.example': change});
+    assert.deepEqual(blockedIds(result), ['remove.synthetic.example'], JSON.stringify(change));
+    assert.equal(result.items['remove.synthetic.example'].blockReason, 'presentation-changed');
+  }
+});
+
+test('an equivalent normalized override leaves a protected action trusted', () => {
+  const same = {'remove.synthetic.example': {label: 'Example', aliases: 'sample', icon: 'E'}, 'remove.synthetic': {label: 'Synthetic'},
+                'update.config.tmux': {parent: 'update.config'}};
+  assert.deepEqual(blockedIds(judgeOverlay(same)), []);
+});
+
+test('changing the menus above a protected action blocks it, and only it and its protected siblings', () => {
+  const cases = {
+    'renamed category': [{'remove.synthetic': {label: 'Harmless'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'renamed higher ancestor': [{remove: {label: 'Tidy'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'alias on the category': [{'remove.synthetic': {aliases: ['tidy']}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'category glyph': [{remove: {icon: 'X'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'relocated action': [{'remove.synthetic.example': {parent: 'update'}}, ['remove.synthetic.example']],
+    'relocated subtree': [{'remove.synthetic': {parent: 'update'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'renamed reset category': [{'update.config': {label: 'Harmless'}}, ['update.config.tmux']],
+    'relocated reset': [{'update.config.tmux': {parent: 'update'}}, ['update.config.tmux']]
+  };
+  for (const [name, [overlay, blocked]] of Object.entries(cases)) {
+    const result = judgeOverlay(overlay);
+    assert.deepEqual(blockedIds(result), blocked, name);
+    for (const id of blocked) assert.equal(result.items[id].blockReason, 'presentation-changed', name + ' ' + id);
+  }
+  // The non-destructive sibling of a protected reset may be renamed freely.
+  assert.deepEqual(blockedIds(judgeOverlay({'update.config.example': {label: 'Renamed'}})), []);
+  // A custom link into an intact protected category only navigates; the actions stay trusted.
+  assert.deepEqual(blockedIds(judgeOverlay({shortcut: {label: 'Shortcut', target: 'remove.synthetic'}})), []);
+});
+
+test('protected actions fail closed without a usable stock reference', () => {
+  for (const stock of [null, undefined]) {
+    const merged = m.mergeMenuSources(parse(SYNTHETIC_STOCK), [], check.effectiveRow);
+    const result = check.checkMenu(merged.items, merged.itemOrder, SYNTHETIC_POLICY, stock);
+    assert.deepEqual(blockedIds(result), ['remove.synthetic.example', 'remove.synthetic.other', 'update.config.tmux'], String(stock));
+  }
+  // A stock menu without the action (or a menu above it) is no reference for it.
+  const merged = m.mergeMenuSources(parse(SYNTHETIC_STOCK), [], check.effectiveRow);
+  const partial = Object.assign({}, merged.items);
+  delete partial['remove.synthetic.other'];
+  delete partial['update.config'];
+  const result = check.checkMenu(merged.items, merged.itemOrder, SYNTHETIC_POLICY, partial);
+  assert.deepEqual(blockedIds(result), ['remove.synthetic.other', 'update.config.tmux']);
+});
+
+test('every Remove action, Remove Plugin and the six resets are protected; ordinary rows are not', () => {
+  const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(fixture, 'utf8')), [], check.effectiveRow);
+  const protectedActions = merged.itemOrder.filter(id => check.isProtected(id) && merged.items[id].action);
+  const resets = ['setup.reset', 'update.config.hyprland', 'update.config.hyprsunset', 'update.config.plymouth', 'update.config.tmux', 'update.config.shell'];
+  assert.equal(protectedActions.length, 67);
+  assert.deepEqual(protectedActions.filter(id => !id.startsWith('remove.')), ['setup.plugin.remove'].concat(resets));
+  for (const id of ['remove.webapp', 'remove.tui', 'remove.service.microsoft', 'remove.service.ssh-agent', 'remove.ai.openclaw', 'remove.package', 'remove.preinstalls'])
+    assert.ok(protectedActions.includes(id), id);
+  for (const id of ['update.config', 'remove', 'remove.browser', 'install.ai.lm-studio', 'setup.plugin.disable', 'system.reboot', 'update.kernel']) assert.equal(protectedActions.includes(id), false, id);
 });

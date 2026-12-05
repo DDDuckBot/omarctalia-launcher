@@ -5,7 +5,7 @@
 
 // Block reasons, in the order a row is checked. A row gets the first that applies.
 var BLOCK_REASONS = ["not-in-policy", "action-changed", "action-unsupported", "when-changed",
-                     "checked-changed", "disabled-changed", "provider-changed"]
+                     "checked-changed", "disabled-changed", "provider-changed", "presentation-changed"]
 
 // The conditions a Menu row can carry: the row field, the policy entry key
 // holding its reviewed text, and the tag the broker's `guards` output uses for
@@ -89,11 +89,46 @@ function blockReason(row, entry) {
   return ""
 }
 
+// Destructive actions: every action under Remove, Remove Plugin, and the stock
+// resets that reset system state or overwrite user configuration. They run only
+// while they and every menu above them look exactly as the packaged stock menu
+// shows them, so a shared-menu override cannot dress one up as something else.
+var PROTECTED_PREFIX = "remove."
+var PROTECTED_ROWS = ["setup.plugin.remove", "setup.reset", "update.config.hyprland", "update.config.hyprsunset",
+                      "update.config.plymouth", "update.config.tmux", "update.config.shell"]
+
+// The fields that decide what a row looks like and where it sits, compared as
+// normalized by MenuModel.normalizeItem.
+var PRESENTATION_FIELDS = ["kind", "parent", "label", "title", "description", "icon", "iconFont", "aliases"]
+
+function isProtected(id) {
+  return String(id).indexOf(PROTECTED_PREFIX) === 0 || PROTECTED_ROWS.indexOf(id) >= 0
+}
+
+// Whether the row and each menu above it match the stock menu's rows of the
+// same IDs. The root's own text is never shown (the launcher's heading is Home).
+function presentationIntact(items, id, stockItems) {
+  if (!stockItems || typeof stockItems !== "object") return false
+  var current = ownValue(items, id)
+  for (var depth = 0; current && current.id !== "root"; depth++) {
+    var stock = ownValue(stockItems, current.id)
+    if (!stock || depth > 64) return false
+    for (var i = 0; i < PRESENTATION_FIELDS.length; i++) {
+      var field = PRESENTATION_FIELDS[i]
+      if (JSON.stringify(current[field]) !== JSON.stringify(stock[field])) return false
+    }
+    current = ownValue(items, current.parent)
+  }
+  return Boolean(current)
+}
+
 // Judges every row of a merged menu. Returns fresh rows carrying
 // `policyBlocked` and `blockReason`; the input map is left untouched.
 // `policy` maps row IDs to entries; pass {} when the policy is unavailable,
-// which blocks every row with executable fields.
-function checkMenu(items, itemOrder, policy) {
+// which blocks every row with executable fields. `stockItems` is the packaged
+// stock menu merged alone (no shared extension); without it every protected
+// action is blocked.
+function checkMenu(items, itemOrder, policy, stockItems) {
   var nextItems = ({})
   var blockedCount = 0
   for (var i = 0; i < itemOrder.length; i++) {
@@ -101,6 +136,8 @@ function checkMenu(items, itemOrder, policy) {
     var row = ownValue(items, id)
     if (!row) continue
     var reason = blockReason(row, ownValue(policy, id))
+    if (!reason && isProtected(id) && effectiveRow(row).action && !presentationIntact(items, id, stockItems))
+      reason = "presentation-changed"
     var judged = Object.assign({}, effectiveRow(row))
     judged.policyBlocked = reason !== ""
     judged.blockReason = reason
@@ -137,6 +174,9 @@ if (typeof module !== "undefined") {
     hasExecutableFields: hasExecutableFields,
     ownValue: ownValue,
     blockReason: blockReason,
+    PROTECTED_ROWS: PROTECTED_ROWS,
+    isProtected: isProtected,
+    presentationIntact: presentationIntact,
     checkMenu: checkMenu,
     parsePolicy: parsePolicy
   }
