@@ -78,6 +78,7 @@ def main():
     subprocess.run(['node',str(ROOT/'tests/url.test.cjs')],check=True)
     subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests/vm_test.py')],check=True)
     subprocess.run(['python3','-B',str(ROOT/'tests/installer_test.py')],check=True)
+    subprocess.run(['python3','-B',str(ROOT/'tests/installer_rollback_test.py')],check=True)
     with tempfile.TemporaryDirectory(prefix='omarctalia-test-') as folder:
         temp=Path(folder)
         for name in RUNTIME: shutil.copy2(ROOT/name,temp/name)
