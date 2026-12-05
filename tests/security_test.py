@@ -229,3 +229,15 @@ with patch.object(b,'POLICY',{'x':row}), patch.object(b,'run',side_effect=subpro
  else: raise AssertionError('An unanswered disabled check let the action run')
 with patch.object(b,'POLICY',{'x':dict(row,disabled=None)}): assert b.action('action','x')==['/usr/bin/true']
 print('PASS: the broker refuses actions of disabled rows, including when the check cannot answer')
+# A selected action the broker refuses at execution tells the user, with fixed text only.
+# The launcher runs the broker detached, so stderr alone is silent. Nothing real runs.
+notified=[]
+def no_dispatch(*args,**kwargs): raise AssertionError('A refused action was dispatched')
+with patch.object(b,'POLICY',{'x':row}), patch.object(b,'run',side_effect=lambda argv,**k: notified.append(argv) or subprocess.CompletedProcess(argv,0,'','')), \
+     patch.object(b.subprocess,'run',side_effect=no_dispatch), patch.object(sys,'argv',['broker','action','x']):
+ try: b.main()
+ except ValueError as error: assert 'disabled' in str(error)
+ else: raise AssertionError('A disabled row ran')
+notices=[argv for argv in notified if argv[0]=='/usr/bin/notify-send']
+assert notices==[['/usr/bin/notify-send','-a','Omarctalia Launcher','--','Action did not complete','It is not available right now.']], notified
+print('PASS: a refused selected action gives one generic notification and is not run')
