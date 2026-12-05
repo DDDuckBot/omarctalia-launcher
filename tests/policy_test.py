@@ -109,4 +109,78 @@ assert rules.condition('[[ $(omarchy-channel-current) != *\'edge\'* ]]') == {
 assert rules.condition('[[ $(omarchy-toggle-nightlight --status) == *\'"enabled":true\'* ]]') == {
     'type': 'output-contains', 'argv': ['/usr/bin/omarchy-toggle-nightlight', '--status'], 'value': '"enabled":true'}
 assert rules.condition('[[ $(omarchy-channel-current) == *"a"b"* ]]') == U
+# Held rows stay out of the executable policy, and a policy dry-run cannot bring them back.
+HELD = {'remove.ai.lm-studio', 'install.development.php.php', 'install.development.php.laravel', 'install.development.php.symfony'}
+assert HELD <= set(rules.HELD_ROWS), sorted(HELD - set(rules.HELD_ROWS))
+assert all(reason for reason in rules.HELD_ROWS.values())
+assert not [row_id for row_id in rules.HELD_ROWS if row_id in POLICY], 'Held rows have Command policy entries'
+# PHP removal stays approved; it is a protected Remove action.
+for row_id in ('remove.development.php.php', 'remove.development.php.laravel', 'remove.development.php.symfony'):
+    assert POLICY[row_id]['argv'], row_id
+# A direct broker Request for a held row ends before dispatch. Inert: in a child
+# process, every way the broker could start a program only records the attempt.
+# The one exception is the broker's fixed launcher notification through run():
+# it is recorded as feedback, never executed, and is not an action check or dispatch.
+inert = """import importlib.util, json, subprocess, sys
+s = importlib.util.spec_from_file_location('broker', sys.argv[1]); b = importlib.util.module_from_spec(s); s.loader.exec_module(b)
+attempts, notices = [], []
+def record(*args, **kwargs): attempts.append(repr(args)); raise SystemExit('dispatch attempted')
+def notice(argv, *args, **kwargs):
+    if not (type(argv) is list and len(argv) == 6 and argv[:4] == ['/usr/bin/notify-send', '-a', 'Omarctalia Launcher', '--']
+            and all(type(text) is str for text in argv[4:]) and not args and not kwargs):
+        record(argv, *args, **kwargs)
+    notices.append(argv[4:])
+    return subprocess.CompletedProcess(list(argv), 0, '', '')
+subprocess.run = subprocess.Popen = b.run_once = b.evaluate = record
+b.run = notice
+outcomes = {}
+for row_id in json.loads(sys.argv[2]):
+    sys.argv[1:] = ['action', row_id]
+    try: b.main(); outcomes[row_id] = 'returned'
+    except KeyError: outcomes[row_id] = 'refused'
+    except SystemExit: outcomes[row_id] = 'dispatch attempted'
+print(json.dumps({'outcomes': outcomes, 'attempts': attempts, 'notices': notices}))
+"""
+def held_requests(broker, row_ids):
+    return json.loads(subprocess.run(['/usr/bin/python3', '-I', '-c', inert, str(broker), json.dumps(row_ids)],
+                                     capture_output=True, text=True, check=True, timeout=20).stdout)
+held_ids = sorted(rules.HELD_ROWS)
+reply = held_requests(ROOT / 'command-broker.py', held_ids)
+assert {key: reply[key] for key in ('outcomes', 'attempts')} == {'outcomes': {row_id: 'refused' for row_id in held_ids}, 'attempts': []}, reply
+# The sentinel itself, on inert synthetic brokers: the fixed launcher notification is
+# feedback, not dispatch; any other program start is still an attempt.
+import tempfile
+NOTICE = "['/usr/bin/notify-send', '-a', 'Omarctalia Launcher', '--', 'Synthetic title', 'Synthetic body']"
+SYNTHETIC = '''import subprocess
+def run(argv, timeout=8, byte_limit=0): raise AssertionError('real run')
+def run_once(argv, results): raise AssertionError('real run_once')
+def evaluate(spec, results=None): raise AssertionError('real evaluate')
+def main():
+    %s
+    raise KeyError('synthetic refusal')
+'''
+with tempfile.TemporaryDirectory() as scratch:
+    for name, body, attempted in [
+            ('notifies', f'run({NOTICE})', False),
+            ('starts', "run(['/usr/bin/synthetic-action'])", True),
+            ('notifies-badly', "run(['/usr/bin/notify-send', '-a', 'Synthetic', '--', 'x', 'y'])", True),
+            ('notifies-directly', f'subprocess.run({NOTICE})', True),
+            ('checks', "evaluate({'type': 'exit', 'argv': ['/usr/bin/synthetic-check']})", True)]:
+        broker = Path(scratch) / f'{name}.py'
+        broker.write_text(SYNTHETIC % body)
+        result = held_requests(broker, ['synthetic.row'])
+        assert result['outcomes'] == {'synthetic.row': 'dispatch attempted' if attempted else 'refused'}, (name, result)
+        assert bool(result['attempts']) == attempted and bool(result['notices']) == (name == 'notifies'), (name, result)
+import propose_policy
+fixture = ROOT / 'tests/fixtures/omarchy-menu-4.5.0-3.jsonc'
+stock_rows = propose_policy.menu_rows(fixture)
+# A synthetic variant: the held rows with only a changed condition, and a policy that wrongly carries them again.
+variants = [dict(row, when='[[ -d synthetic ]]', blockReason='when-changed') for row in stock_rows if row['id'] in rules.HELD_ROWS]
+assert len(variants) == len(rules.HELD_ROWS)
+carried = dict(POLICY, **{row['id']: {'actionText': row['action'], 'whenText': '', 'argv': None, 'when': None} for row in variants})
+for policy, rows in [(POLICY, stock_rows), (POLICY, variants), (carried, stock_rows + variants)]:
+    drafted, _ = propose_policy.draft_policy(policy, rows)
+    assert not set(drafted) & set(rules.HELD_ROWS), sorted(set(drafted) & set(rules.HELD_ROWS))
+    assert drafted.get('remove.development.php.php') == POLICY['remove.development.php.php']
+
 print(f'PASS: {len(POLICY)} command policy entries run what their reviewed text says; {len(reviewed)} reviewed check commands, all used')

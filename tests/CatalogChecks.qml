@@ -8,6 +8,7 @@ Item {
     Plugin.MenuCatalog { id: catalog; autoLoad: false; lookupTimeoutSeconds: 1 }
     Plugin.MenuCatalog { id: startup; autoLoad: false }
     Plugin.MenuCatalog { id: providers; autoLoad: false }
+    Plugin.MenuCatalog { id: unstocked; autoLoad: false }
     FileView {
         id: behaviour
         path: decodeURIComponent(Qt.resolvedUrl("provider-behaviour").toString().replace(/^file:\/\//, ""))
@@ -112,6 +113,26 @@ Item {
             var rows = catalog.itemOrder.filter(function(id) { return catalog.item(id).parent === "appearance.font" })
             compare(JSON.stringify(rows), JSON.stringify(["appearance.font.fira-code", "appearance.font.fira-code-"]))
             compare(catalog.item(rows[1]).choice.value, "Fira-Code")
+        }
+        // tests/run.py approves the inert synthetic action `run remove.synthetic.example`.
+        readonly property string destructiveStock: '{"remove":{"label":"Remove"},"remove.synthetic":{"label":"Synthetic"},'
+            + '"remove.synthetic.example":{"label":"Example","action":"run remove.synthetic.example"}}'
+        function test_destructive_override_is_applied_and_reverted() {
+            verify(catalog.acceptSource(destructiveStock, false))
+            verify(!catalog.item('remove.synthetic.example').policyBlocked)
+            verify(catalog.acceptSource('{"remove.synthetic":{"label":"Harmless"}}', true))
+            compare(catalog.item('remove.synthetic.example').blockReason, 'presentation-changed')
+            verify(!catalog.isVisible(catalog.item('remove.synthetic.example')))
+            verify(catalog.acceptSource('{}', true))
+            verify(!catalog.item('remove.synthetic.example').policyBlocked)
+            compare(catalog.item('remove.synthetic.example').blockReason, '')
+        }
+        function test_destructive_action_without_stock_menu_stays_hidden() {
+            // The default menu could not be read, so the custom menu's copy is no stock reference.
+            unstocked.sourceUnavailable(false, -1)
+            verify(unstocked.acceptSource(destructiveStock, true))
+            compare(unstocked.item('remove.synthetic.example').blockReason, 'presentation-changed')
+            verify(!unstocked.isVisible(unstocked.item('remove.synthetic.example')))
         }
         function test_description_override_allowed() {
             catalog.acceptSource('{"about":{"description":"Personal description"}}', true)

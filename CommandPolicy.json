@@ -5023,59 +5023,6 @@
       "negate": false
     }
   },
-  "install.development.php.php": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env php'",
-    "whenText": "! omarchy-pkg-present php",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-install-dev-env php"
-    ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "php"
-      }
-    },
-    "checked": null
-  },
-  "install.development.php.laravel": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env laravel'",
-    "whenText": "[[ ! -x $HOME/.config/composer/vendor/bin/laravel ]]",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-install-dev-env laravel"
-    ],
-    "when": {
-      "type": "path",
-      "test": "x",
-      "value": "$HOME/.config/composer/vendor/bin/laravel",
-      "negate": true
-    },
-    "checked": null
-  },
-  "install.development.php.symfony": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env symfony'",
-    "whenText": "! omarchy-pkg-present symfony-cli",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-install-dev-env symfony"
-    ],
-    "when": {
-      "type": "not",
-      "child": {
-        "type": "pkg",
-        "value": "symfony-cli"
-      }
-    },
-    "checked": null
-  },
   "install.development.elixir.elixir": {
     "actionText": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env elixir'",
     "whenText": "",
@@ -5640,21 +5587,6 @@
     "when": {
       "type": "pkg",
       "value": "grok-bot"
-    },
-    "checked": null
-  },
-  "remove.ai.lm-studio": {
-    "actionText": "omarchy-launch-floating-terminal-with-presentation omarchy-remove-ai-lm-studio",
-    "whenText": "omarchy-pkg-present lmstudio-bin",
-    "checkedText": "",
-    "provider": "",
-    "argv": [
-      "/usr/bin/omarchy-launch-floating-terminal-with-presentation",
-      "/usr/bin/omarchy-remove-ai-lm-studio"
-    ],
-    "when": {
-      "type": "pkg",
-      "value": "lmstudio-bin"
     },
     "checked": null
   },

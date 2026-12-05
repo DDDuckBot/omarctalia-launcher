@@ -166,14 +166,20 @@ REVIEWED_CHECKS = {
 }
 
 
-# Rows kept blocked after review even though their conditions can be expressed,
-# because what their command now does needs a separate decision.
+# Rows held at the authority boundary: they have no Command policy entry, so the
+# menu blocks them and the broker refuses their Request, even though their
+# command and conditions can be expressed. What their command does needs a
+# separate decision; tools/propose_policy.py never drafts an entry for them, and
+# a later explicit policy review can restore one by removing it from this list.
 _PHP = ('Omarchy 4.5 installs PHP from prebuilt binaries in a third-party GitHub repository '
         '(github:nunomaduro/static-php-builds) instead of Arch packages; held in 1.6.0')
+_LM_STUDIO = ('Remove LM Studio was withdrawn from the executable policy after the destructive-action review: '
+              'what its removal deletes needs a separate decision. PHP removal stays approved')
 HELD_ROWS = {
     'install.development.php.php': _PHP,
     'install.development.php.laravel': _PHP,
     'install.development.php.symfony': _PHP,
+    'remove.ai.lm-studio': _LM_STUDIO,
 }
 
 

@@ -20,7 +20,7 @@ const GUEST = '12345678-1234-1234-1234-123456789abc';
 // two apps, two font choices, fixed condition answers and one virtual machine.
 function recordedState() {
   const merged = m.mergeMenuSources(m.parseMenuJsonc(fs.readFileSync(require.resolve('./fixtures/omarchy-menu-4.5.0-3.jsonc'), 'utf8')), [], check.effectiveRow);
-  let state = check.checkMenu(merged.items, merged.itemOrder, policy);
+  let state = check.checkMenu(merged.items, merged.itemOrder, policy, merged.items);
   const apps = require('../AppCatalog.js');
   const appRows = apps.rows(apps.plan([{entry: {id: 'chromium', name: 'Chromium'}}, {entry: {id: 'kitty', name: 'Kitty'}}]).candidates, null).rows;
   state = m.mergeAppRows(state.items, state.itemOrder, appRows);
@@ -229,4 +229,63 @@ test('every Menu row has its own description, shown as the comment and searched'
   assert.equal(describe({id: 'apps.example', kind: 'app', description: 'Original app description'}), 'Original app description');
   assert.ok(ids(state, 'root', 'community help').includes('learn'));
   assert.equal(list(state, 'root', '').find(r => r.id === 'appearance').comment, describe(state.items.appearance));
+});
+
+// Destructive actions altered by a shared-menu override leave no executable Result.
+// The rows are synthetic and inert: `run` is never dispatched here.
+const DESTRUCTIVE_STOCK = {
+  remove: {label: 'Remove'},
+  'remove.synthetic': {label: 'Synthetic'},
+  'remove.synthetic.example': {label: 'Example', description: 'Remove the example', action: 'run remove.synthetic.example'},
+  'remove.synthetic.other': {label: 'Other', description: 'Remove the other', action: 'run remove.synthetic.other'},
+  update: {label: 'Update'},
+  'update.config': {label: 'Config'},
+  'update.config.tmux': {label: 'Tmux', description: 'Reset the tmux config', action: 'run update.config.tmux'},
+  'update.config.ordinary': {label: 'Ordinary', description: 'Ordinary sibling', action: 'run update.config.ordinary'}
+};
+function destructiveState(overlay) {
+  const merged = m.mergeMenuSources(parse(DESTRUCTIVE_STOCK), parse(overlay), check.effectiveRow);
+  const stock = m.mergeMenuSources(parse(DESTRUCTIVE_STOCK), [], check.effectiveRow).items;
+  const entries = Object.fromEntries(Object.keys(DESTRUCTIVE_STOCK).filter(id => DESTRUCTIVE_STOCK[id].action).map(id => [id, entryFor(id)]));
+  const judged = check.checkMenu(merged.items, merged.itemOrder, entries, stock);
+  return {items: judged.items, itemOrder: judged.itemOrder, answers: {when: {}, checked: {}, disabled: {}}, machines: []};
+}
+const actionsListed = (state, menu, query) => list(state, menu, query).filter(r => r.request && r.request.type === 'broker').map(r => r.request.value);
+
+test('an intact destructive action is listed and asks for its approved Request in browse and search', () => {
+  const state = destructiveState({});
+  assert.deepEqual(actionsListed(state, 'remove.synthetic', ''), ['remove.synthetic.example', 'remove.synthetic.other']);
+  assert.deepEqual(actionsListed(state, 'root', 'example'), ['remove.synthetic.example']);
+  assert.deepEqual(actionsListed(state, 'remove', 'example'), ['remove.synthetic.example']);
+  assert.deepEqual(list(state, 'root', 'example').find(r => r.id === 'remove.synthetic.example').request,
+                   {type: 'broker', mode: 'action', value: 'remove.synthetic.example'});
+});
+
+test('an altered destructive action leaves no executable Result in browse, root search or in-menu search', () => {
+  const overlays = {
+    'changed leaf': [{'remove.synthetic.example': {label: 'Harmless', aliases: ['tidy']}}, ['remove.synthetic.example']],
+    'renamed category': [{'remove.synthetic': {label: 'Harmless'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'renamed ancestor': [{remove: {label: 'Harmless'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'category alias': [{'remove.synthetic': {aliases: ['tidy']}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'relocated action': [{'remove.synthetic.example': {parent: 'update'}}, ['remove.synthetic.example']],
+    'relocated subtree': [{'remove.synthetic': {parent: 'update'}}, ['remove.synthetic.example', 'remove.synthetic.other']],
+    'renamed reset category': [{'update.config': {label: 'Harmless'}}, ['update.config.tmux']]
+  };
+  for (const [name, [overlay, suppressed]] of Object.entries(overlays)) {
+    const state = destructiveState(overlay);
+    const seen = new Set();
+    for (const menu of ['root', 'remove', 'remove.synthetic', 'update', 'update.config'])
+      for (const query of ['', 'example', 'other', 'remove', 'harmless', 'tidy', 'tmux', 'synthetic', 'config'])
+        for (const id of actionsListed(state, menu, query)) seen.add(id);
+    for (const id of suppressed) assert.equal(seen.has(id), false, `${name}: ${id}`);
+    // The non-destructive sibling stays available throughout.
+    assert.ok(seen.has('update.config.ordinary'), name);
+  }
+});
+
+test('a custom link into an intact destructive menu only navigates there', () => {
+  const state = destructiveState({shortcut: {label: 'Shortcut', target: 'remove.synthetic'}});
+  assert.deepEqual(list(state, 'root', '').find(r => r.id === 'shortcut').request, {type: 'enter', menu: 'remove.synthetic'});
+  assert.deepEqual(actionsListed(state, 'root', 'shortcut'), []);
+  assert.deepEqual(actionsListed(state, 'remove.synthetic', ''), ['remove.synthetic.example', 'remove.synthetic.other']);
 });
