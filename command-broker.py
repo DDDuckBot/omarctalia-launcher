@@ -703,7 +703,12 @@ def main():
         choices,current=provider(sys.argv[2])
         for label,value,alias in choices: print('\t'.join([label,value,current]+([alias] if alias else [])))
         return 0
-    argv=action(mode,sys.argv[2])
+    # Refused selections still fail closed. The detached launcher shows no
+    # stderr, so fixed text tells the user; the reason stays out of it.
+    try: argv=action(mode,sys.argv[2])
+    except Exception:
+        run(['/usr/bin/notify-send','-a','Omarctalia Launcher','--','Action did not complete','It is not available right now.'])
+        raise
     result=subprocess.run(argv,env=ENV,check=False).returncode
     if result not in (0,130,143,-2,-15):
         run(['/usr/bin/notify-send','-a','Omarctalia Launcher','--','Action did not complete','See the application output for details.'])
