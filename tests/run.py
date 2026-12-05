@@ -44,6 +44,36 @@ else: sys.exit(2)
 '''
 
 
+# Inert upstream answers for the real broker's `languages` Provider: what
+# `omarchy-language list` and `omarchy-language` would print. Only the first three
+# lines are Choices; the rest are a broker word, a short line and a control character.
+PROVIDER_LIST = 'Deutsch\tde-DE\tGerman\nFrançais\tfr\tFrench\nEnglish\ten\tEnglish\nSeed\tseed\tSeed\nShort\tes\nEvil\x1b\tit\tItalian\n'
+PROVIDER_CURRENT = 'de-DE\n'
+PROVIDER_OUTPUT = 'Deutsch\tde-DE\tde-DE\tGerman\nFrançais\tfr\tde-DE\tFrench\nEnglish\ten\tde-DE\tEnglish\n'
+
+
+def provider_fixture(folder):
+    """A plugin copy whose real command-broker.py reads `languages` from inert fixture
+    commands, never omarchy-language; checks its Provider output before QML reads it."""
+    plugin=folder/'provider-broker'; upstream=folder/'provider-upstream'
+    plugin.mkdir(); upstream.mkdir()
+    for name, text in [('list.py', PROVIDER_LIST), ('current.py', PROVIDER_CURRENT)]:
+        (upstream/name).write_text('import sys\nsys.stdout.buffer.write(' + repr(text.encode()) + ')\n')
+    for name in RUNTIME:
+        if name!='command-broker.py': shutil.copy2(ROOT/name,plugin/name)
+    fixture=lambda name: ['/usr/bin/python3','-I',str(upstream/name)]
+    # Only the subprocess boundary changes; the setter is a no-op the Provider never calls.
+    broker=replace_once((ROOT/'command-broker.py').read_text(),
+        "'languages':{'list':['/usr/bin/omarchy-language','list'],'current':['/usr/bin/omarchy-language'],'set':['/usr/bin/omarchy-language'],",
+        "'languages':{'list':"+repr(fixture('list.py'))+",'current':"+repr(fixture('current.py'))+",'set':['/usr/bin/false'],")
+    (plugin/'command-broker.py').write_text(broker)
+    reply=subprocess.run(['/usr/bin/python3','-I',str(plugin/'command-broker.py'),'provider','languages'],capture_output=True,timeout=25)
+    assert reply.returncode==0 and reply.stdout.decode()==PROVIDER_OUTPUT, 'Broker Provider output changed: ' + repr(reply)
+    name='ProviderChecks.qml'
+    (plugin/name).write_text(replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin'))
+    return plugin
+
+
 def qml_result(output):
     found = re.findall(r'OMARCTALIA_TEST_RESULT=(\{[^\n]+\})', output)
     if not found:
@@ -112,6 +142,10 @@ function cleanupTestCase() { console.log("OMARCTALIA_TEST_RESULT=" + JSON.string
         source=replace_once((ROOT/'tests'/name).read_text(), 'import "../" as Plugin', 'import "." as Plugin')
         (faked/name).write_text(replace_once(source, 'import "../PolicyCheck.js"', 'import "PolicyCheck.js"'))
         execute_qml(faked/name,env)
+        # The real broker's Provider output, from inert upstream commands, through the real catalog.
+        provider=provider_fixture(temp)
+        (provider/'Commons').symlink_to('/usr/share/omarchy/shell/Commons',target_is_directory=True)
+        execute_qml(provider/'ProviderChecks.qml',env)
         # Without its Command policy the catalog must hide every row with commands.
         unpoliced=temp/'no-policy'; unpoliced.mkdir()
         for name in RUNTIME:
