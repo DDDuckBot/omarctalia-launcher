@@ -15,7 +15,6 @@ Item {
     property double lastRefresh: 0
     property double retryAfter: 0
     property int cacheLifetimeMs: 300000
-    property int scanTimeoutSeconds: 10
     property int scanCount: 0
     property bool overflow: false
     property int scannedLines: 0

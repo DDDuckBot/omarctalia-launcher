@@ -14,7 +14,6 @@ Item {
   property bool opened: false
   property string activeMenu: "root"
   property string filterText: ""
-  readonly property bool dmenuActive: false
   property var defaultMenuItems: [{id: "apps", label: "Apps", provider: "apps"}]
   property bool defaultReady: false
   property bool userReady: false
@@ -130,10 +129,8 @@ Item {
     root.evaluateGuards()
     if (root.opened) {
       root.rebuildDisplay()
-      if (!root.dmenuActive) {
-        if (root.filterText.trim()) root.loadProvidersForSearch()
-        else root.loadProviderForMenu(root.activeMenu)
-      }
+      if (root.filterText.trim()) root.loadProvidersForSearch()
+      else root.loadProviderForMenu(root.activeMenu)
     }
   }
 
@@ -550,7 +547,7 @@ Item {
     }
     onExited: function(exitCode, exitStatus) {
       // A batch that was killed rather than finished has only told us about
-      // the rows it reached, and a row whose `when:` went unanswered shows.
+      // the rows it reached, and a row whose `when:` went unanswered hides.
       // Keep the last complete set rather than let a half-read one through.
       // A signal leaves the exit code at 0, so the status is what tells us.
       if (guardProc.revision !== root.menuRevision) {
