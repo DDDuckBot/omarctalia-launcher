@@ -4,7 +4,7 @@
   "name": "Omarctalia Launcher",
   "version": "1.13.1",
   "author": "Steve",
-  "description": "A searchable category menu and application launcher for Omarchy",
+  "description": "A Noctalia-inspired, keyboard-first launcher for Omarchy with app-first search, native menus, modal vi navigation, a calculator, and more.",
   "kinds": [
     "menu"
   ],

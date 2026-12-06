@@ -1,14 +1,30 @@
 # Omarctalia Launcher
 
-A searchable Omarchy menu and application launcher with optional vi navigation and live theme colors.
+**Your Omarchy desktop, a few keystrokes away.**
 
-Version **1.13.1**, for the Omarchy **4.5.0-3** package. Tested on this machine with that package, Quickshell **0.3.2**, and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+A Noctalia-inspired, keyboard-first launcher that brings application search, familiar Omarchy menus, quick calculations, and more into one cohesive experience.
+
+Navigate with arrow keys or optional modal vi bindings. Find your apps first, access native system actions, and enjoy a launcher that follows your Omarchy theme.
+
+![Omarctalia Launcher searching for "spotify": the Spotify app and a terminal music player are listed first, followed by Omarchy's Spotify install row](screenshots/search.png)
+
+**App-first search.** Matching applications appear before menu commands and categories.
+
+Version **1.13.1** was qualified on Omarchy **4.5.0-3** with Quickshell **0.3.2** and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 
-![Category navigation](screenshots/home.png)
+![Home in normal mode: Apps, Learn, Appearance, Trigger and Setup categories, each with a short description, and vi key hints in the footer](screenshots/home.png)
 
-![Installed applications](screenshots/apps.png)
+**Home.** Omarchy's categories with descriptions, navigable with arrow keys or vi bindings.
+
+![Appearance › Font menu listing installed fonts, with a check mark beside the current desktop font](screenshots/provider.png)
+
+**Native menus.** Live lists such as desktop fonts, with the current choice marked.
+
+![Calculator result: the expression (12 + 8) / 5 typed into search with the answer 4 shown first](screenshots/calculator.png)
+
+**Calculator.** Type an expression and press Enter to copy the answer.
 
 ## Use
 
