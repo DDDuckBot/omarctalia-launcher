@@ -1,3 +1,13 @@
+# 1.13.1 — Stable release for Omarchy 4.5.0-3 (2026-12-06)
+
+A stable release for Omarchy 4.5.0-3, the version it was tested on, after tester build 1.13.1-test.1. 1 Omarchy 4.5 row is withdrawn: 346 rows are trusted.
+
+- Every Remove action, Remove Plugin, Setup › Reset and the five Update › Config resets show only while they, and every menu above them, match Omarchy's stock menu. If a custom menu renames, moves, aliases or changes the icon of one, it is hidden from browsing and every search. Those that match run as before, with Omarchy's own prompts.
+- Remove › LM Studio is hidden, and the broker refuses it, until what its removal deletes is decided. Install PHP, Laravel and Symfony stay held. Removing PHP is still available.
+- When the broker refuses a selected action, such as a Disabled row or a stale choice, it now shows a notification instead of failing silently. Nothing runs, and the notification leaves out the reason.
+- VM results the launcher can't open (Shutting down, Crashed, Suspended, Unknown or another state) say "Check in virt-manager" instead of "Open console".
+- Other changes since 1.13.0 are tests, CI and internal cleanup, with no visible effect.
+
 # 1.13.0 — Update › Kernel (2026-11-30)
 
 1 more Omarchy 4.5 row is trusted: 347 rows are trusted, and Blocked rows go from 12 to 11.
