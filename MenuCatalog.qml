@@ -512,6 +512,9 @@ Item {
   // it unselectable. A row with no answer is hidden, unticked and disabled.
   property var answers: PolicyCheck.parseAnswers("")
   property bool guardsPending: false
+  // The menuRevision whose checks last finished, answered or failed. Until it
+  // matches, a row without an answer may still gain one.
+  property int answersRevision: -1
 
   function evaluateGuards() {
     // Process ignores a command change while it is running, and `collected`
@@ -556,11 +559,13 @@ Item {
       }
       if (exitCode !== 0 || exitStatus !== 0 || guardProc.overflow) {
         root.setIssue("guards", "Some menu availability checks failed; reopen to retry.")
+        root.answersRevision = guardProc.revision
         if (root.guardsPending) Qt.callLater(function() { root.evaluateGuards() })
         return
       }
 
       root.answers = PolicyCheck.parseAnswers(guardProc.collected)
+      root.answersRevision = guardProc.revision
       root.setIssue("guards", "")
       if (root.opened) root.rebuildDisplay()
       // Run the evaluation that had to stand aside. Deferred by a turn so the

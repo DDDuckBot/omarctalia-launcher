@@ -48,6 +48,27 @@ Home presents Omarchy's categories. Typing searches descendants of the current c
 
 Clicking an item opens it. Clicking outside closes the launcher. Opening a category returns to normal mode when vi controls are enabled.
 
+### Open a menu directly
+
+A summon can name the menu to open with an optional `menu` field:
+
+```sh
+omarchy-shell shell summon omarctalia.launcher '{"menu":"setup.default.dictation"}'
+```
+
+| `menu` | Opens |
+| --- | --- |
+| `root` | Home |
+| `system` | System |
+| `setup.default.dictation` | Dictation |
+| `trigger.capture.screenrecord` | Screen Recording |
+
+IDs are case-sensitive, and other fields are ignored. The menu opens as if you had entered it from Home: the search is cleared, the first row is selected, and vi controls start in normal mode. Back returns through each parent menu with the menu you came from selected. Summoning while the launcher is open switches it to the new menu in place. Nothing is run on open; a row runs only when you select it.
+
+The first summon after the shell starts may wait briefly for the menu to load. A later summon replaces one still waiting, and closing the launcher or moving to another menu cancels it. If the payload is not JSON, names an unknown ID, or names a menu that is hidden, blocked or disabled, the launcher opens Home and shows a short notice in its status line and the shell log. An empty payload or `{}` opens Home as before.
+
+Launcher versions 1.13.1 and earlier ignore `menu` and always open Home. If another tool binds keys to these menus, check the installed launcher version (`version` in its `manifest.json`) and keep the stock Omarchy menu command for older versions. A successful `omarchy-shell` summon only means the shell accepted the request. It does not confirm that the menu opened.
+
 ### Application availability
 
 Apps/search retains Quickshell's application names, IDs, keywords and ordering.
