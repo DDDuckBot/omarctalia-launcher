@@ -10,7 +10,7 @@ Navigate with arrow keys or optional modal vi bindings. Find your apps first, ac
 
 **App-first search.** Matching applications appear before menu commands and categories.
 
-Version **1.13.1** was qualified on Omarchy **4.5.0-3** with Quickshell **0.3.2** and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
+Version **1.14.0** targets Omarchy **4.6.0-1** for focused qualification; this is not a claim of complete compatibility or of finalized live desktop acceptance. Version 1.13.1 was qualified on Omarchy **4.5.0-3** with Quickshell **0.3.2** and Qt **6.12.0**. Rows with commands that haven't been reviewed yet stay hidden; see `SECURITY.md`. Source: https://github.com/DaphnisDuck/omarctalia-launcher.
 
 ## Screenshots
 

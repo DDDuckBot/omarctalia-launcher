@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "omarctalia.launcher",
   "name": "Omarctalia Launcher",
-  "version": "1.13.1",
-  "author": "Steve",
+  "version": "1.14.0",
+  "author": "DaphnisDuck",
   "description": "A Noctalia-inspired, keyboard-first launcher for Omarchy with app-first search, native menus, modal vi navigation, a calculator, and more.",
   "kinds": [
     "menu"
