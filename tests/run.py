@@ -23,7 +23,8 @@ def replace_present(source, anchor, replacement):
 
 # The `guards` answers CatalogChecks.qml expects, one `<id>:<tag>:<0|1>` line each, as
 # command-broker.py prints them. Ids may hold colons; an unknown tag and a line that is
-# no answer are ignored; the id "unanswered" has no line at all.
+# no answer are ignored; the id "unanswered" has no line at all. The control file
+# `guard-behaviour` beside it can make `guards` answer after a second (`slow`) or fail (`fail`).
 FAKE_GUARDS = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:1', 'not-an-answer']
 # Its `provider fonts` answers come from a control file beside it that CatalogChecks.qml
 # writes: `answer` and `other` give two different font lists, `slow` answers after a
@@ -31,7 +32,12 @@ FAKE_GUARDS = ['x:w:1', 'x:c:0', 'y:c:0', 'z:d:1', 'ok:d:0', 'odd:id:w:0', 'q:t:
 FAKE_BROKER = f'''import sys, time
 from pathlib import Path
 # A fake command-broker.py for CatalogChecks.qml: fixed answers, and nothing else runs.
-if sys.argv[1:] == ['guards']: print({chr(10).join(FAKE_GUARDS)!r})
+if sys.argv[1:] == ['guards']:
+    control = Path(__file__).with_name('guard-behaviour')
+    behaviour = control.read_text().strip() if control.exists() else 'answer'
+    if behaviour == 'slow': time.sleep(1)
+    if behaviour == 'fail': sys.exit(1)
+    print({chr(10).join(FAKE_GUARDS)!r})
 elif sys.argv[1:] == ['provider', 'fonts']:
     control = Path(__file__).with_name('provider-behaviour')
     behaviour = control.read_text().strip() if control.exists() else 'answer'

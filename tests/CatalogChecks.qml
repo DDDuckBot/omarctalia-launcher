@@ -15,6 +15,18 @@ Item {
         blockWrites: true
         printErrors: false
     }
+    Plugin.MenuCatalog {
+        id: guarded; autoLoad: false; lookupTimeoutSeconds: 5
+        // Every revision the catalog publishes as answered or failed, in order.
+        property var published: []
+        onAnswersRevisionChanged: published = published.concat([answersRevision])
+    }
+    FileView {
+        id: guardBehaviour
+        path: decodeURIComponent(Qt.resolvedUrl("guard-behaviour").toString().replace(/^file:\/\//, ""))
+        blockWrites: true
+        printErrors: false
+    }
     Plugin.VirtualMachines { id: vms; connectionUri: "qemu:///system" }
     FileView {
         id: vmReply
@@ -193,6 +205,57 @@ Item {
             providers.invalidateVolatileProvider("appearance.font")
             providers.loadProviderForMenu("appearance.font")
             tryVerify(function() { return JSON.stringify(choicesIn("appearance.font")) === JSON.stringify(["Hack"]) }, 5000)
+        }
+
+        // Guard checks run the real Process against the fake broker, whose `guards` mode the
+        // control file `guard-behaviour` makes answer, answer slowly or fail. Each menu rebuild
+        // starts a check; a waiting summon resolves once answersRevision reaches menuRevision.
+        function rebuildGuarded(answer) {
+            guardBehaviour.setText(answer)
+            verify(guarded.acceptSource('{}', true))
+            return guarded.menuRevision
+        }
+        function freshGuards() {
+            guardBehaviour.setText("answer")
+            verify(guarded.acceptSource('{"about":{"label":"About"}}', false))
+            rebuildGuarded("answer")
+            tryVerify(function() {
+                return guarded.answersRevision === guarded.menuRevision && !guarded.guardsPending && !guarded.issues.guards
+            }, 10000)
+            guarded.published = []
+        }
+        function cleanup() { guardBehaviour.setText("answer") }
+        function test_guard_answers_publish_their_revision() {
+            freshGuards()
+            var revision = rebuildGuarded("answer")
+            verify(guarded.answersRevision !== revision)
+            tryVerify(function() { return guarded.answersRevision === revision }, 10000)
+            compare(JSON.stringify(guarded.published), JSON.stringify([revision]))
+            compare(guarded.answers.when.x, true)
+            verify(!guarded.issues.guards)
+        }
+        function test_failed_guards_publish_their_revision_and_can_be_retried() {
+            freshGuards()
+            var revision = rebuildGuarded("fail")
+            tryVerify(function() { return guarded.answersRevision === revision }, 10000)
+            compare(JSON.stringify(guarded.published), JSON.stringify([revision]))
+            verify(Boolean(guarded.issues.guards))
+            verify(!("x" in guarded.answers.when))
+            guardBehaviour.setText("answer")
+            guarded.evaluateGuards()
+            tryVerify(function() { return !guarded.issues.guards && guarded.answers.when.x === true }, 10000)
+            compare(guarded.answersRevision, revision)
+        }
+        function test_a_guard_reply_for_an_older_menu_is_not_published() {
+            freshGuards()
+            var stale = rebuildGuarded("slow")
+            var current = rebuildGuarded("slow")
+            compare(current, stale + 1)
+            tryVerify(function() { return guarded.answersRevision === current }, 10000)
+            // The older run finished first; its answers must not stand for either revision.
+            compare(JSON.stringify(guarded.published), JSON.stringify([current]))
+            compare(guarded.answers.when.x, true)
+            verify(!guarded.issues.guards)
         }
 
         // VM search runs the real Process against the fake broker, which replies with `vm-reply`.
