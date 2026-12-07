@@ -3,7 +3,7 @@
 # test in tests/model.test.cjs and the installer payload read in
 # tests/installer_rollback_test.py.
 #
-# The full qualification stays on the reference desktop (Titan) and is not run here:
+# The full qualification stays on the reference desktop (owner workstation) and is not run here:
 # tests/run.py (offscreen Quickshell QML against /usr/share/omarchy), tests/security_test.py
 # (host menu data and deadlines), tests/vm_test.py (/usr/bin/virt-manager),
 # tests/installer_test.py (Quickshell and desktop commands), and omarchy-plugin-validate.

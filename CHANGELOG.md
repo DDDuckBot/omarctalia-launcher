@@ -1,3 +1,12 @@
+# 1.14.0 — Open a named menu from a summon (2026-12-07)
+
+Omarchy 4.6.0-1 is the target for focused qualification of this release. This is not a claim of complete compatibility or of finalized live desktop acceptance. Trusted rows are unchanged.
+
+- A summon can name a menu to open directly with an optional `menu` field, such as `omarchy-shell shell summon omarctalia.launcher '{"menu":"setup.default.dictation"}'`. The supported IDs are `root`, `system`, `setup.default.dictation` and `trigger.capture.screenrecord`; see the README.
+- The menu opens as if entered from Home, with Back returning through each parent menu. Summoning while the launcher is open switches it to the new menu in place. Nothing runs on open.
+- An unknown ID, invalid JSON, or a hidden, blocked or disabled menu opens Home with a short notice. An empty payload or `{}` opens Home as before.
+- The manifest author and the copyright holder in `LICENSE` are now DaphnisDuck. Upstream attribution is unchanged.
+
 # 1.13.1 — Stable release for Omarchy 4.5.0-3 (2026-12-06)
 
 A stable release for Omarchy 4.5.0-3, the version it was tested on, after tester build 1.13.1-test.1. 1 Omarchy 4.5 row is withdrawn: 346 rows are trusted.

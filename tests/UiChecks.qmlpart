@@ -3,6 +3,7 @@
     function check(value, message) { if (!value) throw new Error(message) }
     function find(name) { return results.findIndex(function(e) { return e.name === name }) }
     Timer { interval: 200; running: true; onTriggered: root.open("{}") }
+    SignalSpy { id: openedSpy; target: root; signalName: "openedChanged" }
     TestCase {
         name: "LauncherIntegration"
         when: root.opened
@@ -157,6 +158,166 @@
             openReady()
             compare(root.activeMenu, "root")
             compare(searchField.text, "")
+        }
+        // Direct summon (#15): open(payloadJson) with an optional `menu` field.
+        // The catalog goes back to its state before the first menu read, and
+        // finishes loading through the same calls a menu read makes.
+        function unloadCatalog() {
+            catalog.rowsLoaded = false
+            catalog.defaultReady = false
+            catalog.userReady = false
+            catalog.items = ({})
+            catalog.itemOrder = []
+        }
+        function finishCatalogLoad() {
+            verify(catalog.acceptSource(catalog.lastDefaultSource, false))
+            verify(catalog.acceptSource(catalog.lastUserSource || "{}", true))
+            verify(catalog.rowsLoaded)
+        }
+        function selectedId() { return results[appList.currentIndex] ? results[appList.currentIndex].id : "" }
+        function summonIssue() { return catalog.issues.summon || "" }
+        function test_summon_cold_open_waits_for_menu_then_back_selects_each_parent() {
+            var before = JSON.stringify(lastDispatch)
+            root.close()
+            unloadCatalog()
+            root.open('{"menu":"setup.default.dictation","unrelated":[1]}')
+            verify(root.opened)
+            compare(root.activeMenu, "root")
+            compare(summonIssue(), "")
+            finishCatalogLoad()
+            compare(root.activeMenu, "setup.default.dictation")
+            compare(searchField.text, "")
+            compare(root.insertMode, false)
+            compare(appList.currentIndex, 0)
+            verify(results.some(function(e) { return e.id === "setup.default.dictation.voxtype" }))
+            compare(summonIssue(), "")
+            root.goBack()
+            compare(root.activeMenu, "setup.default")
+            compare(selectedId(), "setup.default.dictation")
+            root.goBack()
+            compare(root.activeMenu, "setup")
+            compare(selectedId(), "setup.default")
+            root.goBack()
+            compare(root.activeMenu, "root")
+            compare(selectedId(), "setup")
+            verify(root.opened)
+            compare(JSON.stringify(lastDispatch), before)
+        }
+        function test_summon_retargets_while_visible_without_closing_or_acting() {
+            var before = JSON.stringify(lastDispatch)
+            openedSpy.clear()
+            root.enterMenu("learn")
+            root.setInsertMode(true)
+            searchField.text = "manual"
+            root.open('{"menu":"trigger.capture.screenrecord"}')
+            compare(root.activeMenu, "trigger.capture.screenrecord")
+            compare(searchField.text, "")
+            compare(root.insertMode, false)
+            compare(appList.currentIndex, 0)
+            root.open('{"menu":"system"}')
+            compare(root.activeMenu, "system")
+            compare(appList.currentIndex, 0)
+            compare(openedSpy.count, 0)
+            verify(root.opened)
+            compare(JSON.stringify(lastDispatch), before)
+            tryVerify(function() { return searchField.activeFocus })
+            root.goBack()
+            compare(root.activeMenu, "root")
+            compare(selectedId(), "system")
+            root.open('{"menu":"trigger.capture.screenrecord"}')
+            root.goBack()
+            compare(root.activeMenu, "trigger.capture")
+            compare(selectedId(), "trigger.capture.screenrecord")
+            root.open('{"menu":"root"}')
+            compare(root.activeMenu, "root")
+            compare(summonIssue(), "")
+            compare(openedSpy.count, 0)
+            compare(JSON.stringify(lastDispatch), before)
+        }
+        function test_summon_latest_request_wins_and_navigation_or_close_cancels() {
+            // A later summon replaces one still waiting for the menu.
+            unloadCatalog()
+            root.open('{"menu":"system"}')
+            root.open('{"menu":"trigger.capture.screenrecord"}')
+            finishCatalogLoad()
+            compare(root.activeMenu, "trigger.capture.screenrecord")
+            // So does a later untargeted summon.
+            unloadCatalog()
+            root.open('{"menu":"system"}')
+            root.open('{}')
+            finishCatalogLoad()
+            compare(root.activeMenu, "root")
+            // Manual navigation cancels a summon still waiting for the menu checks.
+            try {
+                verify(catalog.acceptSource('{"system":{"when":"true"}}', true))
+                root.open('{"menu":"system"}')
+                root.enterMenu("learn")
+                catalog.answersRevision = catalog.menuRevision
+                compare(root.activeMenu, "learn")
+                compare(summonIssue(), "")
+            } finally { catalog.acceptSource('{}', true) }
+            // So does closing; a later plain open is Home.
+            unloadCatalog()
+            root.open('{"menu":"system"}')
+            root.close()
+            finishCatalogLoad()
+            verify(!root.opened)
+            compare(root.activeMenu, "root")
+            root.open('{}')
+            compare(root.activeMenu, "root")
+        }
+        function test_summon_unavailable_menu_falls_back_home_after_checks_settle() {
+            var before = JSON.stringify(lastDispatch)
+            try {
+                // A condition the Command policy has not reviewed blocks Setup, and
+                // so everything beneath it.
+                verify(catalog.acceptSource('{"setup":{"when":"true"}}', true))
+                // Until the current checks answer, the summon waits rather than failing.
+                catalog.answersRevision = -1
+                root.open('{"menu":"setup.default.dictation"}')
+                compare(root.activeMenu, "root")
+                compare(summonIssue(), "")
+                catalog.answersRevision = catalog.menuRevision
+                compare(root.activeMenu, "root")
+                verify(summonIssue().length > 0 && summonIssue().length <= 120)
+                verify(catalog.statusMessage.indexOf(summonIssue()) >= 0)
+                // A summon of a destination that is shown clears the diagnostic.
+                root.open('{"menu":"system"}')
+                compare(root.activeMenu, "system")
+                compare(summonIssue(), "")
+                // A destination's own block counts too.
+                verify(catalog.acceptSource('{"system":{"when":"true"}}', true))
+                root.open('{"menu":"system"}')
+                compare(summonIssue(), "")
+                catalog.answersRevision = catalog.menuRevision
+                compare(root.activeMenu, "root")
+                verify(summonIssue().length > 0)
+                verify(root.opened)
+                compare(JSON.stringify(lastDispatch), before)
+            } finally { catalog.acceptSource('{}', true) }
+        }
+        function test_summon_malformed_or_unknown_goes_home_and_legacy_clears() {
+            var bad = ['{', '[]', '"system"', '{"menu":5}', '{"menu":"System"}', '{"menu":"apps"}', '{"menu":"__proto__"}',
+                       '{"menu":"' + "x".repeat(5000) + '"}']
+            for (var payload of bad) {
+                root.open('{"menu":"system"}')
+                root.open(payload)
+                compare(root.activeMenu, "root", payload.slice(0, 40))
+                verify(root.opened)
+                var issue = summonIssue()
+                verify(issue.length > 0 && issue.length <= 120, payload.slice(0, 40))
+                verify(issue.indexOf("xxxx") < 0)
+            }
+            // Untargeted summons keep the legacy Home and clear the diagnostic.
+            for (var legacy of [undefined, "", "{}", "null", '{"Menu":"system","other":1}']) {
+                root.open('{')
+                verify(summonIssue().length > 0)
+                root.enterMenu("learn")
+                root.open(legacy)
+                compare(root.activeMenu, "root", String(legacy))
+                compare(root.history.length, 0)
+                compare(summonIssue(), "", String(legacy))
+            }
         }
         function test_pointer_moves_the_one_selection() {
             // One highlight only: a pointer resting over a list that just changed takes

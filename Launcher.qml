@@ -20,7 +20,7 @@ Item {
     // The version of this code, shown in the header. Kept in the code rather than
     // read from manifest.json, so a shell still running an older cached copy
     // shows that copy's version. tests/model.test.cjs checks it matches manifest.json.
-    readonly property string version: "1.13.1"
+    readonly property string version: "1.14.0"
 
     property string omarchyPath: Quickshell.env("OMARCHY_PATH")
     property var shell: null
@@ -62,6 +62,7 @@ Item {
 
     function handleKey(event) {
         if (!opened) return
+        pendingMenu = ""
         if (event.key === Qt.Key_Escape) {
             if (!event.isAutoRepeat) {
                 // Inside a menu: clear a typed search first, then go back a level.
@@ -112,7 +113,8 @@ Item {
         opened: root.opened
         activeMenu: root.activeMenu
         filterText: searchField.text
-        onChanged: root.rebuild(false)
+        onChanged: { root.rebuild(false); root.resolveSummon() }
+        onAnswersRevisionChanged: root.resolveSummon()
     }
 
     VirtualMachines { id: virtualMachines; onChanged: root.rebuild(false) }
@@ -141,6 +143,7 @@ Item {
 
     // Opens a menu. Links are already resolved: an `enter` Request names the menu itself.
     function enterMenu(id) {
+        pendingMenu = ""
         var menuRow = catalog.item(id)
         if (!menuRow || menuRow.kind !== "menu") return
         history = history.concat([{menu: activeMenu, query: searchField.text, selected: results[appList.currentIndex] ? results[appList.currentIndex].id : ""}])
@@ -154,6 +157,7 @@ Item {
     }
 
     function goBack() {
+        pendingMenu = ""
         if (activeMenu === "root") return
         var previous = history.length ? history[history.length - 1] : {menu: "root", query: "", selected: ""}
         history = history.slice(0, -1)
@@ -208,7 +212,74 @@ Item {
         return entry.kind === "app" ? iconResolver.resolve(entry.icon) : ""
     }
 
+    // The menus a summon may open directly: `{"menu": "<id>"}`. Other fields are ignored.
+    readonly property var summonMenus: ({"root": "Home", "system": "System", "setup.default.dictation": "Dictation",
+                                         "trigger.capture.screenrecord": "Screen Recording"})
+    // The menu a summon is still waiting to open, until the catalog can tell
+    // whether it is shown. A later summon, closing or manual navigation cancels it.
+    property string pendingMenu: ""
+
+    // The menu ID a summon's payload asks for: "" for none (the legacy Home),
+    // or {error} for a payload or ID this launcher does not accept.
+    function summonTarget(payloadJson) {
+        if (payloadJson === undefined || payloadJson === null || String(payloadJson).trim() === "") return ""
+        var payload
+        try { payload = JSON.parse(String(payloadJson)) } catch (error) { return {error: "Could not read the summon request; showing Home."} }
+        if (payload === null) return ""
+        if (typeof payload !== "object" || Array.isArray(payload)) return {error: "The summon request is not a JSON object; showing Home."}
+        if (!Object.prototype.hasOwnProperty.call(payload, "menu")) return ""
+        if (typeof payload.menu !== "string" || !Object.prototype.hasOwnProperty.call(summonMenus, payload.menu))
+            return {error: "Unknown menu requested; showing Home."}
+        return payload.menu === "root" ? "" : payload.menu
+    }
+
+    // The menus from Home down to `id`, if it is a menu that is shown and
+    // selectable along with every menu above it; otherwise null.
+    function summonPath(id) {
+        var path = []
+        var row = catalog.item(id)
+        if (!row || row.kind !== "menu") return null
+        for (var depth = 0; row && row.id !== "root"; depth++) {
+            if (depth >= 32 || !catalog.isVisible(row) || catalog.isDisabled(row)) return null
+            path.unshift(row.id)
+            row = catalog.item(row.parent)
+        }
+        return row ? path : null
+    }
+
+    // Opens the waiting summon's menu once the catalog has loaded, as if each
+    // menu on the way had been entered from its parent, so Back selects it.
+    // A menu not shown yet waits for the current checks to answer; then it is
+    // unavailable and the launcher stays Home. Nothing is ever launched.
+    function resolveSummon() {
+        if (!pendingMenu || !catalog.rowsLoaded) return
+        var path = summonPath(pendingMenu)
+        if (!path && catalog.answersRevision !== catalog.menuRevision) return
+        var id = pendingMenu
+        pendingMenu = ""
+        if (!path) {
+            catalog.setIssue("summon", summonMenus[id] + " menu is not available; showing Home.")
+            return
+        }
+        var steps = []
+        var parent = "root"
+        for (var i = 0; i < path.length; i++) {
+            steps.push({menu: parent, query: "", selected: path[i]})
+            parent = path[i]
+        }
+        history = steps
+        insertMode = false
+        activeMenu = id
+        searchField.text = ""
+        catalog.invalidateVolatileProvider(id)
+        catalog.loadProviderForMenu(id)
+        rebuild(true)
+        if (opened) searchField.forceActiveFocus()
+    }
+
     function open(payloadJson) {
+        var target = summonTarget(payloadJson)
+        pendingMenu = ""
         insertMode = false
         history = []
         activeMenu = "root"
@@ -216,13 +287,19 @@ Item {
         virtualMachines.refresh()
         iconResolver.refresh()
         catalog.prepare()
+        catalog.setIssue("summon", target.error || "")
         rebuild(true)
+        if (typeof target === "string") pendingMenu = target
+        resolveSummon()
 
         opened = true
         Qt.callLater(function() { if (root.opened) searchField.forceActiveFocus() })
     }
 
-    function close() { opened = false }
+    function close() {
+        pendingMenu = ""
+        opened = false
+    }
 
     Connections {
         target: DesktopEntries.applications
